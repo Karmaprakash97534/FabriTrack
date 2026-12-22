@@ -54,3 +54,18 @@ This is a development starter, not a production deployment. Before taking real c
 - `GET, POST /api/quotations`
 
 Default CORS allows local Android emulator development.
+
+## Production deployment with Render PostgreSQL
+
+The production profile uses PostgreSQL. Local development continues to use the in-memory H2 database.
+
+In the Render Web Service (or a linked Environment Group), configure these environment variables:
+
+- `SPRING_PROFILES_ACTIVE=prod`
+- `DB_URL=jdbc:postgresql://<INTERNAL_HOST>:5432/<DATABASE_NAME>`
+- `DB_USERNAME=<POSTGRES_USERNAME>`
+- `DB_PASSWORD=<POSTGRES_PASSWORD>`
+
+Use the PostgreSQL **Internal Host**, database name, username and password shown by Render. The `DB_URL` value must be a JDBC URL beginning with `jdbc:postgresql://`; do not paste a Render `postgres://` or `postgresql://` connection URI unchanged. Keep credentials only in Render environment variables—never commit them to Git.
+
+After linking the Environment Group to the Web Service, deploy the feature branch in a staging service and verify the health endpoint and create/read enquiry flow before merging to `main`. Do not switch the live service until those checks pass.
