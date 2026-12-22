@@ -1,0 +1,1 @@
+target/echo build/echo .gradle/echo local.propertiesecho *.classecho .idea/

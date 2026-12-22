@@ -1,0 +1,15 @@
+package in.fabritrack.model;
+import jakarta.persistence.*;
+import java.time.LocalDate;
+@Entity
+public class Project {
+ @Id @GeneratedValue(strategy=GenerationType.IDENTITY) public Long id;
+ public String projectName;
+ public String customerName;
+ public String workType;
+ public String location;
+ public String status = "PLANNING";
+ public LocalDate targetDate;
+ public Long assignedWorkerId;
+ @Column(length=2000) public String notes;
+}
