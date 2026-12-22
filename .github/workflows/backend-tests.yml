@@ -1,0 +1,29 @@
+name: FabriTrack Backend Tests
+
+on:
+  push:
+    branches:
+      - main
+      - feature/fabritrack-upgrade
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Run backend integration tests
+        working-directory: backend
+        run: mvn --batch-mode --no-transfer-progress clean test
