@@ -1,1 +1,7 @@
-target/echo build/echo .gradle/echo local.propertiesecho *.classecho .idea/
+backend/target/
+target/
+build/
+.gradle/
+local.properties
+*.class
+.idea/
