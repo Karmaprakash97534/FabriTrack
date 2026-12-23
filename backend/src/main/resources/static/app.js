@@ -9,8 +9,21 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function actions(type,item){const id=Number(item.id);const pdf=type==='quotations'?'<a class="small-btn" href="/api/quotations/'+id+'/pdf">PDF</a>':'';return '<div class="item-actions"><button type="button" class="small-btn" data-action="edit" data-type="'+type+'" data-id="'+id+'">Edit</button><button type="button" class="small-btn danger" data-action="delete" data-type="'+type+'" data-id="'+id+'">Delete</button>'+pdf+'</div>'}
 function renderList(id,items,type,summary,empty){const el=document.getElementById(id);el.innerHTML=items.slice().reverse().map(x=>'<div class="item"><span><b>'+summary(x)+'</b></span>'+actions(type,x)+'</div>').join('')||'<p class="muted">'+empty+'</p>'}
 async function loadCustomerOptions(){
- try{const customers=await request('/customers');for(const id of ['projectCustomer','quoteCustomer']){const select=document.getElementById(id);if(!select)continue;select.replaceChildren(new Option('Not linked to portal account',''));customers.forEach(c=>select.add(new Option(c.fullName+' · '+c.email,String(c.id))));}}
- catch(e){console.warn('Customer list unavailable',e)}
+ const placeholders={projectCustomer:'Not linked to portal account',quoteCustomer:'Select a registered customer account'};
+ try{
+  const customers=await request('/customers');
+  for(const id of Object.keys(placeholders)){
+   const select=document.getElementById(id);if(!select)continue;
+   select.replaceChildren(new Option(placeholders[id],''));
+   customers.forEach(customer=>select.add(new Option(customer.fullName+' · '+customer.email,String(customer.id))));
+  }
+  if(!customers.length)say('quoteMsg','No registered customer accounts yet. Ask the customer to create an account before preparing a quotation.',false);
+ }catch(e){
+  console.warn('Customer list unavailable',e);
+  const quoteSelect=document.getElementById('quoteCustomer');
+  if(quoteSelect)quoteSelect.replaceChildren(new Option('Customer accounts could not be loaded — refresh the page',''));
+  say('quoteMsg','Could not load registered customer accounts. Refresh the page and try again. '+e.message,false);
+ }
 }
 ['projectCustomer','quoteCustomer'].forEach(id=>document.getElementById(id)?.addEventListener('change',e=>{const name=e.target.form?.elements.namedItem('customerName');if(name&&e.target.value)name.value=e.target.selectedOptions[0].textContent.split(' · ')[0]}));
 const configs={
