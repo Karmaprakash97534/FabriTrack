@@ -127,6 +127,40 @@ function App() {
         <div className="section-heading"><div><p className="eyebrow">WHAT WE HELP YOU BUILD</p><h2>Fabrication solutions<br />for real-world work.</h2></div><p>Share your scope, material and site details. Start with a clear requirement so the right team can understand the job.</p></div>
         <div className="service-grid">{services.map(item => <article className="service-card" key={item.number}><div className="service-image"><img src={item.image} alt="" loading="lazy" /></div><div className="service-meta"><span>{item.number}</span><b>{item.icon}</b></div><h3>{item.title}</h3><p>{item.text}</p><a href="#enquiry">Discuss a project <span>↗</span></a></article>)}</div>
       </section>
+      <section className="benefits-section" id="benefits">
+        <div className="benefits-heading">
+          <p className="eyebrow">CUSTOMERS & FABRICATION PARTNERS</p>
+          <h2>FabriTrack se aapko kya fayda?</h2>
+          <p>Fabrication ka kaam dhoondhne, requirement samjhane aur project ki baat ko vyavasthit rakhne ka ek aasan digital tareeka.</p>
+        </div>
+        <div className="benefits-grid">
+          <article className="benefit-card benefit-customer">
+            <span className="benefit-kicker">CUSTOMERS KE LIYE</span>
+            <div className="benefit-symbol">⌕</div>
+            <h3>Apne project ki enquiry aasani se bhejein</h3>
+            <p>Ghar ya office se work type, material, size, quantity aur location ki details share karein. Baar-baar basic jaankari samjhane ki zaroorat kam hoti hai.</p>
+            <ul><li>Ek hi form mein project details</li><li>Quotation ke liye request bhejne ka tareeka</li><li>Login karke linked enquiries aur project updates dekhne ki suvidha</li></ul>
+            <a href="#enquiry">Apni enquiry bhejein <span>↗</span></a>
+          </article>
+          <article className="benefit-card benefit-workshop">
+            <span className="benefit-kicker">FABRICATION BUSINESSES KE LIYE</span>
+            <div className="benefit-symbol">↗</div>
+            <h3>Apne workshop ko naye customers tak pahunchayein</h3>
+            <p>Apne workshop, kaam ki speciality aur service location ki jaankari share karein, taaki relevant fabrication enquiries par baat ho sake.</p>
+            <ul><li>Workshop ki digital pehchaan</li><li>Customer requirements ek structured format mein</li><li>Partnership aur commission terms pehle se clear</li></ul>
+            <a href="#partner-enquiry">Partner request bhejein <span>↗</span></a>
+          </article>
+          <article className="benefit-card benefit-platform">
+            <span className="benefit-kicker">EK CONNECTED WORKFLOW</span>
+            <div className="benefit-symbol">✓</div>
+            <h3>Kaam ki zaroori baatein ek jagah</h3>
+            <p>Enquiry se lekar quotation discussion aur project coordination tak, zaroori details ko zyada saaf aur organised tareeke se manage karne mein madad.</p>
+            <ul><li>Requirement ka clear record</li><li>Team ke saath behtar coordination</li><li>Madhya Pradesh se shuruaat, aage aur shehron tak pahunchne ka lakshya</li></ul>
+            <a href="#process">Kaise kaam karta hai dekhein <span>↗</span></a>
+          </article>
+        </div>
+        <p className="benefits-note">Dhyaan dein: quotation, project status aur delivery updates sambandhit team dwara share kiye jaane par hi portal mein dikhte hain. FabriTrack abhi enquiries aur coordination ko aasaan banane par focus kar raha hai.</p>
+      </section>
       <section className="workflow" id="how-it-works">
         <div><p className="eyebrow eyebrow-light">A CLEARER WAY TO WORK</p><h2>From first enquiry<br />to final delivery.</h2><p>Keep project requirements and conversations moving through a simple, organised workflow.</p></div>
         <div className="steps"><article><span>01</span><h3>Tell us what you need</h3><p>Submit work type, material, quantity, dimensions and project location.</p></article><article><span>02</span><h3>Review the estimate</h3><p>Discuss the scope and pricing details before moving ahead with the work.</p></article><article><span>03</span><h3>Coordinate the work</h3><p>Follow project status, workforce assignment and delivery progress.</p></article></div>
