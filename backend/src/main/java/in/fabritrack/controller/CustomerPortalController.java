@@ -28,7 +28,9 @@ public class CustomerPortalController {
     private final CustomerRepository customers;
     private final EnquiryRepository enquiries;
     private final ProjectRepository projects;
-    private final QuotationRepository quotations;\n    private final ProjectUpdateRepository projectUpdates;\n    private final CustomerFeedbackRepository feedback;
+    private final QuotationRepository quotations;
+    private final ProjectUpdateRepository projectUpdates;
+    private final CustomerFeedbackRepository feedback;
     private final PasswordEncoder passwordEncoder;
 
     public CustomerPortalController(CustomerRepository customers, EnquiryRepository enquiries,
