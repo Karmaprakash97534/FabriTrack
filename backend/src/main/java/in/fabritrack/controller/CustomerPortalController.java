@@ -59,6 +59,7 @@ public class CustomerPortalController {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
         if (password == null || !passwordEncoder.matches(password, customer.passwordHash))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        session.changeSessionId();
         session.setAttribute(SESSION_CUSTOMER_ID, customer.id);
         return customerView(customer);
     }
