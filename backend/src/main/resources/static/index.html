@@ -71,9 +71,24 @@
 </div><p id="shareStatus" class="form-message" role="status" aria-live="polite"></p>
 </section>
 
+<section class="section" id="instagram-fabritrack" style="padding-top:36px;padding-bottom:44px;background:#fff7fb">
+<div class="section-intro"><p class="eyebrow">FOLLOW FABRITRACK</p><h2>Connect with us<br>on Instagram.</h2><p>We are preparing the official FabriTrack Instagram profile. Until the profile is ready, you can open Instagram and share our website link with customers, contractors and workshop owners.</p></div>
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:22px">
+<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:white;font-size:27px;font-weight:700">◎</span>
+<a class="btn-primary" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Open Instagram ↗</a>
+<button class="btn-dark" type="button" id="copyInstagramLink">Copy FabriTrack link</button>
+<span style="color:#695866;font-size:13px">Official profile link will be added when the account is available.</span>
+</div><p id="instagramShareStatus" class="form-message" role="status" aria-live="polite"></p>
+</section>
 <footer class="site-footer"><a class="logo" href="/"><span class="logo-mark">F</span><span>FabriTrack</span></a><p>Fabrication work, organised from enquiry to delivery.</p><a href="#enquiry">Start an enquiry ↑</a><nav class="footer-legal" aria-label="Legal information"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms &amp; conditions</a><a href="/customer.html">Customer portal</a></nav><small>© <span id="year"></span> FabriTrack. All rights reserved.</small></footer>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
+ const instagramCopy=document.getElementById('copyInstagramLink');
+ const instagramStatus=document.getElementById('instagramShareStatus');
+ if(instagramCopy){instagramCopy.addEventListener('click',async function(){
+  try{await navigator.clipboard.writeText('https://fabritrack-c0kv.onrender.com/');if(instagramStatus)instagramStatus.textContent='Website link copied. Paste it into your Instagram post, Story or bio.';}
+  catch(e){if(instagramStatus)instagramStatus.textContent='Copy this link: https://fabritrack-c0kv.onrender.com/';}
+ });}
  const copyButton=document.getElementById('copyFabriTrackLink');
  const status=document.getElementById('shareStatus');
  if(copyButton){copyButton.addEventListener('click',async function(){
