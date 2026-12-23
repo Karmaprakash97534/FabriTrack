@@ -60,6 +60,54 @@ public class ApiController {
   if(w.availability==null) w.availability="AVAILABLE";
   return workers.save(w);
  }
+ @GetMapping("/workers/suggest")
+ public List<String> suggestWorkerSkills(@RequestParam String prefix) {
+  String normalized=prefix==null?"":prefix.trim().toLowerCase(Locale.ROOT);
+  if(normalized.length()<2) return List.of();
+  if(normalized.length()>40)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Skill prefix must be 40 characters or fewer");
+  SkillTrie trie=new SkillTrie();
+  workers.findAll().forEach(worker -> {
+   String searchable=String.valueOf(worker.trade)+" "+String.valueOf(worker.skillNotes);
+   Arrays.stream(searchable.toLowerCase(Locale.ROOT).split("[^a-z0-9]+"))
+    .filter(token->token.length()>1).forEach(trie::insert);
+  });
+  return trie.suggest(normalized,8);
+ }
+
+ private static final class SkillTrie {
+  private static final class Node {
+   final Map<Character,Node> children=new TreeMap<>();
+   boolean terminal;
+  }
+  private final Node root=new Node();
+  void insert(String word) {
+   Node node=root;
+   for(char ch:word.toCharArray()) node=node.children.computeIfAbsent(ch,k->new Node());
+   node.terminal=true;
+  }
+  List<String> suggest(String prefix,int limit) {
+   Node node=root;
+   for(char ch:prefix.toCharArray()) {
+    node=node.children.get(ch);
+    if(node==null) return List.of();
+   }
+   List<String> results=new ArrayList<>();
+   collect(node,new StringBuilder(prefix),results,limit);
+   return results;
+  }
+  private void collect(Node node,StringBuilder word,List<String> results,int limit) {
+   if(results.size()>=limit) return;
+   if(node.terminal) results.add(word.toString());
+   for(Map.Entry<Character,Node> entry:node.children.entrySet()) {
+    if(results.size()>=limit) break;
+    word.append(entry.getKey());
+    collect(entry.getValue(),word,results,limit);
+    word.deleteCharAt(word.length()-1);
+   }
+  }
+ }
+
  @GetMapping("/workers/match")
  public List<Map<String,Object>> matchWorkers(@RequestParam String workType) {
   if(blank(workType) || workType.trim().length()>100)
