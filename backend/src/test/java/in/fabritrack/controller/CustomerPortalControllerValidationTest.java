@@ -6,6 +6,7 @@ import in.fabritrack.repo.ProjectRepository;
 import in.fabritrack.repo.QuotationRepository;
 import in.fabritrack.repo.ProjectUpdateRepository;
 import in.fabritrack.repo.CustomerFeedbackRepository;
+import in.fabritrack.repo.PaymentRepository;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -26,6 +27,7 @@ class CustomerPortalControllerValidationTest {
     private QuotationRepository quotations;
     private ProjectUpdateRepository projectUpdates;
     private CustomerFeedbackRepository feedback;
+    private PaymentRepository payments;
     private PasswordEncoder passwordEncoder;
     private HttpSession session;
     private HttpServletRequest request;
@@ -39,11 +41,12 @@ class CustomerPortalControllerValidationTest {
         quotations = mock(QuotationRepository.class);
         projectUpdates = mock(ProjectUpdateRepository.class);
         feedback = mock(CustomerFeedbackRepository.class);
+        payments = mock(PaymentRepository.class);
         passwordEncoder = mock(PasswordEncoder.class);
         session = mock(HttpSession.class);
         request = mock(HttpServletRequest.class);
         controller = new CustomerPortalController(customers, enquiries, projects, quotations,
-                projectUpdates, feedback, passwordEncoder);
+                projectUpdates, feedback, payments, passwordEncoder);
     }
 
     @Test
