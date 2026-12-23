@@ -108,6 +108,10 @@ public class CustomerDocumentController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Uploaded file size or content type does not match the upload request");
         }
+        if (!hasValidFileSignature(document)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "The uploaded file content does not match its declared file type");
+        }
         document.verified = true;
         document.verifiedAt = LocalDateTime.now();
         documents.save(document);
@@ -136,6 +140,26 @@ public class CustomerDocumentController {
         String url = presigner.presignGetObject(GetObjectPresignRequest.builder()
                 .signatureDuration(Duration.ofMinutes(5)).getObjectRequest(get).build()).url().toString();
         return Map.of("downloadUrl", url, "expiresInSeconds", 300);
+    }
+
+    private boolean hasValidFileSignature(ProjectDocument document) {
+        byte[] bytes = s3.getObjectAsBytes(GetObjectRequest.builder()
+                .bucket(bucket).key(document.objectKey).range("bytes=0-7").build()).asByteArray();
+        return switch (document.contentType) {
+            case "application/pdf" -> startsWith(bytes, new byte[] {0x25, 0x50, 0x44, 0x46, 0x2D});
+            case "image/png" -> startsWith(bytes,
+                    new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A});
+            case "image/jpeg" -> startsWith(bytes, new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF});
+            default -> false;
+        };
+    }
+
+    private boolean startsWith(byte[] actual, byte[] signature) {
+        if (actual == null || actual.length < signature.length) return false;
+        for (int i = 0; i < signature.length; i++) {
+            if (actual[i] != signature[i]) return false;
+        }
+        return true;
     }
 
     private Map<String,Object> documentSummary(ProjectDocument document) {
