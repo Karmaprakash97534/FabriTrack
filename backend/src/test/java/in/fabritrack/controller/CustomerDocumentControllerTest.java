@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
+import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
@@ -49,6 +51,10 @@ class CustomerDocumentControllerTest {
         when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
                 .thenReturn(HeadObjectResponse.builder().contentLength(2048L).contentType("application/pdf").build());
 
+        when(s3.getObjectAsBytes(any(software.amazon.awssdk.services.s3.model.GetObjectRequest.class)))
+                .thenReturn(ResponseBytes.fromByteArray(GetObjectResponse.builder().build(),
+                        new byte[] {0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x37}));
+
         var result = controller.completeUpload(9L, 7L, session);
 
         assertTrue(doc.verified);
@@ -63,6 +69,24 @@ class CustomerDocumentControllerTest {
         when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
         when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
                 .thenReturn(HeadObjectResponse.builder().contentLength(2047L).contentType("application/pdf").build());
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.completeUpload(9L, 7L, session));
+
+        assertEquals(400, error.getStatusCode().value());
+        assertFalse(doc.verified);
+        verify(documents, never()).save(doc);
+    }
+
+    @Test
+    void completionRejectsContentWhoseMagicBytesDoNotMatchDeclaredType() {
+        ProjectDocument doc = pendingDocument();
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
+                .thenReturn(HeadObjectResponse.builder().contentLength(2048L).contentType("application/pdf").build());
+        when(s3.getObjectAsBytes(any(software.amazon.awssdk.services.s3.model.GetObjectRequest.class)))
+                .thenReturn(ResponseBytes.fromByteArray(GetObjectResponse.builder().build(),
+                        new byte[] {0x4D, 0x5A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> controller.completeUpload(9L, 7L, session));
