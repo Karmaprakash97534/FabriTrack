@@ -79,8 +79,8 @@ function EnquiryForm({ partner = false }) {
         <label>Phone number *<input name="phone" type="tel" required inputMode="tel" pattern="[+0-9() -]{7,20}" maxLength="20" autoComplete="tel" placeholder="Mobile number" /></label>
         <label>Work type *<select name="workType" required>{['Industrial Shed','MS Gate','SS Railing','Warehouse Rack','Steel Structure','Pipeline','Industrial Tank','Machine Fabrication','Custom Fabrication'].map(x => <option key={x}>{x}</option>)}</select></label>
         <label>Material<select name="material">{['MS','SS','GI','Aluminium','Other'].map(x => <option key={x}>{x}</option>)}</select></label>
-        <label>Approx. quantity<input name="quantity" type="number" min="1" max="100000" defaultValue="1" required /></label>
-        <label>Dimensions<input name="dimensions" maxLength="160" placeholder="e.g. 20 × 30 feet" /></label>
+        <label>Approx. quantity<input name="quantity" type="number" min="1" max="10000" defaultValue="1" required /></label>
+        <label>Dimensions<input name="dimensions" maxLength="120" placeholder="e.g. 20 × 30 feet" /></label>
       </div>
       <label>Project location<input name="location" maxLength="180" placeholder="City / site location" /></label>
       <label>Installation<select name="installationRequired"><option value="true">Required</option><option value="false">Not required</option></select></label>
