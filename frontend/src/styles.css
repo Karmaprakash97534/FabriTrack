@@ -17,7 +17,7 @@
 @media(max-width:700px){.service-image{height:190px}.hero-art>img{object-position:center}}
 
 
-/* Hindi customer and workshop benefits */
+/* Customer and workshop benefits section */
 .benefits-section{padding:88px max(8vw,28px);background:linear-gradient(180deg,#f7f9fc 0%,#fff 100%)}
 .benefits-heading{max-width:760px;margin:0 auto 36px;text-align:center}
 .benefits-heading h2{font:800 clamp(30px,4vw,46px)/1.15 Manrope,sans-serif;letter-spacing:-1.6px;color:#15243b;margin:0 0 14px}

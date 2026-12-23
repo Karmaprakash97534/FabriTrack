@@ -129,37 +129,37 @@ function App() {
       </section>
       <section className="benefits-section" id="benefits">
         <div className="benefits-heading">
-          <p className="eyebrow">CUSTOMERS & FABRICATION PARTNERS</p>
-          <h2>FabriTrack se aapko kya fayda?</h2>
-          <p>Fabrication ka kaam dhoondhne, requirement samjhane aur project ki baat ko vyavasthit rakhne ka ek aasan digital tareeka.</p>
+          <p className="eyebrow">FOR CUSTOMERS & FABRICATION PARTNERS</p>
+          <h2>Why Choose FabriTrack?</h2>
+          <p>A simpler digital way to share fabrication requirements, connect with workshops and keep project conversations organised.</p>
         </div>
         <div className="benefits-grid">
           <article className="benefit-card benefit-customer">
-            <span className="benefit-kicker">CUSTOMERS KE LIYE</span>
+            <span className="benefit-kicker">FOR CUSTOMERS</span>
             <div className="benefit-symbol">⌕</div>
-            <h3>Apne project ki enquiry aasani se bhejein</h3>
-            <p>Ghar ya office se work type, material, size, quantity aur location ki details share karein. Baar-baar basic jaankari samjhane ki zaroorat kam hoti hai.</p>
-            <ul><li>Ek hi form mein project details</li><li>Quotation ke liye request bhejne ka tareeka</li><li>Login karke linked enquiries aur project updates dekhne ki suvidha</li></ul>
-            <a href="#enquiry">Apni enquiry bhejein <span>↗</span></a>
+            <h3>Send Your Project Enquiry with Ease</h3>
+            <p>Share your work type, material, dimensions, quantity and project location from home or office. Give the team the key details upfront.</p>
+            <ul><li>Share project details in one simple form</li><li>Request a quotation for your requirements</li><li>Sign in to view enquiries linked to your account and available project updates</li></ul>
+            <a href="#enquiry">Submit a Project Enquiry <span>↗</span></a>
           </article>
           <article className="benefit-card benefit-workshop">
-            <span className="benefit-kicker">FABRICATION BUSINESSES KE LIYE</span>
+            <span className="benefit-kicker">FOR FABRICATION BUSINESSES</span>
             <div className="benefit-symbol">↗</div>
-            <h3>Apne workshop ko naye customers tak pahunchayein</h3>
-            <p>Apne workshop, kaam ki speciality aur service location ki jaankari share karein, taaki relevant fabrication enquiries par baat ho sake.</p>
-            <ul><li>Workshop ki digital pehchaan</li><li>Customer requirements ek structured format mein</li><li>Partnership aur commission terms pehle se clear</li></ul>
-            <a href="#partner-enquiry">Partner request bhejein <span>↗</span></a>
+            <h3>Bring Your Workshop to More Customers</h3>
+            <p>Share your workshop capabilities, areas of expertise and service locations so relevant fabrication enquiries can be discussed with you.</p>
+            <ul><li>Build your workshop's digital presence</li><li>Receive customer requirements in a structured format</li><li>Discuss partnership and commission terms in advance</li></ul>
+            <a href="#partner-enquiry">Become a Fabrication Partner <span>↗</span></a>
           </article>
           <article className="benefit-card benefit-platform">
-            <span className="benefit-kicker">EK CONNECTED WORKFLOW</span>
+            <span className="benefit-kicker">ONE CONNECTED WORKFLOW</span>
             <div className="benefit-symbol">✓</div>
-            <h3>Kaam ki zaroori baatein ek jagah</h3>
-            <p>Enquiry se lekar quotation discussion aur project coordination tak, zaroori details ko zyada saaf aur organised tareeke se manage karne mein madad.</p>
-            <ul><li>Requirement ka clear record</li><li>Team ke saath behtar coordination</li><li>Madhya Pradesh se shuruaat, aage aur shehron tak pahunchne ka lakshya</li></ul>
-            <a href="#process">Kaise kaam karta hai dekhein <span>↗</span></a>
+            <h3>Keep Important Project Details Together</h3>
+            <p>Organise key information for enquiry follow-up, quotation discussions and project coordination in one place.</p>
+            <ul><li>Keep a clear record of project requirements</li><li>Support better coordination with the team</li><li>Starting in Madhya Pradesh, with the ambition to reach more cities</li></ul>
+            <a href="#how-it-works">See How FabriTrack Works <span>↗</span></a>
           </article>
         </div>
-        <p className="benefits-note">Dhyaan dein: quotation, project status aur delivery updates sambandhit team dwara share kiye jaane par hi portal mein dikhte hain. FabriTrack abhi enquiries aur coordination ko aasaan banane par focus kar raha hai.</p>
+        <p className="benefits-note">Please note: quotations, project statuses and delivery updates appear in the portal only when shared by the relevant team. FabriTrack currently focuses on making enquiries and coordination easier.</p>
       </section>
       <section className="workflow" id="how-it-works">
         <div><p className="eyebrow eyebrow-light">A CLEARER WAY TO WORK</p><h2>From first enquiry<br />to final delivery.</h2><p>Keep project requirements and conversations moving through a simple, organised workflow.</p></div>
