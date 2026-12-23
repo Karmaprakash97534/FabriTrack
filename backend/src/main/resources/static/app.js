@@ -93,3 +93,15 @@ document.getElementById('paymentForm')?.addEventListener('submit',async e=>{
  try{await request('/payments',{method:'POST',body:JSON.stringify(data)});form.reset();say('paymentMsg','Payment entry saved. Outstanding balance updated.');await refreshPayments();}
  catch(err){say('paymentMsg',err.message,false)}
 });
+
+document.getElementById('workerMatchForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const query=new FormData(form).get('workType')?.trim()||'';
+ const list=document.getElementById('workerMatchList');
+ try{
+  const matches=await request('/workers/match?workType='+encodeURIComponent(query));
+  list.innerHTML=matches.length?matches.map(worker=>'<div class="item"><span><b>'+esc(worker.fullName)+'</b><br>'+esc(worker.trade)+' · '+esc(worker.availability||'UNKNOWN')+' · '+Number(worker.experienceYears||0)+' years experience<br><small>'+esc(worker.skillNotes||'No skill notes')+'</small></span><strong>'+worker.matchScore+'% match</strong></div>').join(''):'<p class="muted">No matching workers found. Add trade or skill notes in the Worker Directory.</p>';
+  say('workerMatchMsg',matches.length+' matching worker(s) found.');
+ }catch(error){say('workerMatchMsg',error.message,false);list.innerHTML=''}
+});

@@ -60,6 +60,30 @@ public class ApiController {
   if(w.availability==null) w.availability="AVAILABLE";
   return workers.save(w);
  }
+ @GetMapping("/workers/match")
+ public List<Map<String,Object>> matchWorkers(@RequestParam String workType) {
+  if(blank(workType) || workType.trim().length()>100)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Enter a work type between 1 and 100 characters");
+  Set<String> terms=Arrays.stream(workType.toLowerCase(Locale.ROOT).split("[^a-z0-9]+"))
+   .filter(term->term.length()>1).collect(java.util.stream.Collectors.toSet());
+  return workers.findAll().stream().map(worker -> {
+   String searchable=(String.valueOf(worker.trade)+" "+String.valueOf(worker.skillNotes)).toLowerCase(Locale.ROOT);
+   Set<String> skills=Arrays.stream(searchable.split("[^a-z0-9]+"))
+    .filter(term->term.length()>1).collect(java.util.stream.Collectors.toSet());
+   long matched=terms.stream().filter(skills::contains).count();
+   int score=terms.isEmpty()?0:(int)Math.round(100.0*matched/terms.size());
+   if(matched>0 && "AVAILABLE".equalsIgnoreCase(worker.availability)) score=Math.min(100,score+10);
+   Map<String,Object> result=new LinkedHashMap<>();
+   result.put("id",worker.id); result.put("fullName",worker.fullName); result.put("trade",worker.trade);
+   result.put("availability",worker.availability); result.put("experienceYears",worker.experienceYears);
+   result.put("skillNotes",worker.skillNotes); result.put("matchScore",score);
+   return result;
+  }).filter(row->((Number)row.get("matchScore")).intValue()>0)
+   .sorted(Comparator.<Map<String,Object>>comparingInt(row->((Number)row.get("matchScore")).intValue()).reversed()
+    .thenComparing(row->"AVAILABLE".equalsIgnoreCase(String.valueOf(row.get("availability")))?0:1)
+    .thenComparing(Comparator.comparingInt((Map<String,Object> row)->row.get("experienceYears") instanceof Number n?n.intValue():0).reversed()))
+   .toList();
+ }
  @GetMapping("/projects") public List<Project> allProjects(){return projects.findAll();}
  @PostMapping("/projects") @ResponseStatus(HttpStatus.CREATED)
  public Project addProject(@RequestBody Project p) {
