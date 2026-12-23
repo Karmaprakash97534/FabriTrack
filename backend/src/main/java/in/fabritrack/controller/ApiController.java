@@ -66,7 +66,7 @@ public class ApiController {
  @GetMapping("/quotations") public List<Quotation> allQuotations(){return quotations.findAll();}
  @PostMapping("/quotations") @ResponseStatus(HttpStatus.CREATED)
  public Quotation addQuotation(@RequestBody Quotation q) {
-  if(blank(q.customerName)||blank(q.workDescription)||q.quantity==null||q.unitRate==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer, description, quantity and rate are required");
+  if(q.customerId==null||blank(q.customerName)||blank(q.workDescription)||q.quantity==null||q.unitRate==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a registered customer account, and provide customer, description, quantity and rate");
   if(q.quantity<1||q.unitRate.compareTo(BigDecimal.ZERO)<0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be positive and rate cannot be negative");
   if(q.customerId!=null) {
    Customer c=customers.findById(q.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
@@ -129,8 +129,8 @@ public class ApiController {
  @PutMapping("/quotations/{id}")
  public Quotation updateQuotation(@PathVariable Long id,@RequestBody Quotation input) {
   Quotation q=quotations.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
-  if(blank(input.customerName)||blank(input.workDescription)||input.quantity==null||input.unitRate==null)
-   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer, description, quantity and rate are required");
+  if(input.customerId==null||blank(input.customerName)||blank(input.workDescription)||input.quantity==null||input.unitRate==null)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a registered customer account, and provide customer, description, quantity and rate");
   if(input.quantity<1||input.unitRate.compareTo(BigDecimal.ZERO)<0)
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be positive and rate cannot be negative");
   if(input.customerId!=null) {
