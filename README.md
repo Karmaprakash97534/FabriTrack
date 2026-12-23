@@ -74,6 +74,10 @@ Never commit credentials, API keys, database passwords or customer data to sourc
 - Do not use real customer information in tests without permission.
 - The Android project is a starter component; do not represent it as a published or production-certified app without separate release and device testing.
 
+## Engineering roadmap
+
+See [docs/DSA_AWS_ROADMAP.md](docs/DSA_AWS_ROADMAP.md) for the staged DSA and AWS plan. The public website showcase distinguishes planned integrations from services that have actually been provisioned and tested.
+
 ## Buyer due diligence
 
 See [docs/SALE_BRIEF.md](docs/SALE_BRIEF.md) for buyer-facing scope, verification gaps and a secure handover checklist.
