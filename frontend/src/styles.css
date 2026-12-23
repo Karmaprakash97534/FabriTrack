@@ -38,3 +38,25 @@
 .benefits-note{max-width:920px;margin:22px auto 0;text-align:center;color:#7b8796;font-size:10px;line-height:1.7}
 @media(max-width:900px){.benefits-grid{grid-template-columns:1fr 1fr}.benefit-platform{grid-column:1/-1;min-height:unset}}
 @media(max-width:700px){.benefits-section{padding:65px 20px}.benefits-grid{grid-template-columns:1fr}.benefit-platform{grid-column:auto}.benefit-card{min-height:unset;padding:24px 21px}.benefits-heading h2{font-size:33px}}
+
+
+/* Product quality and engineering showcase */
+.quality-section{padding:92px max(8vw,28px);display:grid;grid-template-columns:.82fr 1.18fr;gap:64px;align-items:center;background:#fff}
+.quality-intro h2{font:800 clamp(32px,4vw,48px)/1.12 Manrope,sans-serif;letter-spacing:-1.8px;color:#15243b;margin:0 0 18px}
+.quality-intro h2 em{font-style:normal;color:#bd8127}
+.quality-intro>p:not(.eyebrow){font-size:14px;line-height:1.9;color:#718096;max-width:440px;margin:0 0 25px}
+.quality-content{display:grid;gap:20px}
+.quality-highlights{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quality-highlights article{display:flex;gap:13px;padding:19px 16px;border:1px solid #e6ebf1;background:#fbfcfe;min-height:125px}
+.quality-icon{flex:0 0 34px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#fff2dc;color:#a87525;font:800 11px Manrope}
+.quality-highlights h3{font:800 14px Manrope;color:#1a2b43;margin:1px 0 7px}
+.quality-highlights p{font-size:11px;line-height:1.7;color:#718096;margin:0}
+.quality-status{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px;background:#14243d;color:#fff}
+.quality-status>div{display:grid;grid-template-columns:10px 1fr;column-gap:8px;align-items:center}
+.status-dot{width:8px;height:8px;border-radius:50%;grid-row:span 2;background:#6fc49a}
+.status-live{background:#f2b14a}
+.quality-status strong{font-size:11px}
+.quality-status small{grid-column:2;font-size:9px;line-height:1.5;color:#b8c3d2;margin-top:4px}
+.quality-status>p{grid-column:1/-1;border-top:1px solid #ffffff25;padding-top:12px;margin:2px 0 0;color:#b8c3d2;font-size:10px;line-height:1.7}
+@media(max-width:900px){.quality-section{grid-template-columns:1fr;gap:35px}}
+@media(max-width:700px){.quality-section{padding:65px 24px}.quality-highlights{grid-template-columns:1fr}.quality-status{grid-template-columns:1fr;gap:15px}.quality-status>p{grid-column:auto}}
