@@ -72,7 +72,7 @@ public class ApiController {
     .filter(term->term.length()>1).collect(java.util.stream.Collectors.toSet());
    long matched=terms.stream().filter(skills::contains).count();
    int score=terms.isEmpty()?0:(int)Math.round(100.0*matched/terms.size());
-   if("AVAILABLE".equalsIgnoreCase(worker.availability)) score=Math.min(100,score+10);
+   if(matched>0 && "AVAILABLE".equalsIgnoreCase(worker.availability)) score=Math.min(100,score+10);
    Map<String,Object> result=new LinkedHashMap<>();
    result.put("id",worker.id); result.put("fullName",worker.fullName); result.put("trade",worker.trade);
    result.put("availability",worker.availability); result.put("experienceYears",worker.experienceYears);
