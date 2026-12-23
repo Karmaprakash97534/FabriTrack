@@ -84,6 +84,34 @@ public class ApiController {
     .thenComparing(Comparator.comparingInt((Map<String,Object> row)->row.get("experienceYears") instanceof Number n?n.intValue():0).reversed()))
    .toList();
  }
+ @GetMapping("/projects/priority-queue")
+ public List<Map<String,Object>> projectPriorityQueue() {
+  // A min-heap keeps the nearest target date at the head of the queue.
+  // Completed projects are not actionable and are intentionally excluded.
+  PriorityQueue<Project> queue = new PriorityQueue<>(
+   Comparator.comparing((Project p) -> p.targetDate, Comparator.nullsLast(Comparator.naturalOrder()))
+    .thenComparing(p -> p.id, Comparator.nullsLast(Comparator.naturalOrder())));
+  projects.findAll().stream()
+   .filter(p -> !"COMPLETED".equalsIgnoreCase(p.status))
+   .forEach(queue::offer);
+
+  java.time.LocalDate today=java.time.LocalDate.now();
+  List<Map<String,Object>> result=new ArrayList<>();
+  while(!queue.isEmpty()) {
+   Project project=queue.poll();
+   Long daysRemaining=project.targetDate==null?null:
+    java.time.temporal.ChronoUnit.DAYS.between(today,project.targetDate);
+   String priority=daysRemaining==null?"UNSCHEDULED":
+    daysRemaining<0?"OVERDUE":daysRemaining<=7?"DUE_SOON":"UPCOMING";
+   Map<String,Object> row=new LinkedHashMap<>();
+   row.put("projectId",project.id); row.put("projectName",project.projectName);
+   row.put("customerName",project.customerName); row.put("workType",project.workType);
+   row.put("status",project.status); row.put("targetDate",project.targetDate);
+   row.put("daysRemaining",daysRemaining); row.put("priority",priority);
+   result.add(row);
+  }
+  return result;
+ }
  @GetMapping("/projects") public List<Project> allProjects(){return projects.findAll();}
  @PostMapping("/projects") @ResponseStatus(HttpStatus.CREATED)
  public Project addProject(@RequestBody Project p) {
