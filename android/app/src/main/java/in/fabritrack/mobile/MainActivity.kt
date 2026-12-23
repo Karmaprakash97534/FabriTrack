@@ -47,6 +47,8 @@ fun FabriTrackScreen() {
             Text("Admin Login", style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(username, { username = it }, label = { Text("Username") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(password, { password = it }, label = { Text("Password") },
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth())
             Button(enabled = !busy && username.isNotBlank() && password.isNotBlank(), onClick = {
                 busy = true
