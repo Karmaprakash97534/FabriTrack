@@ -28,13 +28,13 @@ public class CustomerPortalController {
     private final CustomerRepository customers;
     private final EnquiryRepository enquiries;
     private final ProjectRepository projects;
-    private final QuotationRepository quotations;
+    private final QuotationRepository quotations;\n    private final ProjectUpdateRepository projectUpdates;\n    private final CustomerFeedbackRepository feedback;
     private final PasswordEncoder passwordEncoder;
 
     public CustomerPortalController(CustomerRepository customers, EnquiryRepository enquiries,
-            ProjectRepository projects, QuotationRepository quotations, PasswordEncoder passwordEncoder) {
+            ProjectRepository projects, QuotationRepository quotations, ProjectUpdateRepository projectUpdates, CustomerFeedbackRepository feedback, PasswordEncoder passwordEncoder) {
         this.customers = customers; this.enquiries = enquiries; this.projects = projects;
-        this.quotations = quotations; this.passwordEncoder = passwordEncoder;
+        this.quotations = quotations; this.projectUpdates=projectUpdates; this.feedback=feedback; this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping("/register")
@@ -168,6 +168,42 @@ public class CustomerPortalController {
         enquiry.location = input.location; enquiry.installationRequired = input.installationRequired;
         enquiry.notes = input.notes; enquiry.status = "NEW";
         return enquiries.save(enquiry);
+    }
+
+
+    @GetMapping("/projects/{id}/updates")
+    public List<ProjectUpdate> myProjectUpdates(@PathVariable Long id, HttpSession session) {
+        Customer customer=currentCustomer(session);
+        Project project=projects.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
+        if(!Objects.equals(project.customerId,customer.id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found");
+        return projectUpdates.findByProjectIdOrderByCreatedAtDesc(id);
+    }
+
+    @GetMapping("/feedback")
+    public List<CustomerFeedback> myFeedback(HttpSession session) {
+        return feedback.findByCustomerIdOrderByCreatedAtDesc(currentCustomer(session).id);
+    }
+
+    @PostMapping("/feedback")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CustomerFeedback submitFeedback(@RequestBody Map<String,Object> body, HttpSession session) {
+        Customer customer=currentCustomer(session);
+        Object projectValue=body.get("projectId"), ratingValue=body.get("rating");
+        if(!(projectValue instanceof Number) || !(ratingValue instanceof Number))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and rating are required");
+        Long projectId=((Number)projectValue).longValue();
+        int rating=((Number)ratingValue).intValue();
+        if(rating<1 || rating>5) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Rating must be between 1 and 5");
+        Project project=projects.findById(projectId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
+        if(!Objects.equals(project.customerId,customer.id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found");
+        if(!"COMPLETED".equalsIgnoreCase(project.status)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is available after project completion");
+        if(feedback.existsByCustomerIdAndProjectId(customer.id,projectId))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Feedback already submitted for this project");
+        String comments=String.valueOf(body.getOrDefault("comments","")).trim();
+        if(comments.length()>1500) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is too long");
+        CustomerFeedback item=new CustomerFeedback(); item.customerId=customer.id; item.projectId=projectId;
+        item.rating=rating; item.comments=comments;
+        return feedback.save(item);
     }
 
     private Customer currentCustomer(HttpSession session) {
