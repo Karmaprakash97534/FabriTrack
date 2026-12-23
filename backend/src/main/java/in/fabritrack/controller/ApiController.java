@@ -17,8 +17,9 @@ public class ApiController {
  private final QuotationRepository quotations;
  private final CustomerRepository customers;
  private final ProjectUpdateRepository projectUpdates;
- public ApiController(EnquiryRepository e, WorkerRepository w, ProjectRepository p, QuotationRepository q, CustomerRepository c, ProjectUpdateRepository pu) {
-  this.enquiries=e; this.workers=w; this.projects=p; this.quotations=q; this.customers=c; this.projectUpdates=pu;
+ private final PaymentRepository payments;
+ public ApiController(EnquiryRepository e, WorkerRepository w, ProjectRepository p, QuotationRepository q, CustomerRepository c, ProjectUpdateRepository pu, PaymentRepository pay) {
+  this.enquiries=e; this.workers=w; this.projects=p; this.quotations=q; this.customers=c; this.projectUpdates=pu; this.payments=pay;
  }
  @GetMapping("/dashboard")
  public Map<String,Object> dashboard() {
@@ -174,6 +175,39 @@ public class ApiController {
   ProjectUpdate update=new ProjectUpdate(); update.projectId=id; update.message=message;
   update.status=status.isBlank()?project.status:status; update.photoUrl=photoUrl.isBlank()?null:photoUrl;
   return projectUpdates.save(update);
+ }
+
+
+ @GetMapping("/payments")
+ public List<Map<String,Object>> allPayments() {
+  return payments.findAll().stream().sorted(Comparator.comparing((Payment x)->x.paidAt).reversed()).map(x -> {
+   Map<String,Object> row=new LinkedHashMap<>(); row.put("id",x.id); row.put("quotationId",x.quotationId);
+   row.put("customerName",x.customerName); row.put("amount",x.amount); row.put("method",x.method);
+   row.put("reference",x.reference); row.put("paidAt",x.paidAt); return row;
+  }).toList();
+ }
+ @PostMapping("/payments") @ResponseStatus(HttpStatus.CREATED)
+ public Payment recordPayment(@RequestBody Payment input) {
+  if(input.quotationId==null || input.amount==null || input.amount.compareTo(BigDecimal.ZERO)<=0)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a quotation and enter a payment amount greater than zero");
+  if(input.amount.scale()>2 || input.amount.precision()>12)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Payment amount must have at most two decimal places");
+  if(blank(input.method) || !Set.of("CASH","BANK_TRANSFER","UPI","CHEQUE","CARD","OTHER").contains(input.method.trim().toUpperCase(Locale.ROOT)))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a valid payment method");
+  if(overLimit(input.reference,100)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Payment reference is too long");
+  Quotation quotation=quotations.findById(input.quotationId)
+   .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
+  BigDecimal paid=payments.findByQuotationId(quotation.id).stream().map(x->x.amount)
+   .reduce(BigDecimal.ZERO,BigDecimal::add);
+  BigDecimal total=quotation.totalAmount==null?BigDecimal.ZERO:quotation.totalAmount;
+  if(input.amount.compareTo(total.subtract(paid))>0)
+   throw new ResponseStatusException(HttpStatus.CONFLICT,"Payment exceeds the outstanding quotation balance");
+  Payment saved=new Payment(); saved.quotationId=quotation.id; saved.customerName=quotation.customerName;
+  saved.amount=input.amount.setScale(2,java.math.RoundingMode.HALF_UP);
+  saved.method=input.method.trim().toUpperCase(Locale.ROOT);
+  saved.reference=blank(input.reference)?null:input.reference.trim();
+  saved.paidAt=java.time.LocalDateTime.now();
+  return payments.save(saved);
  }
 
  private boolean blank(String s){return s==null||s.trim().isEmpty();}
