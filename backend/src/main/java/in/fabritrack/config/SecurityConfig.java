@@ -10,8 +10,8 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -104,7 +104,8 @@ public class SecurityConfig {
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/", "/index.html", "/landing.js", "/site.css", "/style.css",
-                    "/favicon.ico", "/favicon.svg", "/privacy.html", "/terms.html", "/login.html", "/customer.html", "/customer.js", "/error", "/csrf").permitAll()
+                    "/favicon.ico", "/favicon.svg", "/privacy.html", "/terms.html", "/login.html", "/customer.html",
+                    "/customer.js", "/error", "/csrf", "/robots.txt", "/sitemap.xml").permitAll()
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/api/customer/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
