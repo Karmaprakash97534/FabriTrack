@@ -1,0 +1,50 @@
+package in.fabritrack.controller;
+
+import in.fabritrack.model.Enquiry;
+import in.fabritrack.repo.CustomerRepository;
+import in.fabritrack.repo.EnquiryRepository;
+import in.fabritrack.repo.ProjectRepository;
+import in.fabritrack.repo.ProjectUpdateRepository;
+import in.fabritrack.repo.QuotationRepository;
+import in.fabritrack.repo.WorkerRepository;
+import java.time.LocalDateTime;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+class ApiControllerValidationTest {
+    @Test
+    void publicEnquiryCannotChooseIdCustomerStatusOrCreationTime() {
+        EnquiryRepository enquiries = mock(EnquiryRepository.class);
+        ApiController controller = new ApiController(
+                enquiries,
+                mock(WorkerRepository.class),
+                mock(ProjectRepository.class),
+                mock(QuotationRepository.class),
+                mock(CustomerRepository.class),
+                mock(ProjectUpdateRepository.class));
+
+        LocalDateTime forgedTimestamp = LocalDateTime.of(2000, 1, 1, 0, 0);
+        Enquiry input = new Enquiry();
+        input.id = 987L;
+        input.customerId = 654L;
+        input.customerName = "Test Customer";
+        input.phone = "9876543210";
+        input.workType = "Industrial Shed";
+        input.quantity = 1;
+        input.status = "APPROVED";
+        input.createdAt = forgedTimestamp;
+
+        when(enquiries.save(any(Enquiry.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Enquiry saved = controller.addEnquiry(input);
+
+        assertNull(saved.id, "A public submission must always create a new record");
+        assertNull(saved.customerId, "A public submission must not attach itself to another customer");
+        assertEquals("NEW", saved.status, "A public submission must start in NEW status");
+        assertNotNull(saved.createdAt);
+        assertNotEquals(forgedTimestamp, saved.createdAt, "A public caller must not backdate an enquiry");
+        verify(enquiries).save(input);
+    }
+}
