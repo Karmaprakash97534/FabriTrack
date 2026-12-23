@@ -56,11 +56,11 @@ public class SecurityConfig {
             Authentication authentication, CustomerRepository customers, PasswordEncoder passwordEncoder)
             throws IOException, ServletException {
         if (!(authentication instanceof OAuth2AuthenticationToken oauth)
-                || !"google".equals(oauth.getAuthorizedClientRegistrationId())
-                || !(oauth.getPrincipal() instanceof OAuth2User googleUser)) {
+                || !"google".equals(oauth.getAuthorizedClientRegistrationId())) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Google sign-in could not be verified.");
             return;
         }
+        OAuth2User googleUser = oauth.getPrincipal();
 
         String email = googleUser.getAttribute("email");
         Boolean emailVerified = googleUser.getAttribute("email_verified");
