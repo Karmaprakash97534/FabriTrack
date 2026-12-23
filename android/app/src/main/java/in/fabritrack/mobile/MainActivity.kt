@@ -1,4 +1,4 @@
-package `in`.fabritrack.mobile
+package com.fabritrack.mobile
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
