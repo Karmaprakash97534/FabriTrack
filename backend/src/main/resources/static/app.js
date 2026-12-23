@@ -62,6 +62,8 @@ function renderAnalytics(enquiries,projects,quotations){
 async function refresh(){try{const d=await request('/dashboard');sEnq.textContent=d.enquiries;sWorkers.textContent=d.workers;sProjects.textContent=d.projects;sQuotes.textContent=d.quotations;const [e,w,p,q]=await Promise.all([request('/enquiries'),request('/workers'),request('/projects'),request('/quotations')]);
 renderAnalytics(e,p,q);
 renderList('enquiryList',e,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.workType)+' · '+esc(x.phone)+' · '+esc(x.status||'New'),'No enquiries yet.');
+const partnerRequests=e.filter(x=>String(x.workType||'').toLowerCase()==='fabrication partnership'||String(x.notes||'').includes('FABRITRACK PARTNER REQUEST'));
+renderList('partnerList',partnerRequests,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.phone)+' · '+esc(x.location||'Location not provided')+'<br>'+esc(x.notes||'Partner details not provided')+'<br><b>Status: '+esc(x.status||'NEW')+'</b>','No workshop partner requests yet.');
 renderList('workerList',w,'workers',x=>esc(x.fullName)+'<br>'+esc(x.trade)+' · '+(x.experienceYears||0)+' yrs · '+esc(x.phone),'No workers added yet.');
 renderList('projectList',p,'projects',x=>esc(x.projectName)+'<br>'+esc(x.customerName)+' · '+esc(x.location||'Location pending')+' · '+esc(x.status),'No projects created yet.');
 const updateProject=document.getElementById('updateProject');if(updateProject){const selected=updateProject.value;updateProject.replaceChildren(new Option('Select project',''));p.forEach(x=>updateProject.add(new Option(x.projectName+' (#'+x.id+')',String(x.id))));updateProject.value=selected;}
