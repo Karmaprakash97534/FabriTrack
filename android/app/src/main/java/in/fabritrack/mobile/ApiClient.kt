@@ -36,7 +36,7 @@ object ApiClient {
     private val cookieJar = object : CookieJar {
         private val store = mutableMapOf<String, List<Cookie>>()
         override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
-            synchronized(store) { store[url.host] = (store[url.host].orEmpty() + cookies).distinctBy { it.name } }
+            synchronized(store) { val updated = store[url.host].orEmpty().associateBy { it.name }.toMutableMap(); cookies.forEach { updated[it.name] = it }; store[url.host] = updated.values.toList() }
         }
         override fun loadForRequest(url: HttpUrl): List<Cookie> =
             synchronized(store) { store[url.host].orEmpty().filter { it.matches(url) } }
