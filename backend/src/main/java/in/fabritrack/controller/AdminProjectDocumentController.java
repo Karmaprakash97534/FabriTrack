@@ -57,8 +57,9 @@ public class AdminProjectDocumentController {
         document.contentType = contentType;
         document.fileSize = request.fileSize();
         document.objectKey = storage.newObjectKey(projectId, extension);
+        String uploadUrl = storage.createUploadUrl(document);
         documents.save(document);
-        return Map.of("documentId", document.id, "uploadUrl", storage.createUploadUrl(document),
+        return Map.of("documentId", document.id, "uploadUrl", uploadUrl,
                 "method", "PUT", "expiresInSeconds", 600);
     }
 
