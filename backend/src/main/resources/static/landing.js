@@ -18,3 +18,23 @@ form.addEventListener('submit',async event=>{
  }catch(error){message.className='form-message error';message.textContent=error.message||'Unable to send your enquiry. Please try again.';csrfToken='';}
  finally{button.disabled=false;button.innerHTML='Send project enquiry <span>→</span>';}
 });
+const partnerForm=document.getElementById('partnerEnquiry');
+if(partnerForm){
+ const partnerMessage=document.getElementById('partnerMessage');
+ partnerForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(partnerForm.elements.website.value)return;
+  const button=partnerForm.querySelector('button[type="submit"]');
+  button.disabled=true;button.textContent='Sending request…';
+  partnerMessage.className='form-message';partnerMessage.textContent='Sending your partner request securely…';
+  try{
+   if(!csrfToken)await getCsrf();
+   const fields=Object.fromEntries(new FormData(partnerForm).entries());
+   const payload={customerName:fields.businessName+' — '+fields.contactName,phone:fields.phone,workType:'Fabrication Partnership',material:'Other',quantity:1,location:fields.location,installationRequired:false,notes:'FABRITRACK PARTNER REQUEST | Specialities: '+fields.specialities+' | Workshop details: '+(fields.notes||'Not provided')};
+   const response=await fetch('/api/enquiries',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-XSRF-TOKEN':csrfToken},body:JSON.stringify(payload)});
+   if(!response.ok){let detail='Please check your details and try again.';try{const body=await response.json();detail=body.message||detail}catch{}throw new Error(detail)}
+   partnerForm.reset();partnerMessage.className='form-message success';partnerMessage.textContent='Thank you! Your partner request has been received by the FabriTrack team.';
+  }catch(error){partnerMessage.className='form-message error';partnerMessage.textContent=error.message||'Unable to send your request. Please try again.';csrfToken='';}
+  finally{button.disabled=false;button.innerHTML='Send partner request <span>→</span>';}
+ });
+}
