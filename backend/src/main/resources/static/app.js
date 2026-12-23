@@ -94,6 +94,16 @@ document.getElementById('paymentForm')?.addEventListener('submit',async e=>{
  catch(err){say('paymentMsg',err.message,false)}
 });
 
+const workerSkillInput=document.querySelector('#workerMatchForm input[name="workType"]');
+const workerSkillSuggestions=document.getElementById('workerSkillSuggestions');
+workerSkillInput?.addEventListener('input',async()=>{
+ const prefix=workerSkillInput.value.trim();
+ if(prefix.length<2){workerSkillSuggestions?.replaceChildren();return}
+ try{
+  const suggestions=await request('/workers/suggest?prefix='+encodeURIComponent(prefix));
+  workerSkillSuggestions?.replaceChildren(...suggestions.map(skill=>new Option(skill,skill)));
+ }catch(error){console.debug('Skill suggestions unavailable',error.message)}
+});
 document.getElementById('workerMatchForm')?.addEventListener('submit',async event=>{
  event.preventDefault();
  const form=event.currentTarget;
