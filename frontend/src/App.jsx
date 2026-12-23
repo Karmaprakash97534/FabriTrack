@@ -192,6 +192,34 @@ function App() {
           </div>
         </div>
       </section>
+      <section className="cloud-section" id="cloud-ready">
+        <div className="cloud-heading">
+          <p className="eyebrow">ENGINEERED TO SCALE</p>
+          <h2>Smarter workflows.<br /><em>Cloud-ready foundations.</em></h2>
+          <p>Our engineering roadmap combines practical algorithms with managed cloud services to help FabriTrack grow reliably as workshop and customer activity increases.</p>
+        </div>
+        <div className="cloud-grid">
+          <article className="cloud-card">
+            <span className="cloud-label">DSA / APPLICATION LOGIC</span><div className="cloud-symbol">⌕</div>
+            <h3>Faster discovery and matching</h3>
+            <p>Planned algorithmic improvements for finding the right customer, enquiry and workshop records.</p>
+            <ul><li>Indexed lookup and efficient filtering</li><li>Priority-based enquiry triage</li><li>Workshop ranking by trade and service area</li><li>Stable sorting for project and payment views</li></ul>
+          </article>
+          <article className="cloud-card">
+            <span className="cloud-label">AWS / CLOUD SERVICES</span><div className="cloud-symbol cloud-symbol-blue">☁</div>
+            <h3>Reliable cloud building blocks</h3>
+            <p>Proposed AWS integrations for secure files, background work, managed data and operational visibility.</p>
+            <ul><li>Amazon S3 — drawings, photos and PDFs</li><li>Amazon SES — email notifications</li><li>Amazon SQS — background task queues</li><li>Amazon CloudWatch — logs and alerts</li></ul>
+          </article>
+          <article className="cloud-card cloud-card-wide">
+            <span className="cloud-label">SAFE IMPLEMENTATION PLAN</span><div className="cloud-symbol cloud-symbol-green">✓</div>
+            <h3>Scale in stages, without disrupting the live website</h3>
+            <p>Keep the current Render deployment running while each integration is developed, tested and cost-reviewed. PostgreSQL migration, S3 access controls, backups and recovery will be verified before production cutover.</p>
+            <div className="cloud-tags"><span>Java 17</span><span>Spring Boot</span><span>React</span><span>DSA</span><span>AWS-ready design</span></div>
+            <p className="cloud-disclaimer">Transparency: AWS resources are not provisioned by this showcase. Cloud services and the DSA enhancements listed here are roadmap items until implemented and tested. No AWS deployment or cloud security certification is claimed.</p>
+          </article>
+        </div>
+      </section>
       <section className="workflow" id="how-it-works">
         <div><p className="eyebrow eyebrow-light">A CLEARER WAY TO WORK</p><h2>From first enquiry<br />to final delivery.</h2><p>Keep project requirements and conversations moving through a simple, organised workflow.</p></div>
         <div className="steps"><article><span>01</span><h3>Tell us what you need</h3><p>Submit work type, material, quantity, dimensions and project location.</p></article><article><span>02</span><h3>Review the estimate</h3><p>Discuss the scope and pricing details before moving ahead with the work.</p></article><article><span>03</span><h3>Coordinate the work</h3><p>Follow project status, workforce assignment and delivery progress.</p></article></div>
