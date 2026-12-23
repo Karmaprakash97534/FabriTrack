@@ -30,7 +30,7 @@ if(partnerForm){
   try{
    if(!csrfToken)await getCsrf();
    const fields=Object.fromEntries(new FormData(partnerForm).entries());
-   const payload={customerName:fields.businessName+' — '+fields.contactName,phone:fields.phone,workType:'Fabrication Partnership',material:'Other',quantity:1,location:fields.location,installationRequired:false,notes:'FABRITRACK PARTNER REQUEST | Specialities: '+fields.specialities+' | Workshop details: '+(fields.notes||'Not provided')};
+   const payload={customerName:(fields.businessName+' — '+fields.contactName).slice(0,120),phone:fields.phone,workType:'Fabrication Partnership',material:'Other',quantity:1,location:fields.location,installationRequired:false,notes:('FABRITRACK PARTNER REQUEST | Specialities: '+fields.specialities+' | Workshop details: '+(fields.notes||'Not provided')).slice(0,1200)};
    const response=await fetch('/api/enquiries',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-XSRF-TOKEN':csrfToken},body:JSON.stringify(payload)});
    if(!response.ok){let detail='Please check your details and try again.';try{const body=await response.json();detail=body.message||detail}catch{}throw new Error(detail)}
    partnerForm.reset();partnerMessage.className='form-message success';partnerMessage.textContent='Thank you! Your partner request has been received by the FabriTrack team.';
