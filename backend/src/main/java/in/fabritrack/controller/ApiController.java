@@ -15,9 +15,9 @@ public class ApiController {
  private final WorkerRepository workers;
  private final ProjectRepository projects;
  private final QuotationRepository quotations;
- private final CustomerRepository customers;
- public ApiController(EnquiryRepository e, WorkerRepository w, ProjectRepository p, QuotationRepository q, CustomerRepository c) {
-  this.enquiries=e; this.workers=w; this.projects=p; this.quotations=q; this.customers=c;
+ private final CustomerRepository customers;\n private final ProjectUpdateRepository projectUpdates;
+ public ApiController(EnquiryRepository e, WorkerRepository w, ProjectRepository p, QuotationRepository q, CustomerRepository c, ProjectUpdateRepository pu) {
+  this.enquiries=e; this.workers=w; this.projects=p; this.quotations=q; this.customers=c; this.projectUpdates=pu;
  }
  @GetMapping("/dashboard")
  public Map<String,Object> dashboard() {
@@ -146,5 +146,25 @@ public class ApiController {
   if(!quotations.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found");
   quotations.deleteById(id);
  }
- private boolean blank(String s){return s==null||s.trim().isEmpty();}
+
+ @PostMapping("/projects/{id}/updates")
+ @ResponseStatus(HttpStatus.CREATED)
+ public ProjectUpdate addProjectUpdate(@PathVariable Long id, @RequestBody Map<String,String> body) {
+  Project project=projects.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
+  String message=body.getOrDefault("message","").trim();
+  String status=body.getOrDefault("status","").trim();
+  String delivery=body.getOrDefault("deliveryStatus","").trim();
+  String photoUrl=body.getOrDefault("photoUrl","").trim();
+  if(message.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Update message is required");
+  if(message.length()>1200) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Update message is too long");
+  if(!photoUrl.isBlank() && !(photoUrl.startsWith("https://") || photoUrl.startsWith("http://")))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Photo link must start with http:// or https://");
+  if(!status.isBlank()) project.status=status;
+  if(!delivery.isBlank()) project.deliveryStatus=delivery;
+  projects.save(project);
+  ProjectUpdate update=new ProjectUpdate(); update.projectId=id; update.message=message;
+  update.status=status.isBlank()?project.status:status; update.photoUrl=photoUrl.isBlank()?null:photoUrl;
+  return projectUpdates.save(update);
+ }
+\n private boolean blank(String s){return s==null||s.trim().isEmpty();}
 }
