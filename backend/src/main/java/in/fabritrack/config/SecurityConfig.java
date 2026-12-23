@@ -104,7 +104,7 @@ public class SecurityConfig {
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/", "/index.html", "/landing.js", "/site.css", "/style.css",
-                    "/favicon.ico", "/favicon.svg", "/privacy.html", "/terms.html", "/login.html", "/customer.html",
+                    "/favicon.ico", "/favicon.svg", "/assets/**", "/images/**", "/privacy.html", "/terms.html", "/login.html", "/customer.html",
                     "/customer.js", "/error", "/csrf", "/robots.txt", "/sitemap.xml").permitAll()
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/api/customer/**").permitAll()
