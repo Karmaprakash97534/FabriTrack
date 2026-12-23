@@ -7,7 +7,26 @@
 <title>FabriTrack | Fabrication & Steel Structure Solutions</title>
 <link rel="stylesheet" href="/site.css">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-</head>
+
+<style>
+/* FabriTrack branded fabrication photography */
+.hero-visual{overflow:hidden;position:relative;background:#101d33}
+.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.72}
+.hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,rgba(8,20,39,.42),rgba(8,20,39,.04) 65%,rgba(8,20,39,.3));pointer-events:none}
+.hero-visual .visual-grid,.hero-visual .visual-label,.hero-visual .steel-art,.hero-visual .visual-card{z-index:1}
+.hero-visual .steel-art{opacity:.18}
+.fabrication-gallery{padding:76px max(5vw,22px);background:#f4f7fb}
+.gallery-heading{max-width:720px;margin:0 auto 30px;text-align:center}
+.gallery-heading .eyebrow{color:#d87925;font-weight:800;letter-spacing:.14em}
+.gallery-heading h2{color:#14233b;font-size:clamp(28px,4vw,42px);margin:8px 0}
+.gallery-grid{max-width:1200px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.gallery-card{position:relative;min-height:250px;border-radius:16px;overflow:hidden;background:#14233b;box-shadow:0 14px 34px rgba(16,29,51,.12)}
+.gallery-card img{width:100%;height:100%;min-height:250px;position:absolute;inset:0;object-fit:cover;transition:transform .35s ease}
+.gallery-card:hover img{transform:scale(1.045)}
+.gallery-card:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(7,18,34,.86))}
+.gallery-card h3{position:absolute;z-index:1;bottom:18px;left:20px;right:16px;color:#fff;margin:0;font-size:20px}
+@media(max-width:760px){.gallery-grid{grid-template-columns:1fr}.gallery-card,.gallery-card img{min-height:220px}.fabrication-gallery{padding:52px 18px}}
+</style>\n</head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="site-header"><a class="logo" href="/" aria-label="FabriTrack home"><span class="logo-mark">F</span><span>FabriTrack</span></a>
@@ -22,7 +41,7 @@
 <div class="hero-proof"><div class="proof-icon">✓</div><p><strong>One connected workflow</strong><br><span>Enquiry · Estimation · Workforce · Delivery</span></p></div>
 </div>
 <div class="hero-visual" aria-label="Industrial steel fabrication workshop illustration">
-<div class="visual-grid"></div><div class="visual-label"><span class="pulse"></span> PROJECT WORKFLOW</div>
+<img class="hero-photo" src="https://images.pexels.com/photos/32200451/pexels-photo-32200451.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1400" alt="FabriTrack style industrial steel fabrication and welding workshop" fetchpriority="high"><div class="visual-grid"></div><div class="visual-label"><span class="pulse"></span> PROJECT WORKFLOW</div>
 <div class="steel-art"><div class="beam beam-a"></div><div class="beam beam-b"></div><div class="beam beam-c"></div><div class="beam beam-d"></div><div class="beam beam-e"></div><div class="beam beam-f"></div><div class="beam beam-g"></div><div class="beam beam-h"></div><div class="beam beam-i"></div></div>
 <div class="visual-card"><span>01 / WORKSPACE</span><strong>Plan it. Build it.<br>Deliver it.</strong><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 </div>
