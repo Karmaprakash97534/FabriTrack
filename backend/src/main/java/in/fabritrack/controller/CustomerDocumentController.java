@@ -48,7 +48,7 @@ public class CustomerDocumentController {
         if (!(sizeValue instanceof Number) || ((Number) sizeValue).longValue() < 1 || ((Number) sizeValue).longValue() > MAX_FILE_BYTES)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File size must be between 1 byte and 10 MB");
         String key = "customers/" + customerId + "/projects/" + projectId + "/" + UUID.randomUUID() + "." + extension;
-        PutObjectRequest put = PutObjectRequest.builder().bucket(bucket).key(key).contentType(contentType).build();
+        PutObjectRequest put = PutObjectRequest.builder().bucket(bucket).key(key).contentType(contentType).contentLength(((Number) sizeValue).longValue()).build();
         String url = presigner.presignPutObject(PutObjectPresignRequest.builder()
                 .signatureDuration(Duration.ofMinutes(5)).putObjectRequest(put).build()).url().toString();
         return Map.of("uploadUrl", url, "objectKey", key, "expiresInSeconds", 300);
