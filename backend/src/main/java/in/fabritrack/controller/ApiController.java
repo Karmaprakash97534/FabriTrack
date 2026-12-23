@@ -142,18 +142,23 @@ public class ApiController {
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a registered customer account, and provide customer, description, quantity and rate");
   if(input.quantity<1||input.unitRate.compareTo(BigDecimal.ZERO)<0)
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be positive and rate cannot be negative");
+  BigDecimal revisedTotal=input.unitRate.multiply(BigDecimal.valueOf(input.quantity));
+  BigDecimal alreadyPaid=payments.findByQuotationId(id).stream().map(x->x.amount).reduce(BigDecimal.ZERO,BigDecimal::add);
+  if(revisedTotal.compareTo(alreadyPaid)<0)
+   throw new ResponseStatusException(HttpStatus.CONFLICT,"Quotation total cannot be reduced below payments already recorded");
   if(input.customerId!=null) {
    Customer c=customers.findById(input.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
    q.customerId=c.id; q.customerName=c.fullName;
   } else { q.customerId=null; q.customerName=input.customerName; }
   q.workDescription=input.workDescription; q.material=input.material;
-  q.quantity=input.quantity; q.unitRate=input.unitRate; q.totalAmount=input.unitRate.multiply(BigDecimal.valueOf(input.quantity));
+  q.quantity=input.quantity; q.unitRate=input.unitRate; q.totalAmount=revisedTotal;
   if(input.status!=null) q.status=input.status;
   return quotations.save(q);
  }
  @DeleteMapping("/quotations/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
  public void deleteQuotation(@PathVariable Long id) {
   if(!quotations.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found");
+  if(!payments.findByQuotationId(id).isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Quotation has payment history and cannot be deleted");
   quotations.deleteById(id);
  }
 
