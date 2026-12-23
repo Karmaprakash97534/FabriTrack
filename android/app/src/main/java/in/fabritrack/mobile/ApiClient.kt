@@ -51,9 +51,10 @@ object ApiClient {
         }).build()
     val api: FabriTrackApi = Retrofit.Builder().baseUrl(BASE_URL).client(client)
         .addConverterFactory(GsonConverterFactory.create()).build().create(FabriTrackApi::class.java)
-    suspend fun signIn(username: String, password: String) {
+    suspend fun signIn(username: String, password: String): Dashboard {
         csrfToken = api.csrf().token
         api.login(username, password, csrfToken).close()
+        return api.dashboard()
     }
     fun csrfHeader(): String = csrfToken
 }
