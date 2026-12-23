@@ -44,9 +44,12 @@ public class ApiController {
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"One or more enquiry fields exceed the allowed length");
   if(e.quantity!=null && (e.quantity<1 || e.quantity>10000))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be between 1 and 10000");
+  // Public submissions must never update an existing record or set trusted fields.
+  e.id=null;
   e.customerId=null;
+  e.status="NEW";
+  e.createdAt=java.time.LocalDateTime.now();
   if(e.quantity==null) e.quantity=1;
-  if(e.status==null) e.status="NEW";
   return enquiries.save(e);
  }
  @GetMapping("/workers") public List<Worker> allWorkers(){return workers.findAll();}
