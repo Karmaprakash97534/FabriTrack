@@ -28,8 +28,10 @@ async function refresh(){try{const d=await request('/dashboard');sEnq.textConten
 renderList('enquiryList',e,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.workType)+' · '+esc(x.phone)+' · '+esc(x.status||'New'),'No enquiries yet.');
 renderList('workerList',w,'workers',x=>esc(x.fullName)+'<br>'+esc(x.trade)+' · '+(x.experienceYears||0)+' yrs · '+esc(x.phone),'No workers added yet.');
 renderList('projectList',p,'projects',x=>esc(x.projectName)+'<br>'+esc(x.customerName)+' · '+esc(x.location||'Location pending')+' · '+esc(x.status),'No projects created yet.');
+const updateProject=document.getElementById('updateProject');if(updateProject){const selected=updateProject.value;updateProject.replaceChildren(new Option('Select project',''));p.forEach(x=>updateProject.add(new Option(x.projectName+' (#'+x.id+')',String(x.id))));updateProject.value=selected;}
 renderList('quoteList',q,'quotations',x=>esc(x.customerName)+'<br>'+esc(x.workDescription)+' · '+x.quantity+' × ₹'+x.unitRate+'<br><b>Total: ₹'+Number(x.totalAmount).toLocaleString('en-IN')+'</b>','No quotations yet.');
 }catch(e){console.error(e);if(e.message.includes('401')||e.message.includes('403'))location.href='/login.html'}}
 document.addEventListener('click',event=>{const button=event.target.closest('button[data-action]');if(!button)return;const type=button.dataset.type,id=Number(button.dataset.id);if(button.dataset.action==='edit')editRecord(type,id);if(button.dataset.action==='delete')deleteRecord(type,id)});
+document.getElementById('projectUpdateForm')?.addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form).entries());const id=Number(data.projectId);delete data.projectId;try{await request('/projects/'+id+'/updates',{method:'POST',body:JSON.stringify(data)});form.reset();say('projectUpdateMsg','Project update published to the customer portal.');await refresh()}catch(err){say('projectUpdateMsg',err.message,false)}});
 Object.keys(configs).forEach(attachForm);
 loadCsrf().then(async()=>{await loadCustomerOptions();await refresh()});
