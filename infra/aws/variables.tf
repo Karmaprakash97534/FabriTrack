@@ -30,3 +30,13 @@ variable "ses_domain" {
   type        = string
   default     = ""
 }
+
+variable "documents_cors_allowed_origins" {
+  description = "Browser origins allowed to use short-lived presigned S3 document URLs."
+  type        = list(string)
+  default = [
+    "https://fabritrack-c0kv.onrender.com",
+    "http://localhost:5173",
+    "http://localhost:3000"
+  ]
+}
