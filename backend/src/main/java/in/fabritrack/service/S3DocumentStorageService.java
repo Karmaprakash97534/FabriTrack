@@ -43,17 +43,20 @@ public class S3DocumentStorageService {
     }
 
     public void verifyUploadedObject(ProjectDocument document) {
+        final software.amazon.awssdk.services.s3.model.HeadObjectResponse head;
         try {
-            var head = requireClient().headObject(HeadObjectRequest.builder()
+            head = requireClient().headObject(HeadObjectRequest.builder()
                     .bucket(bucket).key(document.objectKey).build());
-            if (head.contentLength() == null || head.contentLength() != document.fileSize
-                    || !document.contentType.equalsIgnoreCase(head.contentType())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Uploaded file size or content type does not match the requested document.");
-            }
+        } catch (ResponseStatusException ex) {
+            throw ex;
         } catch (RuntimeException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "The document upload could not be verified. Please upload it again.");
+        }
+        if (head.contentLength() == null || head.contentLength().longValue() != document.fileSize.longValue()
+                || !document.contentType.equalsIgnoreCase(head.contentType())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Uploaded file size or content type does not match the requested document.");
         }
     }
 
