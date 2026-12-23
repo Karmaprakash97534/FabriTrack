@@ -10,7 +10,6 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins="*")
 public class ApiController {
  private final EnquiryRepository enquiries;
  private final WorkerRepository workers;
