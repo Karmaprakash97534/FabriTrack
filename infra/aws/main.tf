@@ -12,6 +12,17 @@ resource "aws_s3_bucket" "documents" {
   tags   = local.common_tags
 }
 
+resource "aws_s3_bucket_cors_configuration" "documents" {
+  bucket = aws_s3_bucket.documents.id
+  cors_rule {
+    allowed_methods = ["GET", "HEAD", "PUT"]
+    allowed_origins = var.documents_cors_allowed_origins
+    allowed_headers = ["*"]
+    expose_headers  = ["ETag"]
+    max_age_seconds = 3000
+  }
+}
+
 resource "aws_s3_bucket_public_access_block" "documents" {
   bucket                  = aws_s3_bucket.documents.id
   block_public_acls       = true
