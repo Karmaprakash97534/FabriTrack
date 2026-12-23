@@ -15,7 +15,8 @@ public class ApiController {
  private final WorkerRepository workers;
  private final ProjectRepository projects;
  private final QuotationRepository quotations;
- private final CustomerRepository customers;\n private final ProjectUpdateRepository projectUpdates;
+ private final CustomerRepository customers;
+ private final ProjectUpdateRepository projectUpdates;
  public ApiController(EnquiryRepository e, WorkerRepository w, ProjectRepository p, QuotationRepository q, CustomerRepository c, ProjectUpdateRepository pu) {
   this.enquiries=e; this.workers=w; this.projects=p; this.quotations=q; this.customers=c; this.projectUpdates=pu;
  }
@@ -166,5 +167,6 @@ public class ApiController {
   update.status=status.isBlank()?project.status:status; update.photoUrl=photoUrl.isBlank()?null:photoUrl;
   return projectUpdates.save(update);
  }
-\n private boolean blank(String s){return s==null||s.trim().isEmpty();}
+
+ private boolean blank(String s){return s==null||s.trim().isEmpty();}
 }
