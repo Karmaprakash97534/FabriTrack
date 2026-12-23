@@ -1,7 +1,7 @@
 name: Android build
 on:
   push:
-    branches: [ "feature/complete-fabritrack" ]
+    branches: [ "main", "feature/complete-fabritrack" ]
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
@@ -10,6 +10,7 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
