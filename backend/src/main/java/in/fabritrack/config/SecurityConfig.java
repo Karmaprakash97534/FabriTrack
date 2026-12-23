@@ -39,7 +39,7 @@ public class SecurityConfig {
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/", "/index.html", "/landing.js", "/site.css", "/style.css",
-                    "/favicon.ico", "/login.html", "/customer.html", "/customer.js", "/error", "/csrf").permitAll()
+                    "/favicon.ico", "/favicon.svg", "/privacy.html", "/terms.html", "/login.html", "/customer.html", "/customer.js", "/error", "/csrf").permitAll()
                 .requestMatchers("/api/customer/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
                 .requestMatchers("/admin.html", "/app.js", "/api/**").authenticated()
