@@ -8,11 +8,16 @@ function say(id,msg,ok=true){const el=document.getElementById(id);if(el){el.text
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function actions(type,item){const id=Number(item.id);const pdf=type==='quotations'?'<a class="small-btn" href="/api/quotations/'+id+'/pdf">PDF</a>':'';return '<div class="item-actions"><button type="button" class="small-btn" data-action="edit" data-type="'+type+'" data-id="'+id+'">Edit</button><button type="button" class="small-btn danger" data-action="delete" data-type="'+type+'" data-id="'+id+'">Delete</button>'+pdf+'</div>'}
 function renderList(id,items,type,summary,empty){const el=document.getElementById(id);el.innerHTML=items.slice().reverse().map(x=>'<div class="item"><span><b>'+summary(x)+'</b></span>'+actions(type,x)+'</div>').join('')||'<p class="muted">'+empty+'</p>'}
+async function loadCustomerOptions(){
+ try{const customers=await request('/customers');for(const id of ['projectCustomer','quoteCustomer']){const select=document.getElementById(id);if(!select)continue;select.replaceChildren(new Option('Not linked to portal account',''));customers.forEach(c=>select.add(new Option(c.fullName+' · '+c.email,String(c.id))));}}
+ catch(e){console.warn('Customer list unavailable',e)}
+}
+['projectCustomer','quoteCustomer'].forEach(id=>document.getElementById(id)?.addEventListener('change',e=>{const name=e.target.form?.elements.namedItem('customerName');if(name&&e.target.value)name.value=e.target.selectedOptions[0].textContent.split(' · ')[0]}));
 const configs={
  enquiries:{form:'enquiryForm',message:'enquiryMsg',path:'/enquiries',list:'enquiryList',fields:['customerName','phone','workType','material','dimensions','quantity','location','installationRequired','notes'],label:'Enquiry'},
  workers:{form:'workerForm',message:'workerMsg',path:'/workers',list:'workerList',fields:['fullName','phone','trade','experienceYears','workMode','availability','skillNotes'],label:'Worker'},
- projects:{form:'projectForm',message:'projectMsg',path:'/projects',list:'projectList',fields:['projectName','customerName','workType','location','status','targetDate','assignedWorkerId','notes'],label:'Project'},
- quotations:{form:'quoteForm',message:'quoteMsg',path:'/quotations',list:'quoteList',fields:['customerName','workDescription','material','quantity','unitRate','status'],label:'Quotation'}
+ projects:{form:'projectForm',message:'projectMsg',path:'/projects',list:'projectList',fields:['projectName','customerId','customerName','workType','location','status','targetDate','assignedWorkerId','notes'],label:'Project'},
+ quotations:{form:'quoteForm',message:'quoteMsg',path:'/quotations',list:'quoteList',fields:['customerId','customerName','workDescription','material','quantity','unitRate','status'],label:'Quotation'}
 };
 function setForm(type,item){const c=configs[type],form=document.getElementById(c.form);for(const field of c.fields){const input=form.elements.namedItem(field);if(input)input.value=item[field]??''}editing[type]=item.id;const btn=form.querySelector('button[type=submit]');btn.textContent='Update '+c.label;say(c.message,'Editing '+c.label+' #'+item.id+'. Save changes or cancel.')}
 function editRecord(type,id){const c=configs[type];request(c.path).then(items=>{const item=items.find(x=>x.id===id);if(item)setForm(type,item)}).catch(e=>say(c.message,e.message,false))}
@@ -27,4 +32,4 @@ renderList('quoteList',q,'quotations',x=>esc(x.customerName)+'<br>'+esc(x.workDe
 }catch(e){console.error(e);if(e.message.includes('401')||e.message.includes('403'))location.href='/login.html'}}
 document.addEventListener('click',event=>{const button=event.target.closest('button[data-action]');if(!button)return;const type=button.dataset.type,id=Number(button.dataset.id);if(button.dataset.action==='edit')editRecord(type,id);if(button.dataset.action==='delete')deleteRecord(type,id)});
 Object.keys(configs).forEach(attachForm);
-loadCsrf().then(refresh);
+loadCsrf().then(async()=>{await loadCustomerOptions();await refresh()});
