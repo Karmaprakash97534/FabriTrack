@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import EstimateCalculator from './EstimateCalculator';
 
 const API = '/api/enquiries';
 const services = [
@@ -104,7 +105,7 @@ function App() {
       <a className="brand" href="/" aria-label="FabriTrack home"><span className="brand-mark">F</span>FabriTrack</a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle navigation">☰</button>
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
-        <a href="#services" onClick={() => setMenuOpen(false)}>Services</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#partners" onClick={() => setMenuOpen(false)}>For workshops</a><a href="/customer.html">Customer login</a><a className="button button-dark nav-cta" href="#enquiry" onClick={() => setMenuOpen(false)}>Get a quote <span>↗</span></a>
+        <a href="#services" onClick={() => setMenuOpen(false)}>Services</a><a href="#estimator" onClick={() => setMenuOpen(false)}>Smart estimate</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#partners" onClick={() => setMenuOpen(false)}>For workshops</a><a href="/customer.html">Customer login</a><a className="button button-dark nav-cta" href="#enquiry" onClick={() => setMenuOpen(false)}>Get a quote <span>↗</span></a>
       </nav>
     </header>
     <main>
@@ -126,6 +127,13 @@ function App() {
       <section className="section" id="services">
         <div className="section-heading"><div><p className="eyebrow">WHAT WE HELP YOU BUILD</p><h2>Fabrication solutions<br />for real-world work.</h2></div><p>Share your scope, material and site details. Start with a clear requirement so the right team can understand the job.</p></div>
         <div className="service-grid">{services.map(item => <article className="service-card" key={item.number}><div className="service-image"><img src={item.image} alt="" loading="lazy" /></div><div className="service-meta"><span>{item.number}</span><b>{item.icon}</b></div><h3>{item.title}</h3><p>{item.text}</p><a href="#enquiry">Discuss a project <span>↗</span></a></article>)}</div>
+      </section>
+      <section id="estimator" className="section estimate-section">
+        <div className="section-heading">
+          <div><p className="eyebrow">SMART QUOTATION ESTIMATOR</p><h2>Build a clearer cost estimate.</h2></div>
+          <p>Enter your material weight and rates to calculate an indicative fabrication estimate with labour, overhead, margin and GST.</p>
+        </div>
+        <EstimateCalculator />
       </section>
       <section className="benefits-section" id="benefits">
         <div className="benefits-heading">
