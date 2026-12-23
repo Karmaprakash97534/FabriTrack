@@ -97,6 +97,42 @@ class CustomerDocumentControllerTest {
     }
 
     @Test
+    void completionAcceptsValidPngSignature() {
+        ProjectDocument doc = pendingDocument();
+        doc.contentType = "image/png";
+        doc.originalFileName = "drawing.png";
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
+                .thenReturn(HeadObjectResponse.builder().contentLength(2048L).contentType("image/png").build());
+        when(s3.getObjectAsBytes(any(software.amazon.awssdk.services.s3.model.GetObjectRequest.class)))
+                .thenReturn(ResponseBytes.fromByteArray(GetObjectResponse.builder().build(),
+                        new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A}));
+
+        controller.completeUpload(9L, 7L, session);
+
+        assertTrue(doc.verified);
+        verify(documents).save(doc);
+    }
+
+    @Test
+    void completionAcceptsValidJpegSignature() {
+        ProjectDocument doc = pendingDocument();
+        doc.contentType = "image/jpeg";
+        doc.originalFileName = "drawing.jpg";
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
+                .thenReturn(HeadObjectResponse.builder().contentLength(2048L).contentType("image/jpeg").build());
+        when(s3.getObjectAsBytes(any(software.amazon.awssdk.services.s3.model.GetObjectRequest.class)))
+                .thenReturn(ResponseBytes.fromByteArray(GetObjectResponse.builder().build(),
+                        new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00}));
+
+        controller.completeUpload(9L, 7L, session);
+
+        assertTrue(doc.verified);
+        verify(documents).save(doc);
+    }
+
+    @Test
     void customerCannotAccessAnotherCustomersProject() {
         Project otherProject = new Project();
         otherProject.id = 9L;
