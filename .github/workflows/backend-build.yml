@@ -1,7 +1,9 @@
 name: Backend build
 on:
   push:
-    branches: [ "feature/complete-fabritrack" ]
+    branches:
+      - "feature/complete-fabritrack"
+      - "feature/google-customer-login"
   pull_request:
     branches: [ "main" ]
     paths:
