@@ -15,8 +15,9 @@ public class ApiController {
  private final WorkerRepository workers;
  private final ProjectRepository projects;
  private final QuotationRepository quotations;
- public ApiController(EnquiryRepository e, WorkerRepository w, ProjectRepository p, QuotationRepository q) {
-  this.enquiries=e; this.workers=w; this.projects=p; this.quotations=q;
+ private final CustomerRepository customers;
+ public ApiController(EnquiryRepository e, WorkerRepository w, ProjectRepository p, QuotationRepository q, CustomerRepository c) {
+  this.enquiries=e; this.workers=w; this.projects=p; this.quotations=q; this.customers=c;
  }
  @GetMapping("/dashboard")
  public Map<String,Object> dashboard() {
@@ -26,11 +27,18 @@ public class ApiController {
   m.put("activeProjects",projects.findAll().stream().filter(p->!"COMPLETED".equalsIgnoreCase(p.status)).count());
   return m;
  }
+ @GetMapping("/customers")
+ public List<Map<String,Object>> allCustomers() {
+  return customers.findAll().stream().map(c -> {
+   Map<String,Object> row=new LinkedHashMap<>(); row.put("id",c.id); row.put("fullName",c.fullName);
+   row.put("email",c.email); row.put("phone",c.phone); return row;
+  }).toList();
+ }
  @GetMapping("/enquiries") public List<Enquiry> allEnquiries(){return enquiries.findAll();}
  @PostMapping("/enquiries") @ResponseStatus(HttpStatus.CREATED)
  public Enquiry addEnquiry(@RequestBody Enquiry e) {
   if(blank(e.customerName)||blank(e.phone)||blank(e.workType)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
-  e.customerId=null; // Public enquiries cannot claim an existing customer account.
+  e.customerId=null;
   if(e.quantity==null||e.quantity<1) e.quantity=1;
   if(e.status==null) e.status="NEW";
   return enquiries.save(e);
@@ -48,6 +56,10 @@ public class ApiController {
   if(blank(p.projectName)||blank(p.customerName)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and customer names are required");
   if(p.status==null) p.status="PLANNING";
   if(p.assignedWorkerId!=null && !workers.existsById(p.assignedWorkerId)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Worker ID not found");
+  if(p.customerId!=null) {
+   Customer c=customers.findById(p.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
+   p.customerName=c.fullName;
+  }
   return projects.save(p);
  }
  @GetMapping("/quotations") public List<Quotation> allQuotations(){return quotations.findAll();}
@@ -55,6 +67,10 @@ public class ApiController {
  public Quotation addQuotation(@RequestBody Quotation q) {
   if(blank(q.customerName)||blank(q.workDescription)||q.quantity==null||q.unitRate==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer, description, quantity and rate are required");
   if(q.quantity<1||q.unitRate.compareTo(BigDecimal.ZERO)<0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be positive and rate cannot be negative");
+  if(q.customerId!=null) {
+   Customer c=customers.findById(q.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
+   q.customerName=c.fullName;
+  }
   q.totalAmount=q.unitRate.multiply(BigDecimal.valueOf(q.quantity));
   if(q.status==null) q.status="DRAFT";
   return quotations.save(q);
@@ -95,7 +111,11 @@ public class ApiController {
   Project p=projects.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
   if(blank(input.projectName)||blank(input.customerName)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and customer names are required");
   if(input.assignedWorkerId!=null && !workers.existsById(input.assignedWorkerId)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Worker ID not found");
-  p.projectName=input.projectName; p.customerName=input.customerName; p.workType=input.workType; p.location=input.location;
+  if(input.customerId!=null) {
+   Customer c=customers.findById(input.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
+   p.customerId=c.id; p.customerName=c.fullName;
+  } else { p.customerId=null; p.customerName=input.customerName; }
+  p.projectName=input.projectName; p.workType=input.workType; p.location=input.location;
   p.targetDate=input.targetDate; p.assignedWorkerId=input.assignedWorkerId; p.notes=input.notes;
   if(input.status!=null) p.status=input.status;
   return projects.save(p);
@@ -112,7 +132,11 @@ public class ApiController {
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer, description, quantity and rate are required");
   if(input.quantity<1||input.unitRate.compareTo(BigDecimal.ZERO)<0)
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be positive and rate cannot be negative");
-  q.customerName=input.customerName; q.workDescription=input.workDescription; q.material=input.material;
+  if(input.customerId!=null) {
+   Customer c=customers.findById(input.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
+   q.customerId=c.id; q.customerName=c.fullName;
+  } else { q.customerId=null; q.customerName=input.customerName; }
+  q.workDescription=input.workDescription; q.material=input.material;
   q.quantity=input.quantity; q.unitRate=input.unitRate; q.totalAmount=input.unitRate.multiply(BigDecimal.valueOf(input.quantity));
   if(input.status!=null) q.status=input.status;
   return quotations.save(q);

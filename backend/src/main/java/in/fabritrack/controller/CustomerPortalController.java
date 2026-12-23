@@ -1,15 +1,24 @@
 package in.fabritrack.controller;
 
-import in.fabritrack.model.Customer;
-import in.fabritrack.model.Enquiry;
-import in.fabritrack.repo.CustomerRepository;
-import in.fabritrack.repo.EnquiryRepository;
+import in.fabritrack.model.*;
+import in.fabritrack.repo.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.time.format.DateTimeFormatter;
+import com.lowagie.text.Document;
+import com.lowagie.text.Font;
+import com.lowagie.text.FontFactory;
+import com.lowagie.text.Paragraph;
+import com.lowagie.text.Element;
+import com.lowagie.text.pdf.PdfPTable;
+import com.lowagie.text.pdf.PdfWriter;
+import org.springframework.http.HttpHeaders;
 import java.util.*;
 
 @RestController
@@ -18,12 +27,14 @@ public class CustomerPortalController {
     private static final String SESSION_CUSTOMER_ID = "FABRITRACK_CUSTOMER_ID";
     private final CustomerRepository customers;
     private final EnquiryRepository enquiries;
+    private final ProjectRepository projects;
+    private final QuotationRepository quotations;
     private final PasswordEncoder passwordEncoder;
 
-    public CustomerPortalController(CustomerRepository customers, EnquiryRepository enquiries, PasswordEncoder passwordEncoder) {
-        this.customers = customers;
-        this.enquiries = enquiries;
-        this.passwordEncoder = passwordEncoder;
+    public CustomerPortalController(CustomerRepository customers, EnquiryRepository enquiries,
+            ProjectRepository projects, QuotationRepository quotations, PasswordEncoder passwordEncoder) {
+        this.customers = customers; this.enquiries = enquiries; this.projects = projects;
+        this.quotations = quotations; this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping("/register")
@@ -42,9 +53,7 @@ public class CustomerPortalController {
         if (customers.existsByEmailIgnoreCase(email))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists");
         Customer customer = new Customer();
-        customer.fullName = name;
-        customer.email = email;
-        customer.phone = phone;
+        customer.fullName = name; customer.email = email; customer.phone = phone;
         customer.passwordHash = passwordEncoder.encode(password);
         customers.save(customer);
         request.changeSessionId();
@@ -67,19 +76,83 @@ public class CustomerPortalController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logout(HttpSession session) {
-        session.removeAttribute(SESSION_CUSTOMER_ID);
-    }
+    public void logout(HttpSession session) { session.invalidate(); }
 
     @GetMapping("/me")
-    public Map<String,Object> me(HttpSession session) {
-        return customerView(currentCustomer(session));
+    public Map<String,Object> me(HttpSession session) { return customerView(currentCustomer(session)); }
+
+    @PutMapping("/profile")
+    public Map<String,Object> updateProfile(@RequestBody Map<String,String> body, HttpSession session) {
+        Customer customer = currentCustomer(session);
+        String name = clean(body.get("fullName"));
+        String phone = clean(body.get("phone"));
+        if (name.isBlank() || phone.isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name and phone are required");
+        if (name.length() > 120 || phone.length() > 25)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name or phone is too long");
+        customer.fullName = name; customer.phone = phone;
+        customers.save(customer);
+        return customerView(customer);
     }
 
     @GetMapping("/enquiries")
     public List<Enquiry> myEnquiries(HttpSession session) {
         Customer customer = currentCustomer(session);
         return enquiries.findByCustomerIdOrderByCreatedAtDesc(customer.id);
+    }
+
+    @GetMapping("/projects")
+    public List<Project> myProjects(HttpSession session) {
+        return projects.findByCustomerIdOrderByIdDesc(currentCustomer(session).id);
+    }
+
+    @GetMapping("/quotations")
+    public List<Quotation> myQuotations(HttpSession session) {
+        return quotations.findByCustomerIdOrderByCreatedAtDesc(currentCustomer(session).id);
+    }
+
+    @GetMapping(value = "/quotations/{id}/pdf", produces = "application/pdf")
+    public void downloadMyQuotation(@PathVariable Long id, HttpSession session, HttpServletResponse response) throws IOException {
+        Customer customer = currentCustomer(session);
+        Quotation q = quotations.findById(id).orElseThrow(
+            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found"));
+        if (!Objects.equals(q.customerId, customer.id))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found");
+        response.setContentType("application/pdf");
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION,
+            "attachment; filename=FabriTrack-Quotation-" + id + ".pdf");
+        Document document = new Document();
+        try {
+            PdfWriter.getInstance(document, response.getOutputStream());
+            document.open();
+            Font heading = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 20);
+            Font normal = FontFactory.getFont(FontFactory.HELVETICA, 11);
+            Font bold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11);
+            Paragraph title = new Paragraph("FabriTrack - Quotation", heading);
+            title.setAlignment(Element.ALIGN_CENTER);
+            document.add(title);
+            document.add(new Paragraph("Quotation No: " + q.id, normal));
+            document.add(new Paragraph("Date: " + (q.createdAt == null ? "N/A" :
+                q.createdAt.format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"))), normal));
+            PdfPTable table = new PdfPTable(2);
+            table.setWidthPercentage(100);
+            addPdfRow(table, "Customer", q.customerName, bold, normal);
+            addPdfRow(table, "Work description", q.workDescription, bold, normal);
+            addPdfRow(table, "Material", q.material, bold, normal);
+            addPdfRow(table, "Quantity", String.valueOf(q.quantity), bold, normal);
+            addPdfRow(table, "Unit rate", "INR " + q.unitRate, bold, normal);
+            addPdfRow(table, "Total amount", "INR " + q.totalAmount, bold, normal);
+            addPdfRow(table, "Status", q.status, bold, normal);
+            document.add(table);
+            document.add(new Paragraph("Final scope, taxes, delivery and payment terms are subject to written confirmation.", normal));
+        } finally {
+            if (document.isOpen()) document.close();
+        }
+    }
+
+    private void addPdfRow(PdfPTable table, String label, String value, Font bold, Font normal) {
+        table.addCell(new com.lowagie.text.Phrase(label == null ? "" : label, bold));
+        table.addCell(new com.lowagie.text.Phrase(value == null ? "" : value, normal));
     }
 
     @PostMapping("/enquiries")
@@ -89,17 +162,11 @@ public class CustomerPortalController {
         if (blank(input.workType))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Work type is required");
         Enquiry enquiry = new Enquiry();
-        enquiry.customerId = customer.id;
-        enquiry.customerName = customer.fullName;
-        enquiry.phone = customer.phone;
-        enquiry.workType = input.workType;
-        enquiry.material = input.material;
-        enquiry.dimensions = input.dimensions;
+        enquiry.customerId = customer.id; enquiry.customerName = customer.fullName; enquiry.phone = customer.phone;
+        enquiry.workType = input.workType; enquiry.material = input.material; enquiry.dimensions = input.dimensions;
         enquiry.quantity = input.quantity == null || input.quantity < 1 ? 1 : input.quantity;
-        enquiry.location = input.location;
-        enquiry.installationRequired = input.installationRequired;
-        enquiry.notes = input.notes;
-        enquiry.status = "NEW";
+        enquiry.location = input.location; enquiry.installationRequired = input.installationRequired;
+        enquiry.notes = input.notes; enquiry.status = "NEW";
         return enquiries.save(enquiry);
     }
 
@@ -110,13 +177,10 @@ public class CustomerPortalController {
         return customers.findById(customerId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Customer account not found"));
     }
-
     private Map<String,Object> customerView(Customer customer) {
         Map<String,Object> view = new LinkedHashMap<>();
-        view.put("id", customer.id);
-        view.put("fullName", customer.fullName);
-        view.put("email", customer.email);
-        view.put("phone", customer.phone);
+        view.put("id", customer.id); view.put("fullName", customer.fullName);
+        view.put("email", customer.email); view.put("phone", customer.phone);
         return view;
     }
     private String clean(String value) { return value == null ? "" : value.trim(); }

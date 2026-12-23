@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 @Entity
 public class Quotation {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) public Long id;
+ public Long customerId;
  public String customerName;
  public String workDescription;
  public String material;
