@@ -1,0 +1,124 @@
+package in.fabritrack.controller;
+
+import in.fabritrack.model.Customer;
+import in.fabritrack.model.Enquiry;
+import in.fabritrack.repo.CustomerRepository;
+import in.fabritrack.repo.EnquiryRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.*;
+
+@RestController
+@RequestMapping("/api/customer")
+public class CustomerPortalController {
+    private static final String SESSION_CUSTOMER_ID = "FABRITRACK_CUSTOMER_ID";
+    private final CustomerRepository customers;
+    private final EnquiryRepository enquiries;
+    private final PasswordEncoder passwordEncoder;
+
+    public CustomerPortalController(CustomerRepository customers, EnquiryRepository enquiries, PasswordEncoder passwordEncoder) {
+        this.customers = customers;
+        this.enquiries = enquiries;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String,Object> register(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        String name = clean(body.get("fullName"));
+        String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
+        String phone = clean(body.get("phone"));
+        String password = body.get("password");
+        if (name.isBlank() || email.isBlank() || phone.isBlank() || password == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name, email, phone and password are required");
+        if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid email address");
+        if (password.length() < 8)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must contain at least 8 characters");
+        if (customers.existsByEmailIgnoreCase(email))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists");
+        Customer customer = new Customer();
+        customer.fullName = name;
+        customer.email = email;
+        customer.phone = phone;
+        customer.passwordHash = passwordEncoder.encode(password);
+        customers.save(customer);
+        request.changeSessionId();
+        session.setAttribute(SESSION_CUSTOMER_ID, customer.id);
+        return customerView(customer);
+    }
+
+    @PostMapping("/login")
+    public Map<String,Object> login(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
+        String password = body.get("password");
+        Customer customer = customers.findByEmailIgnoreCase(email)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+        if (password == null || !passwordEncoder.matches(password, customer.passwordHash))
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        request.changeSessionId();
+        session.setAttribute(SESSION_CUSTOMER_ID, customer.id);
+        return customerView(customer);
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(HttpSession session) {
+        session.removeAttribute(SESSION_CUSTOMER_ID);
+    }
+
+    @GetMapping("/me")
+    public Map<String,Object> me(HttpSession session) {
+        return customerView(currentCustomer(session));
+    }
+
+    @GetMapping("/enquiries")
+    public List<Enquiry> myEnquiries(HttpSession session) {
+        Customer customer = currentCustomer(session);
+        return enquiries.findByCustomerIdOrderByCreatedAtDesc(customer.id);
+    }
+
+    @PostMapping("/enquiries")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Enquiry createEnquiry(@RequestBody Enquiry input, HttpSession session) {
+        Customer customer = currentCustomer(session);
+        if (blank(input.workType))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Work type is required");
+        Enquiry enquiry = new Enquiry();
+        enquiry.customerId = customer.id;
+        enquiry.customerName = customer.fullName;
+        enquiry.phone = customer.phone;
+        enquiry.workType = input.workType;
+        enquiry.material = input.material;
+        enquiry.dimensions = input.dimensions;
+        enquiry.quantity = input.quantity == null || input.quantity < 1 ? 1 : input.quantity;
+        enquiry.location = input.location;
+        enquiry.installationRequired = input.installationRequired;
+        enquiry.notes = input.notes;
+        enquiry.status = "NEW";
+        return enquiries.save(enquiry);
+    }
+
+    private Customer currentCustomer(HttpSession session) {
+        Object id = session.getAttribute(SESSION_CUSTOMER_ID);
+        if (!(id instanceof Long customerId))
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please sign in to your customer account");
+        return customers.findById(customerId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Customer account not found"));
+    }
+
+    private Map<String,Object> customerView(Customer customer) {
+        Map<String,Object> view = new LinkedHashMap<>();
+        view.put("id", customer.id);
+        view.put("fullName", customer.fullName);
+        view.put("email", customer.email);
+        view.put("phone", customer.phone);
+        return view;
+    }
+    private String clean(String value) { return value == null ? "" : value.trim(); }
+    private boolean blank(String value) { return value == null || value.trim().isEmpty(); }
+}

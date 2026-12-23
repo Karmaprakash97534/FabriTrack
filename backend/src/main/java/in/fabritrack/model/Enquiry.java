@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 @Entity
 public class Enquiry {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) public Long id;
+ public Long customerId;
  public String customerName;
  public String phone;
  public String workType;
