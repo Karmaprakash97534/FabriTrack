@@ -5,6 +5,7 @@ import in.fabritrack.repo.CustomerRepository;
 import in.fabritrack.repo.EnquiryRepository;
 import in.fabritrack.repo.ProjectRepository;
 import in.fabritrack.repo.ProjectUpdateRepository;
+import in.fabritrack.repo.PaymentRepository;
 import in.fabritrack.repo.QuotationRepository;
 import in.fabritrack.repo.WorkerRepository;
 import java.time.LocalDateTime;
@@ -23,7 +24,8 @@ class ApiControllerValidationTest {
                 mock(ProjectRepository.class),
                 mock(QuotationRepository.class),
                 mock(CustomerRepository.class),
-                mock(ProjectUpdateRepository.class));
+                mock(ProjectUpdateRepository.class),
+                mock(PaymentRepository.class));
 
         LocalDateTime forgedTimestamp = LocalDateTime.of(2000, 1, 1, 0, 0);
         Enquiry input = new Enquiry();
