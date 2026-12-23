@@ -30,6 +30,7 @@ public class ApiController {
  @PostMapping("/enquiries") @ResponseStatus(HttpStatus.CREATED)
  public Enquiry addEnquiry(@RequestBody Enquiry e) {
   if(blank(e.customerName)||blank(e.phone)||blank(e.workType)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
+  e.customerId=null; // Public enquiries cannot claim an existing customer account.
   if(e.quantity==null||e.quantity<1) e.quantity=1;
   if(e.status==null) e.status="NEW";
   return enquiries.save(e);
