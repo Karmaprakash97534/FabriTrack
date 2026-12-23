@@ -161,6 +161,29 @@ function App() {
         </div>
         <p className="benefits-note">Please note: quotations, project statuses and delivery updates appear in the portal only when shared by the relevant team. FabriTrack currently focuses on making enquiries and coordination easier.</p>
       </section>
+
+      <section className="quality-section" id="quality">
+        <div className="quality-intro">
+          <p className="eyebrow">BUILT WITH QUALITY IN MIND</p>
+          <h2>More than a website.<br /><em>A connected work platform.</em></h2>
+          <p>FabriTrack combines a customer-facing experience with a Java backend, secure account access and practical tools for managing fabrication work.</p>
+          <a className="button button-dark" href="https://github.com/Karmaprakash97534/FabriTrack" target="_blank" rel="noreferrer">Explore the project on GitHub <span>↗</span></a>
+        </div>
+        <div className="quality-content">
+          <div className="quality-highlights">
+            <article><span className="quality-icon">01</span><div><h3>Modern technology</h3><p>React 18, Vite, Java 17, Spring Boot, Spring Security and PostgreSQL support.</p></div></article>
+            <article><span className="quality-icon">02</span><div><h3>Security-conscious design</h3><p>Protected admin routes, customer-scoped records, server-side validation and hashed customer passwords.</p></div></article>
+            <article><span className="quality-icon">03</span><div><h3>Practical business workflows</h3><p>Customer enquiries, quotations and PDF records, project updates, feedback and admin analytics.</p></div></article>
+            <article><span className="quality-icon">04</span><div><h3>Build and test automation</h3><p>GitHub Actions checks include a frontend production build and backend automated tests.</p></div></article>
+          </div>
+          <div className="quality-status">
+            <div><span className="status-dot status-good"></span><strong>Production build</strong><small>Latest reviewed CI check passed</small></div>
+            <div><span className="status-dot status-good"></span><strong>Backend tests</strong><small>Latest reviewed CI check passed</small></div>
+            <div><span className="status-dot status-live"></span><strong>Live deployment</strong><small>Public website is hosted on Render</small></div>
+            <p>Quality transparency: authenticated admin and customer end-to-end journeys still require final browser verification. No customer count, revenue or certification is claimed.</p>
+          </div>
+        </div>
+      </section>
       <section className="workflow" id="how-it-works">
         <div><p className="eyebrow eyebrow-light">A CLEARER WAY TO WORK</p><h2>From first enquiry<br />to final delivery.</h2><p>Keep project requirements and conversations moving through a simple, organised workflow.</p></div>
         <div className="steps"><article><span>01</span><h3>Tell us what you need</h3><p>Submit work type, material, quantity, dimensions and project location.</p></article><article><span>02</span><h3>Review the estimate</h3><p>Discuss the scope and pricing details before moving ahead with the work.</p></article><article><span>03</span><h3>Coordinate the work</h3><p>Follow project status, workforce assignment and delivery progress.</p></article></div>
