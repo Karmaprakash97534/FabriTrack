@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 
 const API = '/api/enquiries';
 const services = [
-  { number: '01', icon: '▦', title: 'Industrial sheds', text: 'Industrial sheds, warehouses and covered workspaces planned around your site requirements.', image: '/images/industrial-sheds.svg' },
-  { number: '02', icon: '⌁', title: 'Gates & railings', text: 'Custom MS gates, SS railings, grills and made-to-measure metalwork.', image: '/images/gates-railings.svg' },
-  { number: '03', icon: '⌗', title: 'Steel structures', text: 'Structural steel, platforms, racks and industrial fabrication requirements.', image: '/images/steel-structures.svg' },
-  { number: '04', icon: '⚙', title: 'Custom fabrication', text: 'Tanks, pipelines, machine fabrication and other custom metalwork.', image: '/images/custom-fabrication.svg' }
+  { number: '01', icon: '▦', title: 'Industrial sheds', text: 'Industrial sheds, warehouses and covered workspaces planned around your site requirements.', image: 'https://images.unsplash.com/photo-1790625106503-2df1dd6aaf47?auto=format&fit=crop&w=1100&q=82' },
+  { number: '02', icon: '⌁', title: 'Gates & railings', text: 'Custom MS gates, SS railings, grills and made-to-measure metalwork.', image: 'https://images.unsplash.com/photo-1655685035710-f6a3213b06ca?auto=format&fit=crop&w=1100&q=82' },
+  { number: '03', icon: '⌗', title: 'Steel structures', text: 'Structural steel, platforms, racks and industrial fabrication requirements.', image: 'https://images.unsplash.com/photo-1726419263049-069b64ef05bc?auto=format&fit=crop&w=1100&q=82' },
+  { number: '04', icon: '⚙', title: 'Custom fabrication', text: 'Tanks, pipelines, machine fabrication and other custom metalwork.', image: 'https://images.unsplash.com/photo-1781156215907-e3b8da4091b0?auto=format&fit=crop&w=1100&q=82' }
 ];
 
 async function sendEnquiry(payload) {
@@ -117,7 +117,7 @@ function App() {
           <div className="proof"><span>✓</span><div><strong>One connected workflow</strong><small>Enquiry · Estimation · Project updates · Delivery</small></div></div>
         </div>
         <div className="hero-art">
-          <div className="art-grid" /><img src="/images/fabritrack-workshop.svg" alt="Industrial steel fabrication workshop illustration" />
+          <div className="art-grid" /><img src="https://images.unsplash.com/photo-1769778674824-e69f58d7c55d?auto=format&fit=crop&w=1800&q=85" alt="Modern industrial architecture and fabrication facility" />
           <div className="art-tag"><i /> FABRICATION WORKSPACE</div>
           <div className="art-card"><small>YOUR PROJECT, ORGANISED</small><strong>Plan it.<br />Build it.<br />Deliver it.</strong><div className="bars"><i/><i/><i/><i/><i/><i/><i/></div></div>
         </div>
