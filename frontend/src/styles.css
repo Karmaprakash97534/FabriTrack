@@ -60,3 +60,27 @@
 .quality-status>p{grid-column:1/-1;border-top:1px solid #ffffff25;padding-top:12px;margin:2px 0 0;color:#b8c3d2;font-size:10px;line-height:1.7}
 @media(max-width:900px){.quality-section{grid-template-columns:1fr;gap:35px}}
 @media(max-width:700px){.quality-section{padding:65px 24px}.quality-highlights{grid-template-columns:1fr}.quality-status{grid-template-columns:1fr;gap:15px}.quality-status>p{grid-column:auto}}
+
+
+/* Smart quotation estimator */
+.estimate-section{background:#f7f9fc}
+.estimate-card{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:start}
+.estimate-form,.estimate-result{background:#fff;border:1px solid #e5eaf1;padding:28px;box-shadow:0 12px 30px #17294308}
+.estimate-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.estimate-form label{display:grid;gap:7px;color:#56647a;font-size:11px;font-weight:700}
+.estimate-form input{width:100%;min-width:0;min-height:44px;padding:11px 12px;border:1px solid #dfe5ed;border-radius:5px;font:400 13px 'DM Sans',sans-serif;color:#17243a}
+.estimate-form input:focus{outline:3px solid #e9a83e35;border-color:#d69b3d}
+.estimate-description{margin-bottom:16px}
+.estimate-note{font-size:11px;line-height:1.7;color:#78869a;margin:18px 0 0}
+.estimate-result{background:#14243d;color:#fff}
+.estimate-result h3{font:800 clamp(30px,4vw,42px) Manrope,sans-serif;color:#f3b14a;margin:8px 0}
+.estimate-result-sub{font-size:12px;color:#b7c3d2;line-height:1.6;margin-bottom:20px}
+.estimate-result dl{margin:0 0 22px}
+.estimate-result dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff18;font-size:12px}
+.estimate-result dt{color:#b7c3d2}.estimate-result dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.estimate-result .estimate-total{border-bottom:0;border-top:1px solid #f3b14a;margin-top:8px;padding-top:15px;font-size:14px}
+.estimate-result .estimate-total dt{color:#fff;font-weight:800}.estimate-result .estimate-total dd{color:#f3b14a;font-size:17px}
+.estimate-cta{width:100%;margin-bottom:14px}
+.estimate-result>small{display:block;color:#9eacc0;font-size:10px;line-height:1.7}
+@media(max-width:760px){.estimate-card{grid-template-columns:1fr}.estimate-form,.estimate-result{padding:21px}.estimate-fields{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.estimate-fields{grid-template-columns:1fr}}
