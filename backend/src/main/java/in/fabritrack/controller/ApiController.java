@@ -59,5 +59,68 @@ public class ApiController {
   if(q.status==null) q.status="DRAFT";
   return quotations.save(q);
  }
+
+ @PutMapping("/enquiries/{id}")
+ public Enquiry updateEnquiry(@PathVariable Long id,@RequestBody Enquiry input) {
+  Enquiry e=enquiries.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Enquiry not found"));
+  if(blank(input.customerName)||blank(input.phone)||blank(input.workType)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
+  e.customerName=input.customerName; e.phone=input.phone; e.workType=input.workType; e.material=input.material;
+  e.dimensions=input.dimensions; e.quantity=(input.quantity==null||input.quantity<1)?1:input.quantity;
+  e.location=input.location; e.installationRequired=input.installationRequired; e.notes=input.notes;
+  if(input.status!=null) e.status=input.status;
+  return enquiries.save(e);
+ }
+ @DeleteMapping("/enquiries/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+ public void deleteEnquiry(@PathVariable Long id) {
+  if(!enquiries.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Enquiry not found");
+  enquiries.deleteById(id);
+ }
+ @PutMapping("/workers/{id}")
+ public Worker updateWorker(@PathVariable Long id,@RequestBody Worker input) {
+  Worker w=workers.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Worker not found"));
+  if(blank(input.fullName)||blank(input.phone)||blank(input.trade)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Name, phone and trade are required");
+  w.fullName=input.fullName; w.phone=input.phone; w.trade=input.trade; w.experienceYears=input.experienceYears;
+  w.workMode=input.workMode; w.availability=input.availability; w.skillNotes=input.skillNotes;
+  return workers.save(w);
+ }
+ @DeleteMapping("/workers/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+ public void deleteWorker(@PathVariable Long id) {
+  if(!workers.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Worker not found");
+  if(projects.findAll().stream().anyMatch(p->Objects.equals(p.assignedWorkerId,id)))
+   throw new ResponseStatusException(HttpStatus.CONFLICT,"Worker is assigned to a project. Reassign the project before deleting this worker.");
+  workers.deleteById(id);
+ }
+ @PutMapping("/projects/{id}")
+ public Project updateProject(@PathVariable Long id,@RequestBody Project input) {
+  Project p=projects.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
+  if(blank(input.projectName)||blank(input.customerName)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and customer names are required");
+  if(input.assignedWorkerId!=null && !workers.existsById(input.assignedWorkerId)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Worker ID not found");
+  p.projectName=input.projectName; p.customerName=input.customerName; p.workType=input.workType; p.location=input.location;
+  p.targetDate=input.targetDate; p.assignedWorkerId=input.assignedWorkerId; p.notes=input.notes;
+  if(input.status!=null) p.status=input.status;
+  return projects.save(p);
+ }
+ @DeleteMapping("/projects/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+ public void deleteProject(@PathVariable Long id) {
+  if(!projects.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found");
+  projects.deleteById(id);
+ }
+ @PutMapping("/quotations/{id}")
+ public Quotation updateQuotation(@PathVariable Long id,@RequestBody Quotation input) {
+  Quotation q=quotations.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
+  if(blank(input.customerName)||blank(input.workDescription)||input.quantity==null||input.unitRate==null)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer, description, quantity and rate are required");
+  if(input.quantity<1||input.unitRate.compareTo(BigDecimal.ZERO)<0)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be positive and rate cannot be negative");
+  q.customerName=input.customerName; q.workDescription=input.workDescription; q.material=input.material;
+  q.quantity=input.quantity; q.unitRate=input.unitRate; q.totalAmount=input.unitRate.multiply(BigDecimal.valueOf(input.quantity));
+  if(input.status!=null) q.status=input.status;
+  return quotations.save(q);
+ }
+ @DeleteMapping("/quotations/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+ public void deleteQuotation(@PathVariable Long id) {
+  if(!quotations.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found");
+  quotations.deleteById(id);
+ }
  private boolean blank(String s){return s==null||s.trim().isEmpty();}
 }
