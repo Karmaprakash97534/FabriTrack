@@ -32,12 +32,13 @@ public class CustomerPortalController {
     private final QuotationRepository quotations;
     private final ProjectUpdateRepository projectUpdates;
     private final CustomerFeedbackRepository feedback;
+    private final PaymentRepository payments;
     private final PasswordEncoder passwordEncoder;
 
     public CustomerPortalController(CustomerRepository customers, EnquiryRepository enquiries,
-            ProjectRepository projects, QuotationRepository quotations, ProjectUpdateRepository projectUpdates, CustomerFeedbackRepository feedback, PasswordEncoder passwordEncoder) {
+            ProjectRepository projects, QuotationRepository quotations, ProjectUpdateRepository projectUpdates, CustomerFeedbackRepository feedback, PaymentRepository payments, PasswordEncoder passwordEncoder) {
         this.customers = customers; this.enquiries = enquiries; this.projects = projects;
-        this.quotations = quotations; this.projectUpdates=projectUpdates; this.feedback=feedback; this.passwordEncoder = passwordEncoder;
+        this.quotations = quotations; this.projectUpdates=projectUpdates; this.feedback=feedback; this.payments=payments; this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping("/register")
@@ -119,6 +120,36 @@ public class CustomerPortalController {
     @GetMapping("/quotations")
     public List<Quotation> myQuotations(HttpSession session) {
         return quotations.findByCustomerIdOrderByCreatedAtDesc(currentCustomer(session).id);
+    }
+
+
+    @GetMapping("/payments")
+    public List<Map<String,Object>> myPayments(HttpSession session) {
+        Customer customer = currentCustomer(session);
+        List<Quotation> ownQuotes = quotations.findByCustomerIdOrderByCreatedAtDesc(customer.id);
+        List<Map<String,Object>> result = new ArrayList<>();
+        for (Quotation quote : ownQuotes) {
+            List<Payment> quotePayments = payments.findByQuotationId(quote.id);
+            java.math.BigDecimal paid = quotePayments.stream().map(p -> p.amount)
+                    .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+            java.math.BigDecimal total = quote.totalAmount == null ? java.math.BigDecimal.ZERO : quote.totalAmount;
+            Map<String,Object> row = new LinkedHashMap<>();
+            row.put("quotationId", quote.id);
+            row.put("workDescription", quote.workDescription);
+            row.put("totalAmount", total);
+            row.put("paidAmount", paid);
+            row.put("outstandingAmount", total.subtract(paid).max(java.math.BigDecimal.ZERO));
+            row.put("payments", quotePayments.stream()
+                    .sorted(Comparator.comparing((Payment p) -> p.paidAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                    .map(p -> {
+                        Map<String,Object> item = new LinkedHashMap<>();
+                        item.put("amount", p.amount); item.put("method", p.method);
+                        item.put("reference", p.reference); item.put("paidAt", p.paidAt);
+                        return item;
+                    }).toList());
+            result.add(row);
+        }
+        return result;
     }
 
     @GetMapping(value = "/quotations/{id}/pdf", produces = "application/pdf")
