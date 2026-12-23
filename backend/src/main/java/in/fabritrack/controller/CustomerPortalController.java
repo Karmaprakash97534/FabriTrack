@@ -46,6 +46,7 @@ public class CustomerPortalController {
         customer.phone = phone;
         customer.passwordHash = passwordEncoder.encode(password);
         customers.save(customer);
+        session.changeSessionId();
         session.setAttribute(SESSION_CUSTOMER_ID, customer.id);
         return customerView(customer);
     }
