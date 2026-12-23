@@ -44,8 +44,13 @@ public class S3DocumentStorageService {
 
     public void verifyUploadedObject(ProjectDocument document) {
         try {
-            clients.getObject().headObject(HeadObjectRequest.builder()
+            var head = requireClient().headObject(HeadObjectRequest.builder()
                     .bucket(bucket).key(document.objectKey).build());
+            if (head.contentLength() == null || head.contentLength() != document.fileSize
+                    || !document.contentType.equalsIgnoreCase(head.contentType())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Uploaded file size or content type does not match the requested document.");
+            }
         } catch (RuntimeException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "The document upload could not be verified. Please upload it again.");
@@ -62,6 +67,14 @@ public class S3DocumentStorageService {
 
     public String newObjectKey(Long projectId, String extension) {
         return "projects/" + projectId + "/" + UUID.randomUUID() + extension;
+    }
+
+    private S3Client requireClient() {
+        if (bucket.isBlank() || clients.getIfAvailable() == null) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Private document storage is not configured.");
+        }
+        return clients.getObject();
     }
 
     private S3Presigner requirePresigner() {
