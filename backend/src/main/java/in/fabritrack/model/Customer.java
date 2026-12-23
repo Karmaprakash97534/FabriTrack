@@ -18,5 +18,7 @@ public class Customer {
     @JsonIgnore
     @Column(nullable = false, length = 100)
     public String passwordHash;
+    @Column(unique = true, length = 255)
+    public String googleSubject;
     public LocalDateTime createdAt = LocalDateTime.now();
 }
