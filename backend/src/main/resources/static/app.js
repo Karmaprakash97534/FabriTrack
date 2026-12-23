@@ -5,7 +5,7 @@ async function loadCsrf(){const r=await fetch('/csrf',{credentials:'same-origin'
 async function request(path,options={}){const method=(options.method||'GET').toUpperCase();const headers={'Content-Type':'application/json',...(options.headers||{})};if(!['GET','HEAD','OPTIONS'].includes(method)){if(!csrfToken)await loadCsrf();headers['X-XSRF-TOKEN']=csrfToken}const r=await fetch(api+path,{credentials:'same-origin',...options,headers});if(!r.ok){let msg='Request failed ('+r.status+')';try{const d=await r.json();msg=d.message||d.error||msg}catch{}throw new Error(msg)}if(r.status===204)return null;const type=r.headers.get('content-type')||'';return type.includes('application/json')?r.json():r.text()}
 function formData(form){const o=Object.fromEntries(new FormData(form).entries());for(const k of ['quantity','experienceYears','assignedWorkerId','unitRate','customerId'])if(o[k]!==undefined&&o[k]!=='')o[k]=Number(o[k]);if(o.assignedWorkerId==='')delete o.assignedWorkerId;if(o.customerId==='')delete o.customerId;if(o.installationRequired!==undefined)o.installationRequired=o.installationRequired==='true';return o}
 function say(id,msg,ok=true){const el=document.getElementById(id);if(el){el.textContent=msg;el.style.color=ok?'#16825c':'#c43d3d'}}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function esc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}
 function actions(type,item){const id=Number(item.id);const pdf=type==='quotations'?'<a class="small-btn" href="/api/quotations/'+id+'/pdf">PDF</a>':'';return '<div class="item-actions"><button type="button" class="small-btn" data-action="edit" data-type="'+type+'" data-id="'+id+'">Edit</button><button type="button" class="small-btn danger" data-action="delete" data-type="'+type+'" data-id="'+id+'">Delete</button>'+pdf+'</div>'}
 function renderList(id,items,type,summary,empty){const el=document.getElementById(id);el.innerHTML=items.slice().reverse().map(x=>'<div class="item"><span><b>'+summary(x)+'</b></span>'+actions(type,x)+'</div>').join('')||'<p class="muted">'+empty+'</p>'}
 async function loadCustomerOptions(){
@@ -37,7 +37,30 @@ function editRecord(type,id){const c=configs[type];request(c.path).then(items=>{
 async function deleteRecord(type,id){const c=configs[type];if(!confirm('Delete '+c.label+' #'+id+'? This cannot be undone.'))return;try{await request(c.path+'/'+id,{method:'DELETE'});if(editing[type]===id)cancelEdit(type);say(c.message,c.label+' deleted.');await refresh()}catch(e){say(c.message,e.message,false)}}
 function cancelEdit(type){const c=configs[type],form=document.getElementById(c.form);editing[type]=null;form.reset();form.querySelector('button[type=submit]').textContent=type==='enquiries'?'Save Enquiry':type==='workers'?'Add Worker':type==='projects'?'Create Project':'Calculate & Save Quotation';}
 function attachForm(type){const c=configs[type],form=document.getElementById(c.form);form.addEventListener('submit',async e=>{e.preventDefault();try{const data=formData(form),id=editing[type];const saved=await request(c.path+(id?'/'+id:''),{method:id?'PUT':'POST',body:JSON.stringify(data)});cancelEdit(type);say(c.message,id?c.label+' updated successfully.':c.label+' saved successfully.');if(type==='quotations'&&saved)say(c.message,'Quotation #'+saved.id+' saved. Total: ₹'+Number(saved.totalAmount).toLocaleString('en-IN'));await refresh()}catch(err){say(c.message,err.message,false)}})}
+function currency(value){return '₹'+Number(value||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function renderBreakdown(id,items,key){
+ const root=document.getElementById(id);if(!root)return;
+ const counts={};items.forEach(item=>{const status=String(item[key]||'NEW').replace(/_/g,' ');counts[status]=(counts[status]||0)+1});
+ const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);const max=Math.max(1,...entries.map(x=>x[1]));
+ root.innerHTML=entries.length?entries.map(([name,count])=>'<div class="bar-row"><div class="bar-label"><span>'+esc(name)+'</span><b>'+count+'</b></div><div class="bar-track"><span style="width:'+Math.round(count/max*100)+'%"></span></div></div>').join(''):'<p class="muted">No records available yet.</p>';
+}
+function renderAnalytics(enquiries,projects,quotations){
+ const pending=enquiries.filter(x=>!['COMPLETED','CLOSED','CONVERTED'].includes(String(x.status||'NEW').toUpperCase())).length;
+ const completed=projects.filter(x=>String(x.status||'').toUpperCase()==='COMPLETED').length;
+ const active=projects.length-completed;
+ const totalValue=quotations.reduce((sum,x)=>sum+Number(x.totalAmount||0),0);
+ const approvedValue=quotations.filter(x=>String(x.status||'').toUpperCase()==='APPROVED').reduce((sum,x)=>sum+Number(x.totalAmount||0),0);
+ document.getElementById('aPending').textContent=pending;
+ document.getElementById('aActive').textContent=active;
+ document.getElementById('aCompleted').textContent=completed;
+ document.getElementById('aApprovedValue').textContent=currency(approvedValue);
+ document.getElementById('aPipelineValue').textContent=currency(totalValue);
+ renderBreakdown('enquiryAnalytics',enquiries,'status');
+ renderBreakdown('projectAnalytics',projects,'status');
+ renderBreakdown('quotationAnalytics',quotations,'status');
+}
 async function refresh(){try{const d=await request('/dashboard');sEnq.textContent=d.enquiries;sWorkers.textContent=d.workers;sProjects.textContent=d.projects;sQuotes.textContent=d.quotations;const [e,w,p,q]=await Promise.all([request('/enquiries'),request('/workers'),request('/projects'),request('/quotations')]);
+renderAnalytics(e,p,q);
 renderList('enquiryList',e,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.workType)+' · '+esc(x.phone)+' · '+esc(x.status||'New'),'No enquiries yet.');
 renderList('workerList',w,'workers',x=>esc(x.fullName)+'<br>'+esc(x.trade)+' · '+(x.experienceYears||0)+' yrs · '+esc(x.phone),'No workers added yet.');
 renderList('projectList',p,'projects',x=>esc(x.projectName)+'<br>'+esc(x.customerName)+' · '+esc(x.location||'Location pending')+' · '+esc(x.status),'No projects created yet.');
