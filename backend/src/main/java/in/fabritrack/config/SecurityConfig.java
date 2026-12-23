@@ -18,6 +18,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
@@ -104,7 +106,8 @@ public class SecurityConfig {
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/", "/index.html", "/landing.js", "/site.css", "/style.css",
-                    "/favicon.ico", "/favicon.svg", "/privacy.html", "/terms.html", "/login.html", "/customer.html", "/customer.js", "/error", "/csrf").permitAll()
+                    "/favicon.ico", "/favicon.svg", "/privacy.html", "/terms.html", "/login.html", "/customer.html",
+                    "/customer.js", "/error", "/csrf", "/robots.txt", "/sitemap.xml").permitAll()
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/api/customer/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
