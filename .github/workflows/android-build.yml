@@ -25,6 +25,9 @@ jobs:
       - name: Build Android debug APK
         working-directory: android
         run: gradle :app:assembleDebug
+      - name: Build Android release bundle (unsigned validation)
+        working-directory: android
+        run: gradle :app:bundleRelease
       - name: Upload Android debug APK
         uses: actions/upload-artifact@v4
         with:
