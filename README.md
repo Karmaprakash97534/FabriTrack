@@ -54,3 +54,15 @@ This is a development starter, not a production deployment. Before taking real c
 - `GET, POST /api/quotations`
 
 Default CORS allows local Android emulator development.
+
+## Google customer sign-in
+
+Configure these environment variables on the hosting service:
+
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+
+In Google Auth Platform, register this authorised redirect URI:
+`https://fabritrack-c0kv.onrender.com/login/oauth2/code/google`
+
+The customer portal offers Google sign-in at `/oauth2/authorization/google`. Only Google accounts with a verified email are accepted. OAuth secrets must never be committed to source control.
