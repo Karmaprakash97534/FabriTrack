@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 
 @RestController
@@ -27,7 +28,7 @@ public class CustomerPortalController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String,Object> register(@RequestBody Map<String,String> body, HttpSession session) {
+    public Map<String,Object> register(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
         String name = clean(body.get("fullName"));
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String phone = clean(body.get("phone"));
@@ -46,13 +47,13 @@ public class CustomerPortalController {
         customer.phone = phone;
         customer.passwordHash = passwordEncoder.encode(password);
         customers.save(customer);
-        session.changeSessionId();
+        request.changeSessionId();
         session.setAttribute(SESSION_CUSTOMER_ID, customer.id);
         return customerView(customer);
     }
 
     @PostMapping("/login")
-    public Map<String,Object> login(@RequestBody Map<String,String> body, HttpSession session) {
+    public Map<String,Object> login(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String password = body.get("password");
         Customer customer = customers.findByEmailIgnoreCase(email)
