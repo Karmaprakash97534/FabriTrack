@@ -70,4 +70,24 @@ renderList('quoteList',q,'quotations',x=>esc(x.customerName)+'<br>'+esc(x.workDe
 document.addEventListener('click',event=>{const button=event.target.closest('button[data-action]');if(!button)return;const type=button.dataset.type,id=Number(button.dataset.id);if(button.dataset.action==='edit')editRecord(type,id);if(button.dataset.action==='delete')deleteRecord(type,id)});
 document.getElementById('projectUpdateForm')?.addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form).entries());const id=Number(data.projectId);delete data.projectId;try{await request('/projects/'+id+'/updates',{method:'POST',body:JSON.stringify(data)});form.reset();say('projectUpdateMsg','Project update published to the customer portal.');await refresh()}catch(err){say('projectUpdateMsg',err.message,false)}});
 Object.keys(configs).forEach(attachForm);
-loadCsrf().then(async()=>{await loadCustomerOptions();await refresh()});
+loadCsrf().then(async()=>{await loadCustomerOptions();await refresh();await refreshPayments()});
+
+async function refreshPayments(){
+ const [payments,quotes]=await Promise.all([request('/payments'),request('/quotations')]);
+ const select=document.getElementById('paymentQuotation');
+ if(select){const current=select.value;select.replaceChildren(new Option('Select quotation',''));
+  quotes.forEach(q=>{const paid=payments.filter(p=>p.quotationId===q.id).reduce((s,p)=>s+Number(p.amount),0);
+   const due=Math.max(0,Number(q.totalAmount||0)-paid);
+   if(due>0)select.add(new Option('#'+q.id+' · '+q.customerName+' · Due ₹'+due.toLocaleString('en-IN'),String(q.id)));
+  });select.value=current;
+ }
+ const total=payments.reduce((s,p)=>s+Number(p.amount||0),0);
+ const amountEl=document.getElementById('paymentsCollected');if(amountEl)amountEl.textContent=currency(total);
+ const list=document.getElementById('paymentList');if(list)list.innerHTML=payments.length?payments.map(p=>'<div class="item"><span><b>₹'+Number(p.amount).toLocaleString('en-IN')+'</b> · '+esc(p.customerName)+'<br>Quotation #'+p.quotationId+' · '+esc(p.method)+' · '+esc(p.reference||'No reference')+'<br><small>'+esc(String(p.paidAt||'').replace('T',' '))+'</small></span></div>').join(''):'<p class="muted">No payment entries yet.</p>';
+}
+document.getElementById('paymentForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form).entries());
+ data.quotationId=Number(data.quotationId);data.amount=Number(data.amount);
+ try{await request('/payments',{method:'POST',body:JSON.stringify(data)});form.reset();say('paymentMsg','Payment entry saved. Outstanding balance updated.');await refreshPayments();}
+ catch(err){say('paymentMsg',err.message,false)}
+});
