@@ -57,3 +57,17 @@ html{scroll-padding-top:82px}
 @media(prefers-reduced-motion:reduce){.logo,.main-nav a,.btn-primary,.btn-dark,.service-card{transition:none}}
 
 .skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:#f3b14a;color:#15243a;padding:12px 16px;border-radius:5px;font-weight:800}.skip-link:focus{top:12px}.footer-legal{display:flex;gap:18px;flex-wrap:wrap}.footer-legal a{font-size:11px;color:#536278;font-weight:700}.footer-legal a:hover{text-decoration:underline}@media(max-width:700px){.footer-legal{width:100%;order:4}.site-footer small{order:5}}
+
+
+/* Branded fabrication artwork */
+.hero-visual{isolation:isolate}
+.hero-workshop-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;filter:saturate(.88) contrast(1.04)}
+.hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101d3350,#101d3310 65%,#101d3370);pointer-events:none}
+.visual-grid{z-index:1;pointer-events:none}
+.visual-label,.visual-card{z-index:2}
+.service-card{overflow:hidden;padding-top:0}
+.service-image{display:block;width:calc(100% + 44px);height:132px;max-width:none;margin:0 -22px 18px;object-fit:cover;background:#172a40}
+.service-no{z-index:1;background:#f8fafcdd;padding:5px 7px;border-radius:3px}
+.service-icon{display:none}
+.service-card h3{margin-top:12px}
+@media(max-width:700px){.service-image{height:170px}}
