@@ -20,6 +20,7 @@ import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import org.springframework.http.HttpHeaders;
 import java.util.*;
+import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/api/customer")
@@ -48,10 +49,14 @@ public class CustomerPortalController {
         String password = body.get("password");
         if (name.isBlank() || email.isBlank() || phone.isBlank() || password == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name, email, phone and password are required");
+        if (name.length() > 120 || email.length() > 180 || phone.length() > 25)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name, email or phone exceeds the allowed length");
         if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid email address");
         if (password.length() < 8)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must contain at least 8 characters");
+        if (password.length() > 72 || password.getBytes(StandardCharsets.UTF_8).length > 72)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must not exceed 72 UTF-8 bytes");
         if (customers.existsByEmailIgnoreCase(email))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists");
         Customer customer = new Customer();
@@ -67,6 +72,9 @@ public class CustomerPortalController {
     public Map<String,Object> login(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String password = body.get("password");
+        if (email.length() > 180 || password == null || password.length() > 72
+                || password.getBytes(StandardCharsets.UTF_8).length > 72)
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         Customer customer = customers.findByEmailIgnoreCase(email)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
         if (password == null || !passwordEncoder.matches(password, customer.passwordHash))
@@ -163,6 +171,12 @@ public class CustomerPortalController {
         Customer customer = currentCustomer(session);
         if (blank(input.workType))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Work type is required");
+        if (input.workType.length() > 100 || lengthExceeds(input.material, 80)
+                || lengthExceeds(input.dimensions, 120) || lengthExceeds(input.location, 180)
+                || lengthExceeds(input.notes, 2000))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "One or more enquiry fields exceed the allowed length");
+        if (input.quantity != null && (input.quantity < 1 || input.quantity > 10000))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity must be between 1 and 10000");
         Enquiry enquiry = new Enquiry();
         enquiry.customerId = customer.id; enquiry.customerName = customer.fullName; enquiry.phone = customer.phone;
         enquiry.workType = input.workType; enquiry.material = input.material; enquiry.dimensions = input.dimensions;
@@ -223,4 +237,7 @@ public class CustomerPortalController {
     }
     private String clean(String value) { return value == null ? "" : value.trim(); }
     private boolean blank(String value) { return value == null || value.trim().isEmpty(); }
+    private boolean lengthExceeds(String value, int maximum) {
+        return value != null && value.length() > maximum;
+    }
 }

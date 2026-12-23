@@ -39,8 +39,13 @@ public class ApiController {
  @PostMapping("/enquiries") @ResponseStatus(HttpStatus.CREATED)
  public Enquiry addEnquiry(@RequestBody Enquiry e) {
   if(blank(e.customerName)||blank(e.phone)||blank(e.workType)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
+  if(overLimit(e.customerName,120)||overLimit(e.phone,25)||overLimit(e.workType,100)
+      ||overLimit(e.material,80)||overLimit(e.dimensions,120)||overLimit(e.location,180)||overLimit(e.notes,2000))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"One or more enquiry fields exceed the allowed length");
+  if(e.quantity!=null && (e.quantity<1 || e.quantity>10000))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be between 1 and 10000");
   e.customerId=null;
-  if(e.quantity==null||e.quantity<1) e.quantity=1;
+  if(e.quantity==null) e.quantity=1;
   if(e.status==null) e.status="NEW";
   return enquiries.save(e);
  }
@@ -169,4 +174,5 @@ public class ApiController {
  }
 
  private boolean blank(String s){return s==null||s.trim().isEmpty();}
+ private boolean overLimit(String s,int max){return s!=null&&s.length()>max;}
 }
