@@ -1,7 +1,7 @@
 const api='/api';
 const editing={enquiries:null,workers:null,projects:null,quotations:null};
 let csrfToken='';
-async function loadCsrf(){const r=await fetch('/csrf',{credentials:'same-origin'});if(r.ok){const d=await r.json();csrfToken=d.token||''}}
+async function loadCsrf(){const r=await fetch('/csrf',{credentials:'same-origin'});if(r.ok){const d=await r.json();csrfToken=d.token||'';const logout=document.getElementById('logoutCsrf');if(logout)logout.value=csrfToken}}
 async function request(path,options={}){const method=(options.method||'GET').toUpperCase();const headers={'Content-Type':'application/json',...(options.headers||{})};if(!['GET','HEAD','OPTIONS'].includes(method)){if(!csrfToken)await loadCsrf();headers['X-XSRF-TOKEN']=csrfToken}const r=await fetch(api+path,{credentials:'same-origin',...options,headers});if(!r.ok){let msg='Request failed ('+r.status+')';try{const d=await r.json();msg=d.message||d.error||msg}catch{}throw new Error(msg)}if(r.status===204)return null;const type=r.headers.get('content-type')||'';return type.includes('application/json')?r.json():r.text()}
 function formData(form){const o=Object.fromEntries(new FormData(form).entries());for(const k of ['quantity','experienceYears','assignedWorkerId','unitRate'])if(o[k]!==undefined&&o[k]!=='')o[k]=Number(o[k]);if(o.assignedWorkerId==='')delete o.assignedWorkerId;if(o.installationRequired!==undefined)o.installationRequired=o.installationRequired==='true';return o}
 function say(id,msg,ok=true){const el=document.getElementById(id);if(el){el.textContent=msg;el.style.color=ok?'#16825c':'#c43d3d'}}
