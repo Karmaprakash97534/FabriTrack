@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="FabriTrack helps fabrication agencies manage custom fabrication enquiries, fabrication projects, workforce and quotations.">
+<meta name="description" content="FabriTrack helps customers in Madhya Pradesh send fabrication enquiries, request quotations and track project updates for industrial sheds, steel structures and custom metal work.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FabriTrack">
+<meta property="og:title" content="FabriTrack | Fabrication & Steel Structure Solutions">
+<meta property="og:description" content="Share your fabrication requirement, request a quotation and keep project details organised with FabriTrack. Serving fabrication enquiries across Madhya Pradesh.">
+<meta property="og:url" content="https://fabritrack-c0kv.onrender.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="FabriTrack | Fabrication Solutions">
+<meta name="twitter:description" content="Send your fabrication enquiry and connect with FabriTrack.">
 <meta name="theme-color" content="#101d33">
 <title>FabriTrack | Fabrication & Steel Structure Solutions</title>
 <link rel="stylesheet" href="/site.css">
@@ -52,6 +60,27 @@
 <p id="formMessage" class="form-message" role="status" aria-live="polite">We will use these details only to respond to your enquiry.</p>
 </form></div></section>
 </main>
+
+<section class="section" id="share-fabritrack" style="padding-top:44px;padding-bottom:44px">
+<div class="section-intro"><p class="eyebrow">HELP MORE PEOPLE DISCOVER US</p><h2>Know someone planning<br>a fabrication project?</h2><p>Share FabriTrack with customers, contractors and workshop owners across Madhya Pradesh.</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
+<a class="btn-primary" href="https://wa.me/?text=Need%20fabrication%20work%3F%20Send%20your%20requirement%20to%20FabriTrack%3A%20https%3A%2F%2Ffabritrack-c0kv.onrender.com%2F" target="_blank" rel="noopener noreferrer">Share on WhatsApp ↗</a>
+<a class="btn-dark" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffabritrack-c0kv.onrender.com%2F" target="_blank" rel="noopener noreferrer">Share on Facebook ↗</a>
+<a class="btn-dark" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ffabritrack-c0kv.onrender.com%2F" target="_blank" rel="noopener noreferrer">Share on LinkedIn ↗</a>
+<button class="btn-dark" type="button" id="copyFabriTrackLink">Copy website link</button>
+</div><p id="shareStatus" class="form-message" role="status" aria-live="polite"></p>
+</section>
+
 <footer class="site-footer"><a class="logo" href="/"><span class="logo-mark">F</span><span>FabriTrack</span></a><p>Fabrication work, organised from enquiry to delivery.</p><a href="#enquiry">Start an enquiry ↑</a><nav class="footer-legal" aria-label="Legal information"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms &amp; conditions</a><a href="/customer.html">Customer portal</a></nav><small>© <span id="year"></span> FabriTrack. All rights reserved.</small></footer>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const copyButton=document.getElementById('copyFabriTrackLink');
+ const status=document.getElementById('shareStatus');
+ if(copyButton){copyButton.addEventListener('click',async function(){
+  try{await navigator.clipboard.writeText('https://fabritrack-c0kv.onrender.com/');status.textContent='Website link copied. Share it with your customers.';}
+  catch(e){status.textContent='Please copy this link: https://fabritrack-c0kv.onrender.com/';}
+ });}
+});
+</script>
 <script src="/landing.js" defer></script>
 </body></html>
