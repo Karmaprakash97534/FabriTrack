@@ -17,9 +17,7 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 @Configuration
 public class SecurityConfig {
     @Bean
-    PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+    PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean
     UserDetailsService userDetailsService(
@@ -30,31 +28,26 @@ public class SecurityConfig {
             throw new IllegalStateException("ADMIN_PASSWORD environment variable must be set before starting FabriTrack.");
         }
         return new InMemoryUserDetailsManager(
-                User.withUsername(username).password(encoder.encode(password)).roles("ADMIN").build()
+            User.withUsername(username).password(encoder.encode(password)).roles("ADMIN").build()
         );
     }
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()).csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+            .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/landing.js", "/site.css", "/style.css", "/favicon.ico", "/login.html", "/error", "/csrf").permitAll()
+                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/landing.js", "/site.css", "/style.css",
+                    "/favicon.ico", "/login.html", "/customer.html", "/customer.js", "/error", "/csrf").permitAll()
+                .requestMatchers("/api/customer/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
                 .requestMatchers("/admin.html", "/app.js", "/api/**").authenticated()
                 .anyRequest().authenticated()
             )
-            .formLogin(form -> form
-                .loginPage("/login.html")
-                .loginProcessingUrl("/login")
-                .defaultSuccessUrl("/admin.html", true)
-                .failureUrl("/login.html?error")
-                .permitAll()
-            )
-            .logout(logout -> logout
-                .logoutSuccessUrl("/login.html?logout")
-                .permitAll()
-            );
+            .formLogin(form -> form.loginPage("/login.html").loginProcessingUrl("/login")
+                .defaultSuccessUrl("/admin.html", true).failureUrl("/login.html?error").permitAll())
+            .logout(logout -> logout.logoutSuccessUrl("/login.html?logout").permitAll());
         return http.build();
     }
 }
