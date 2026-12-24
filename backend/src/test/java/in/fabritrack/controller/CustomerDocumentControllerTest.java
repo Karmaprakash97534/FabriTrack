@@ -130,7 +130,8 @@ class CustomerDocumentControllerTest {
 
         controller.completeUpload(9L, 7L, session);
 
-        assertTrue(doc.verified);
+        assertEquals(DocumentScanStatus.PENDING_SCAN, doc.scanStatus);
+        assertFalse(doc.verified);
         verify(documents).save(doc);
     }
 
@@ -147,6 +148,46 @@ class CustomerDocumentControllerTest {
         assertEquals(404, error.getStatusCode().value());
         verify(documents, never()).findByProjectIdAndCustomerIdAndScanStatusOrderByCreatedAtDesc(
                 9L, 41L, DocumentScanStatus.CLEAN);
+    }
+
+
+    @Test
+    void downloadRejectsPendingScanEvenWhenLegacyVerifiedFlagIsTrue() {
+        ProjectDocument doc = pendingDocument();
+        doc.verified = true;
+        doc.scanStatus = DocumentScanStatus.PENDING_SCAN;
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createDownloadUrl(9L, 7L, session));
+
+        assertEquals(404, error.getStatusCode().value());
+    }
+
+    @Test
+    void downloadRejectsLegacyDocumentWithNoScanClassification() {
+        ProjectDocument doc = pendingDocument();
+        doc.verified = true;
+        doc.scanStatus = null;
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createDownloadUrl(9L, 7L, session));
+
+        assertEquals(404, error.getStatusCode().value());
+    }
+
+    @Test
+    void repeatedCompletionDoesNotReprocessDocumentAlreadyQueuedForScan() {
+        ProjectDocument doc = pendingDocument();
+        doc.scanStatus = DocumentScanStatus.PENDING_SCAN;
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+
+        var result = controller.completeUpload(9L, 7L, session);
+
+        assertEquals("PENDING_SCAN", result.get("scanStatus"));
+        verify(s3, never()).headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class));
+        verify(documents, never()).save(doc);
     }
 
     private ProjectDocument pendingDocument() {
