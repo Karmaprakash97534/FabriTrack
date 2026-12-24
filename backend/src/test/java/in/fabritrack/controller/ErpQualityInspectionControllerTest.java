@@ -27,6 +27,7 @@ class ErpQualityInspectionControllerTest {
         order.quantity=new BigDecimal("100.000");
         when(orders.findById(2L)).thenReturn(Optional.of(order));
         when(inspections.findByProductionOrderIdOrderByInspectionDateDesc(2L)).thenReturn(List.of());
+        when(inspections.save(any(ErpQualityInspection.class))).thenAnswer(invocation->invocation.getArgument(0));
         var request=new ErpQualityInspectionController.InspectionRequest();
         request.inspectionDate=LocalDate.now(); request.inspectedQuantity=new BigDecimal("20.000");
         request.acceptedQuantity=new BigDecimal("20.000"); request.rejectedQuantity=BigDecimal.ZERO;
@@ -40,6 +41,7 @@ class ErpQualityInspectionControllerTest {
         order.quantity=new BigDecimal("100.000");
         when(orders.findById(2L)).thenReturn(Optional.of(order));
         when(inspections.findByProductionOrderIdOrderByInspectionDateDesc(2L)).thenReturn(List.of());
+        when(inspections.save(any(ErpQualityInspection.class))).thenAnswer(invocation->invocation.getArgument(0));
         var request=new ErpQualityInspectionController.InspectionRequest();
         request.inspectionDate=LocalDate.now(); request.inspectedQuantity=new BigDecimal("10.000");
         request.acceptedQuantity=new BigDecimal("8.000"); request.rejectedQuantity=new BigDecimal("2.000");
