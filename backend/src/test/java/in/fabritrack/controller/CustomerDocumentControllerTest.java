@@ -46,7 +46,7 @@ class CustomerDocumentControllerTest {
     }
 
     @Test
-    void completionVerifiesStoredSizeAndContentTypeThenPersists() {
+    void completionVerifiesStoredSizeAndContentTypeThenClaimsState() {
         ProjectDocument doc = pendingDocument();
         when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
         when(documents.updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
@@ -71,6 +71,8 @@ class CustomerDocumentControllerTest {
     void completionRejectsFileWithUnexpectedSize() {
         ProjectDocument doc = pendingDocument();
         when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(documents.updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN)).thenReturn(1);
         when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
                 .thenReturn(HeadObjectResponse.builder().contentLength(2047L).contentType("application/pdf").build());
 
@@ -86,6 +88,8 @@ class CustomerDocumentControllerTest {
     void completionRejectsContentWhoseMagicBytesDoNotMatchDeclaredType() {
         ProjectDocument doc = pendingDocument();
         when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(documents.updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN)).thenReturn(1);
         when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
                 .thenReturn(HeadObjectResponse.builder().contentLength(2048L).contentType("application/pdf").build());
         when(s3.getObjectAsBytes(any(software.amazon.awssdk.services.s3.model.GetObjectRequest.class)))
@@ -106,6 +110,8 @@ class CustomerDocumentControllerTest {
         doc.contentType = "image/png";
         doc.originalFileName = "drawing.png";
         when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(documents.updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN)).thenReturn(1);
         when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
                 .thenReturn(HeadObjectResponse.builder().contentLength(2048L).contentType("image/png").build());
         when(s3.getObjectAsBytes(any(software.amazon.awssdk.services.s3.model.GetObjectRequest.class)))
@@ -126,6 +132,8 @@ class CustomerDocumentControllerTest {
         doc.contentType = "image/jpeg";
         doc.originalFileName = "drawing.jpg";
         when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(documents.updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN)).thenReturn(1);
         when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
                 .thenReturn(HeadObjectResponse.builder().contentLength(2048L).contentType("image/jpeg").build());
         when(s3.getObjectAsBytes(any(software.amazon.awssdk.services.s3.model.GetObjectRequest.class)))
@@ -162,6 +170,8 @@ class CustomerDocumentControllerTest {
         doc.verified = true;
         doc.scanStatus = DocumentScanStatus.PENDING_SCAN;
         when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(documents.updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN)).thenReturn(1);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> controller.createDownloadUrl(9L, 7L, session));
@@ -175,6 +185,8 @@ class CustomerDocumentControllerTest {
         doc.verified = true;
         doc.scanStatus = null;
         when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(documents.updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN)).thenReturn(1);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> controller.createDownloadUrl(9L, 7L, session));
@@ -187,6 +199,8 @@ class CustomerDocumentControllerTest {
         ProjectDocument doc = pendingDocument();
         doc.scanStatus = DocumentScanStatus.PENDING_SCAN;
         when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(documents.updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN)).thenReturn(1);
 
         var result = controller.completeUpload(9L, 7L, session);
 
