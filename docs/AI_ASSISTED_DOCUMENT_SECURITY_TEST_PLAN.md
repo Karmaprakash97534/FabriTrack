@@ -33,6 +33,8 @@ message validation, and repository compare-and-set behavior.
 | DOC-UPLOAD-001 | Complete an upload twice | Idempotent response; no duplicate scan claim | Existing automated coverage |
 | DOC-UPLOAD-002 | Complete upload with missing object | Request rejected; document does not become CLEAN | Verify/extend automated test |
 | DOC-UPLOAD-003 | Complete upload with wrong content length or metadata | Request rejected; document remains untrusted | Verify/extend automated test |
+| DOC-UPLOAD-004 | Client uploads more than the requested 10 MB through the presigned PUT URL | Storage rejects the oversized body before accepting it; completion-side validation remains defense in depth | Open security gap: current PUT flow checks size only after upload |
+
 | DOC-AUTH-001 | Customer requests another customer's document | No document metadata or download URL is disclosed | Verify/extend automated test |
 | DOC-AUTH-002 | Customer requests document from another project | Request denied | Verify/extend automated test |
 
