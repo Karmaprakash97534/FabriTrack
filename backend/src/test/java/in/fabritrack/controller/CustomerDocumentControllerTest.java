@@ -247,6 +247,20 @@ class CustomerDocumentControllerTest {
     }
 
     @Test
+    void repeatedCompletionDoesNotReprocessExpiredDocument() {
+        ProjectDocument doc = pendingDocument();
+        doc.scanStatus = DocumentScanStatus.EXPIRED;
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+
+        var result = controller.completeUpload(9L, 7L, session);
+
+        assertEquals("EXPIRED", result.get("scanStatus"));
+        verify(s3, never()).headObject(any(
+                software.amazon.awssdk.services.s3.model.HeadObjectRequest.class));
+        verify(documents, never()).updateScanStatusIfCurrent(any(), any(), any());
+    }
+
+    @Test
     void repeatedCompletionDoesNotReprocessDocumentAlreadyQueuedForScan() {
         ProjectDocument doc = pendingDocument();
         doc.scanStatus = DocumentScanStatus.PENDING_SCAN;
