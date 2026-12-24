@@ -43,6 +43,23 @@ class ProjectDocumentScanStatusRepositoryTest {
     }
 
     @Test
+    void onlyOneUploadCompletionClaimCanWin() {
+        ProjectDocument document = saveDocument(DocumentScanStatus.PENDING_UPLOAD);
+
+        int firstClaim = documents.updateScanStatusIfCurrent(
+                document.id, DocumentScanStatus.PENDING_UPLOAD, DocumentScanStatus.PENDING_SCAN);
+        int secondClaim = documents.updateScanStatusIfCurrent(
+                document.id, DocumentScanStatus.PENDING_UPLOAD, DocumentScanStatus.PENDING_SCAN);
+
+        assertThat(firstClaim).isEqualTo(1);
+        assertThat(secondClaim).isZero();
+        assertThat(documents.findById(document.id))
+                .get()
+                .extracting(saved -> saved.scanStatus)
+                .isEqualTo(DocumentScanStatus.PENDING_SCAN);
+    }
+
+    @Test
     void legacyNullStateCannotBeMatchedAsCleanOrOtherState() {
         ProjectDocument document = saveDocument(null);
 
