@@ -146,6 +146,63 @@ class CustomerDocumentControllerTest {
         verify(documents, never()).findByProjectIdAndCustomerIdAndVerifiedTrueOrderByCreatedAtDesc(9L, 41L);
     }
 
+    @Test
+    void customerCannotCreateUploadUrlForAnotherCustomersProject() {
+        givenProjectBelongsToAnotherCustomer();
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createUploadUrl(9L, java.util.Map.of(
+                        "fileName", "drawing.pdf",
+                        "contentType", "application/pdf",
+                        "sizeBytes", 2048L), session));
+
+        assertEquals(404, error.getStatusCode().value());
+        verifyNoInteractions(presigner);
+        verify(documents, never()).save(any(ProjectDocument.class));
+    }
+
+    @Test
+    void customerCannotCompleteUploadForAnotherCustomersProject() {
+        givenProjectBelongsToAnotherCustomer();
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.completeUpload(9L, 7L, session));
+
+        assertEquals(404, error.getStatusCode().value());
+        verifyNoInteractions(s3);
+        verify(documents, never()).findByIdAndProjectIdAndCustomerId(anyLong(), anyLong(), anyLong());
+    }
+
+    @Test
+    void customerCannotCreateDownloadUrlForAnotherCustomersProject() {
+        givenProjectBelongsToAnotherCustomer();
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createDownloadUrl(9L, 7L, session));
+
+        assertEquals(404, error.getStatusCode().value());
+        verifyNoInteractions(presigner);
+        verify(documents, never()).findByIdAndProjectIdAndCustomerId(anyLong(), anyLong(), anyLong());
+    }
+
+    @Test
+    void customerCannotDownloadAnotherCustomersDocumentWithinOwnProject() {
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.empty());
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createDownloadUrl(9L, 7L, session));
+
+        assertEquals(404, error.getStatusCode().value());
+        verifyNoInteractions(presigner);
+    }
+
+    private void givenProjectBelongsToAnotherCustomer() {
+        Project otherProject = new Project();
+        otherProject.id = 9L;
+        otherProject.customerId = 99L;
+        when(projects.findById(9L)).thenReturn(Optional.of(otherProject));
+    }
+
     private ProjectDocument pendingDocument() {
         ProjectDocument doc = new ProjectDocument();
         doc.id = 7L;
