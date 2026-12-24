@@ -181,7 +181,7 @@ class SecurityAuthorizationIntegrationTest {
     @Test
     @WithMockUser(username = "admin", roles = "ADMIN")
     void duplicateErpUsernameIsRejected() throws Exception {
-        String payload = "{\\"username\\":\\"duplicate-user-check\\",\\"password\\":\\"strong-test-password\\",\\"role\\":\\"STOREKEEPER\\"}";
+        String payload = "{\"username\":\"duplicate-user-check\",\"password\":\"strong-test-password\",\"role\":\"STOREKEEPER\"}";
         mvc.perform(post("/api/erp/users").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(payload)).andExpect(status().isCreated());
         mvc.perform(post("/api/erp/users").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(payload)).andExpect(status().isConflict());
     }
@@ -190,7 +190,7 @@ class SecurityAuthorizationIntegrationTest {
     @WithMockUser(username = "admin", roles = "ADMIN")
     void shortPasswordIsRejectedWhenCreatingErpUser() throws Exception {
         mvc.perform(post("/api/erp/users").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-            .content("{\\"username\\":\\"short-password-check\\",\\"password\\":\\"short\\",\\"role\\":\\"STOREKEEPER\\"}"))
+            .content("{\"username\":\"short-password-check\",\"password\":\"short\",\"role\":\"STOREKEEPER\"}"))
             .andExpect(status().isBadRequest());
     }
 
@@ -198,7 +198,7 @@ class SecurityAuthorizationIntegrationTest {
     @WithMockUser(username = "admin", roles = "ADMIN")
     void unsupportedErpRoleIsRejected() throws Exception {
         mvc.perform(post("/api/erp/users").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-            .content("{\\"username\\":\\"invalid-role-check\\",\\"password\\":\\"strong-test-password\\",\\"role\\":\\"SUPERUSER\\"}"))
+            .content("{\"username\":\"invalid-role-check\",\"password\":\"strong-test-password\",\"role\":\"SUPERUSER\"}"))
             .andExpect(status().isBadRequest());
     }
 
@@ -209,7 +209,7 @@ class SecurityAuthorizationIntegrationTest {
             .filter(user -> user.enabled && "ADMIN".equals(user.role)).findFirst().orElseThrow();
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/erp/users/" + activeAdmin.id)
             .with(csrf()).contentType(MediaType.APPLICATION_JSON)
-            .content("{\\"role\\":\\"STOREKEEPER\\",\\"enabled\\":false}"))
+            .content("{\"role\":\"STOREKEEPER\",\"enabled\":false}"))
             .andExpect(status().isConflict());
     }
 
@@ -225,7 +225,7 @@ class SecurityAuthorizationIntegrationTest {
         });
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/erp/users/" + target.id)
             .with(csrf()).contentType(MediaType.APPLICATION_JSON)
-            .content("{\\"role\\":\\"ACCOUNTANT\\",\\"enabled\\":true}"))
+            .content("{\"role\":\"ACCOUNTANT\",\"enabled\":true}"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("ACCOUNTANT")).andExpect(jsonPath("$.enabled").value(true));
     }
 
