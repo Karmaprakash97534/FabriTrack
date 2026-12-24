@@ -131,6 +131,9 @@ public class CustomerPortalController {
         if (!Objects.equals(quotation.customerId, customer.id))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found");
 
+        if (body == null || blank(body.get("decision")))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Decision must be APPROVED or REJECTED");
         String decision = clean(body.get("decision")).toUpperCase(Locale.ROOT);
         if (!Set.of("APPROVED", "REJECTED").contains(decision))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
