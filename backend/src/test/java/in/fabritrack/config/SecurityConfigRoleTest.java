@@ -20,7 +20,7 @@ class SecurityConfigRoleTest {
         stored.passwordHash = "{bcrypt}encoded-password";
         stored.role = "STOREKEEPER";
         stored.enabled = true;
-        when(repository.findByUsernameIgnoreCase("store")).thenReturn(Optional.of(stored));
+        when(repository.findByUsernameIgnoreCase("STORE")).thenReturn(Optional.of(stored));
 
         UserDetailsService users = config.userDetailsService(repository);
         var user = users.loadUserByUsername(" STORE ");
