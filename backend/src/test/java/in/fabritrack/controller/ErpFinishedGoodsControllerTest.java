@@ -64,4 +64,20 @@ class ErpFinishedGoodsControllerTest {
         order.businessUnit="FURNITURE"; order.quantity=new BigDecimal("10.000");
         order.unit="PCS"; order.status="IN_PROGRESS"; return order;
     }
+    @Test void rejectsFinishedGoodsForCancelledOrder() {
+        ErpProductionOrder order=order(); order.status="CANCELLED";
+        when(orders.findById(12L)).thenReturn(Optional.of(order));
+        var request=new ErpFinishedGoodsController.ReceiveRequest();
+        request.productCode="CHAIR-01"; request.quantity=new BigDecimal("1.000");
+        assertThrows(ResponseStatusException.class,()->controller.receive(12L,request));
+        verify(goods,never()).save(any());
+    }
+
+    @Test void rejectsFinishedGoodsQuantityWithMoreThanThreeDecimalPlaces() {
+        when(orders.findById(12L)).thenReturn(Optional.of(order()));
+        var request=new ErpFinishedGoodsController.ReceiveRequest();
+        request.productCode="CHAIR-01"; request.quantity=new BigDecimal("1.0001");
+        assertThrows(ResponseStatusException.class,()->controller.receive(12L,request));
+        verify(goods,never()).save(any());
+    }
 }
