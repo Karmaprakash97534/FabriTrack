@@ -4,6 +4,7 @@ on:
     branches:
       - "feature/complete-fabritrack"
       - "feature/google-customer-login"
+      - "feature/manufacturing-erp-foundation"
   pull_request:
     branches: [ "main" ]
     paths:
