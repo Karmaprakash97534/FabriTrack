@@ -184,3 +184,22 @@ HeadObject/GetObject against a synthetic object and generate a version-pinned
 presigned download URL. Verify the exact version can be fetched and that an
 unversioned fallback is not used. Do not apply IAM changes to AWS as part of
 this code review.
+
+### 9. Upload size is enforced after S3 accepts the PUT
+
+The API validates the requested size before issuing a URL and checks the stored
+Content-Length during completion. However, the current presigned PUT request
+contains no explicit S3-enforced content-length range or POST policy. Therefore,
+the 10 MB application check happens after the object has already been uploaded.
+A caller holding a valid URL may consume more storage and bandwidth with an
+oversized PUT; completion will reject the object, but that is not an upload-time
+resource limit.
+
+Treat this as an upload-abuse release blocker before exposing this endpoint to
+untrusted users. Evaluate an upload mechanism that enforces a content-length
+range at S3 acceptance (for example, a presigned POST policy with a
+content-length-range condition), or another server-verified upload gateway with
+strict streaming limits. Do not assume a browser-supplied Content-Length header
+is enforceable or trustworthy. Add tests proving S3 rejects an oversized upload
+before it is stored, and retain the completion-side size check as defense in depth.
+No AWS or runtime behavior was changed by this review.
