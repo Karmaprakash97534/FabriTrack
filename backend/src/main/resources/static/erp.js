@@ -326,15 +326,15 @@ $('aiCutRun').addEventListener('click',async()=>{
   const stats=[
    ['Stock bars required',result.bars_used],
    ['Pieces requested',result.pieces_requested],
-   ['Kerf loss',result.total_kerf_loss],
-   ['Remnant',result.total_remnant],
+   ['Kerf loss',result.total_kerf_loss+' '+result.unit],
+   ['Remnant',result.total_remnant+' '+result.unit],
    ['Material utilization',result.material_utilization_pct+'%']
   ];
   $('aiCutSummary').innerHTML=stats.map(([label,value])=>'<article><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></article>').join('');
   const rows=(result.patterns||[]).map(pattern=>({
    bar:pattern.stock_bar,pieces:pattern.pieces,
-   cuts:pattern.cut_lengths.join(', '),
-   kerf:pattern.kerf_loss,remnant:pattern.remnant
+   cuts:pattern.cut_lengths.map(value=>value+' '+result.unit).join(', '),
+   kerf:pattern.kerf_loss+' '+result.unit,remnant:pattern.remnant+' '+result.unit
   }));
   $('aiCutPatterns').innerHTML=table(rows,[
    ['Stock bar',x=>x.bar],['Pieces',x=>x.pieces],['Cut lengths',x=>x.cuts],
