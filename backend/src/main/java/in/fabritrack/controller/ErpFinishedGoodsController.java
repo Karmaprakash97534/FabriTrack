@@ -37,7 +37,13 @@ public class ErpFinishedGoodsController {
         String code=request.productCode.trim().toUpperCase(Locale.ROOT);
         if (!code.matches("[A-Z0-9._-]{2,60}"))
             throw bad("Invalid product code");
-        BigDecimal alreadyReceived=finishedGoods.findByProductionOrderIdOrderByCreatedAtDesc(orderId).stream()
+        List<ErpFinishedGoodsMovement> orderMovements=finishedGoods.findByProductionOrderIdOrderByCreatedAtDesc(orderId);
+        boolean differentProductAlreadyReceived=orderMovements.stream()
+                .filter(x->"RECEIPT".equals(x.movementType))
+                .anyMatch(x->x.productCode==null || !code.equalsIgnoreCase(x.productCode));
+        if (differentProductAlreadyReceived)
+            throw conflict("A production order can receive finished goods for only one product code");
+        BigDecimal alreadyReceived=orderMovements.stream()
                 .filter(x->"RECEIPT".equals(x.movementType))
                 .map(x->x.quantityDelta).reduce(BigDecimal.ZERO,BigDecimal::add);
         if (alreadyReceived.add(request.quantity).compareTo(order.quantity)>0)

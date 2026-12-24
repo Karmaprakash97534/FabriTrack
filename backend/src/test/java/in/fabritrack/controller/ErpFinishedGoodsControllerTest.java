@@ -50,6 +50,22 @@ class ErpFinishedGoodsControllerTest {
         verify(goods,never()).save(any());
     }
 
+    @Test void rejectsDifferentProductCodeForSameProductionOrder() {
+        ErpProductionOrder order=order();
+        ErpFinishedGoodsMovement previous=new ErpFinishedGoodsMovement();
+        previous.movementType="RECEIPT"; previous.productCode="CHAIR-01";
+        previous.quantityDelta=new BigDecimal("2.000");
+        when(orders.findByIdForUpdate(12L)).thenReturn(Optional.of(order));
+        when(goods.findByProductionOrderIdOrderByCreatedAtDesc(12L)).thenReturn(List.of(previous));
+        var request=new ErpFinishedGoodsController.ReceiveRequest();
+        request.productCode="CHAIR-02"; request.quantity=new BigDecimal("1.000");
+
+        ResponseStatusException error=assertThrows(ResponseStatusException.class,()->controller.receive(12L,request));
+
+        assertEquals(org.springframework.http.HttpStatus.CONFLICT,error.getStatusCode());
+        verify(goods,never()).save(any());
+    }
+
     @Test void rejectsZeroQuantity() {
         when(orders.findByIdForUpdate(12L)).thenReturn(Optional.of(order()));
         var request=new ErpFinishedGoodsController.ReceiveRequest();
