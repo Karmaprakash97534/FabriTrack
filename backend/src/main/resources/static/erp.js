@@ -203,7 +203,7 @@ $('supplierLedgerForm').addEventListener('submit',async e=>{
 });
 
 const previousRefresh=refresh;refresh=async function(){await previousRefresh();await refreshFinance()};
-token().then(loadRoleContext).then(refreshAll).then(refreshManagementReport).catch(error=>{console.error('ERP initialization failed:',error);if(error.message.includes('401')||error.message.includes('403'))location.href='/login.html';});
+token().then(loadRoleContext).then(async()=>{if(hasRole('ADMIN'))await loadErpUsers();}).then(refreshAll).then(refreshManagementReport).catch(error=>{console.error('ERP initialization failed:',error);if(error.message.includes('401')||error.message.includes('403'))location.href='/login.html';});
 async function refreshManagementReport(){
  if(!hasRole('ADMIN'))return;
  try{
@@ -247,3 +247,27 @@ $('printInvoiceButton').addEventListener('click',()=>{
 });
 $('exportProductionCsv').addEventListener('click',()=>downloadCsv('fabritrack-production-report.csv',orders,[['Order number',x=>x.orderNumber],['Product',x=>x.productName],['Customer',x=>x.customerName],['Business unit',x=>x.businessUnit],['Quantity',x=>x.quantity],['Unit',x=>x.unit],['Target date',x=>x.targetDate],['Status',x=>x.status]]));
 $('exportInvoicesCsv').addEventListener('click',()=>downloadCsv('fabritrack-invoices-report.csv',invoiceRows,[['Invoice number',x=>x.invoiceNumber],['Date',x=>x.invoiceDate],['Customer',x=>x.customerName],['Product',x=>x.productName],['Taxable amount',x=>x.taxableAmount],['GST rate',x=>x.gstRate],['CGST',x=>x.cgstAmount],['SGST',x=>x.sgstAmount],['IGST',x=>x.igstAmount],['Total',x=>x.totalAmount],['Paid',x=>x.paidAmount],['Status',x=>x.paymentStatus]]));
+
+
+async function loadErpUsers(){
+ if(!hasRole('ADMIN'))return;
+ const rows=await call('/users');
+ $('erpUsersTable').innerHTML=table(rows,[['Username',x=>x.username],['Role',x=>'<select data-user-role="'+x.id+'">'+['ADMIN','STOREKEEPER','PRODUCTION_MANAGER','ACCOUNTANT'].map(r=>'<option'+(r===x.role?' selected':'')+'>'+r+'</option>').join('')+'</select>'],['Enabled',x=>'<input type="checkbox" data-user-enabled="'+x.id+'" '+(x.enabled?'checked':'')+'>'],['New password (optional)',x=>'<input type="password" data-user-password="'+x.id+'" minlength="12" maxlength="72" autocomplete="new-password" placeholder="Leave blank to keep">'],['Action',x=>'<button type="button" data-save-user="'+x.id+'">Save</button>']]);
+}
+$('erpUserCreateForm').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget;const payload=Object.fromEntries(new FormData(form));
+ try{await call('/users',{method:'POST',body:JSON.stringify(payload)});form.reset();msg('erpUserCreateMsg','ERP user created successfully.');await loadErpUsers();}
+ catch(err){msg('erpUserCreateMsg',err.message,false);}
+});
+$('erpUsersRefresh').addEventListener('click',()=>loadErpUsers().catch(err=>msg('erpUserCreateMsg',err.message,false)));
+$('erpUsersTable').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-save-user]');if(!button)return;
+ const id=button.dataset.saveUser;
+ const role=$('erpUsersTable').querySelector('[data-user-role="'+id+'"]');
+ const enabled=$('erpUsersTable').querySelector('[data-user-enabled="'+id+'"]');
+ const password=$('erpUsersTable').querySelector('[data-user-password="'+id+'"]');
+ const payload={role:role.value,enabled:enabled.checked,password:password.value||null};
+ button.disabled=true;
+ try{await call('/users/'+id,{method:'PUT',body:JSON.stringify(payload)});msg('erpUserCreateMsg','User '+id+' updated.');await loadErpUsers();}
+ catch(err){msg('erpUserCreateMsg',err.message,false);button.disabled=false;}
+});

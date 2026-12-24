@@ -130,5 +130,18 @@
 <section class="panel"><h3>Customer ledger</h3><form id="customerLedgerForm" class="erp-form"><label>Customer name<input name="customer" required maxlength="140"></label><button type="submit">View customer ledger</button></form><div id="customerLedgerResult"></div></section>
 <section class="panel"><h3>Supplier ledger</h3><form id="supplierLedgerForm" class="erp-form"><label>Supplier<select name="supplierId" id="ledgerSupplier" required><option value="">Select supplier</option></select></label><button type="submit">View supplier ledger</button></form><div id="supplierLedgerResult"></div></section>
 </div></section>
+<section class="panel erp-section" id="erpUserManagement" hidden>
+<h2>ERP User Management</h2>
+<p class="erp-note">Admin only. Create staff accounts and manage roles/access. Passwords are never displayed.</p>
+<form id="erpUserCreateForm" class="erp-form">
+<label>Username<input name="username" required maxlength="80" pattern="[^\\s]+" autocomplete="off"></label>
+<label>Temporary password<input name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password"></label>
+<label>Role<select name="role"><option>STOREKEEPER</option><option>PRODUCTION_MANAGER</option><option>ACCOUNTANT</option><option>ADMIN</option></select></label>
+<button type="submit">Create ERP user</button>
+</form>
+<p id="erpUserCreateMsg" class="message" role="status" aria-live="polite"></p>
+<div class="erp-actions"><button id="erpUsersRefresh" type="button">Refresh users</button></div>
+<div id="erpUsersTable"></div>
+</section>
 <p class="erp-note">Internal operations tool. This milestone is a foundation, not a complete accounting, payroll, GST invoicing or certified manufacturing ERP. Verify stock and production records before operational use.</p>
 </main><script src="/erp.js"></script></body></html>
