@@ -117,3 +117,22 @@ Next regression gates:
   that at most one event is created.
 - Prove stale completion cannot overwrite later states such as `SCANNING`,
   `CLEAN`, `INFECTED`, or `EXPIRED`.
+
+
+### 6. Download URLs are not pinned to the scanned object version
+
+The current `createDownloadUrl` builds its `GetObjectRequest` with only the
+bucket and object key. It does not include an S3 VersionId because the document
+row does not persist one. If a still-valid presigned PUT URL overwrites that key
+after a clean verdict, a later download URL can resolve to the newer current
+object rather than the exact bytes that were scanned.
+
+This means the download path is not yet version-bound, even though it correctly
+requires the database state to be `CLEAN`. Once version binding is implemented,
+download URL creation must include the persisted, scanner-approved VersionId.
+It must fail closed if that VersionId is missing; it must never silently fall
+back to the latest object version.
+
+Add this as a release gate: test that a clean document's download request
+contains its exact persisted VersionId, and test that a missing VersionId cannot
+produce a download URL.
