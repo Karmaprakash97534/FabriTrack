@@ -49,6 +49,8 @@ class CustomerDocumentControllerTest {
     void completionVerifiesStoredSizeAndContentTypeThenPersists() {
         ProjectDocument doc = pendingDocument();
         when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(documents.updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN)).thenReturn(1);
         when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
                 .thenReturn(HeadObjectResponse.builder().contentLength(2048L).contentType("application/pdf").build());
 
@@ -61,7 +63,8 @@ class CustomerDocumentControllerTest {
         assertEquals(DocumentScanStatus.PENDING_SCAN, doc.scanStatus);
         assertFalse(doc.verified);
         assertEquals(7L, result.get("documentId"));
-        verify(documents).save(doc);
+        verify(documents).updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN);
     }
 
     @Test
@@ -113,7 +116,8 @@ class CustomerDocumentControllerTest {
 
         assertEquals(DocumentScanStatus.PENDING_SCAN, doc.scanStatus);
         assertFalse(doc.verified);
-        verify(documents).save(doc);
+        verify(documents).updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN);
     }
 
     @Test
@@ -132,7 +136,8 @@ class CustomerDocumentControllerTest {
 
         assertEquals(DocumentScanStatus.PENDING_SCAN, doc.scanStatus);
         assertFalse(doc.verified);
-        verify(documents).save(doc);
+        verify(documents).updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN);
     }
 
     @Test
@@ -188,6 +193,26 @@ class CustomerDocumentControllerTest {
         assertEquals("PENDING_SCAN", result.get("scanStatus"));
         verify(s3, never()).headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class));
         verify(documents, never()).save(doc);
+    }
+
+
+    @Test
+    void concurrentCompletionReturnsWinningStateWithoutOverwritingIt() {
+        ProjectDocument stale = pendingDocument();
+        ProjectDocument winner = pendingDocument();
+        winner.scanStatus = DocumentScanStatus.PENDING_SCAN;
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L))
+                .thenReturn(Optional.of(stale), Optional.of(winner));
+        when(documents.updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN)).thenReturn(0);
+
+        var result = controller.completeUpload(9L, 7L, session);
+
+        assertEquals("PENDING_SCAN", result.get("scanStatus"));
+        verify(documents).updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN);
+        verify(documents, never()).save(any(ProjectDocument.class));
+        verify(s3).headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class));
     }
 
     private ProjectDocument pendingDocument() {
