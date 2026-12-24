@@ -12,7 +12,7 @@ public class ErpPurchaseOrder {
  public LocalDate expectedDate;
  @Column(length=500) public String notes;
  @Column(nullable=false,precision=14,scale=2) public BigDecimal totalAmount=BigDecimal.ZERO;
- @Column(nullable=false,precision=14,scale=2) public BigDecimal paidAmount=BigDecimal.ZERO;
- @Column(nullable=false,length=20) public String paymentStatus="UNPAID";
+ @Column(precision=14,scale=2) public BigDecimal paidAmount=BigDecimal.ZERO;
+ @Column(length=20) public String paymentStatus="UNPAID";
  @Column(nullable=false) public LocalDateTime createdAt=LocalDateTime.now();
 }
