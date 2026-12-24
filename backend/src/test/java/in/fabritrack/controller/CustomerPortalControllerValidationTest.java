@@ -1,5 +1,6 @@
 package in.fabritrack.controller;
 
+import in.fabritrack.model.Customer;
 import in.fabritrack.repo.CustomerRepository;
 import in.fabritrack.repo.EnquiryRepository;
 import in.fabritrack.repo.ProjectRepository;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;

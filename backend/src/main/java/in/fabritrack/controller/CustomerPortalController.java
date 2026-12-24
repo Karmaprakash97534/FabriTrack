@@ -259,18 +259,27 @@ public class CustomerPortalController {
     @ResponseStatus(HttpStatus.CREATED)
     public CustomerFeedback submitFeedback(@RequestBody Map<String,Object> body, HttpSession session) {
         Customer customer=currentCustomer(session);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Project and rating are required");
         Object projectValue=body.get("projectId"), ratingValue=body.get("rating");
-        if(!(projectValue instanceof Number) || !(ratingValue instanceof Number))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and rating are required");
-        Long projectId=((Number)projectValue).longValue();
-        int rating=((Number)ratingValue).intValue();
-        if(rating<1 || rating>5) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Rating must be between 1 and 5");
+        if (!(projectValue instanceof Number projectNumber) || !(ratingValue instanceof Number ratingNumber))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Project and rating are required");
+        double projectIdValue = projectNumber.doubleValue();
+        double ratingValueNumber = ratingNumber.doubleValue();
+        if (!Double.isFinite(projectIdValue) || projectIdValue <= 0 || projectIdValue != Math.rint(projectIdValue)
+                || projectIdValue > Long.MAX_VALUE)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Project ID must be a positive whole number");
+        if (!Double.isFinite(ratingValueNumber) || ratingValueNumber != Math.rint(ratingValueNumber)
+                || ratingValueNumber < 1 || ratingValueNumber > 5)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rating must be a whole number between 1 and 5");
+        Long projectId = projectNumber.longValue();
+        int rating = ratingNumber.intValue();
         Project project=projects.findById(projectId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
         if(!Objects.equals(project.customerId,customer.id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found");
         if(!"COMPLETED".equalsIgnoreCase(project.status)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is available after project completion");
         if(feedback.existsByCustomerIdAndProjectId(customer.id,projectId))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Feedback already submitted for this project");
-        String comments=String.valueOf(body.getOrDefault("comments","")).trim();
+        String comments=Objects.toString(body.get("comments"), "").trim();
         if(comments.length()>1500) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is too long");
         CustomerFeedback item=new CustomerFeedback(); item.customerId=customer.id; item.projectId=projectId;
         item.rating=rating; item.comments=comments;
