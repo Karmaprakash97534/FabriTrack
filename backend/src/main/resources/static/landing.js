@@ -38,3 +38,46 @@ if(partnerForm){
   finally{button.disabled=false;button.innerHTML='Send partner request <span>→</span>';}
  });
 }
+
+
+/* Premium motion: reveal-on-scroll, staggered entrances and reading progress. */
+(function initFabriTrackMotion(){
+ const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const root=document.documentElement;
+ if(reduceMotion)return;
+ const progress=document.createElement('div');
+ progress.className='motion-progress';
+ progress.setAttribute('aria-hidden','true');
+ document.body.prepend(progress);
+ let ticking=false;
+ const updateProgress=()=>{
+  const maxScroll=root.scrollHeight-window.innerHeight;
+  const amount=maxScroll>0?Math.min(1,Math.max(0,window.scrollY/maxScroll)):0;
+  progress.style.transform='scaleX('+amount+')';
+  ticking=false;
+ };
+ window.addEventListener('scroll',()=>{if(!ticking){window.requestAnimationFrame(updateProgress);ticking=true;}},{passive:true});
+ window.addEventListener('resize',updateProgress,{passive:true});
+ updateProgress();
+ if(!('IntersectionObserver' in window))return;
+ const targets=document.querySelectorAll(
+  '.section-intro,.service-card,.partner-heading,.partner-cards article,.partner-cta,.partner-form-wrap,.workflow-heading,.steps article,.about-visual,.about-copy,.enquiry-copy,.enquiry-form-wrap,#share-fabritrack .section-intro,#instagram-fabritrack .section-intro'
+ );
+ targets.forEach((element,index)=>{
+  element.classList.add('motion-reveal');
+  if(element.matches('.service-card,.partner-cards article,.steps article')){
+   const siblings=Array.from(element.parentElement.children);
+   element.style.setProperty('--motion-delay',(siblings.indexOf(element)%4)*95+'ms');
+  }
+ });
+ root.classList.add('motion-ready');
+ const observer=new IntersectionObserver((entries,instance)=>{
+  entries.forEach(entry=>{
+   if(entry.isIntersecting){
+    entry.target.classList.add('is-visible');
+    instance.unobserve(entry.target);
+   }
+  });
+ },{threshold:.12,rootMargin:'0px 0px -45px 0px'});
+ targets.forEach(element=>observer.observe(element));
+})();
