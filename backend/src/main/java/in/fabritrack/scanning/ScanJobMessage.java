@@ -29,14 +29,36 @@ public record ScanJobMessage(
         if (documentId < 1) {
             throw new IllegalArgumentException("Document ID must be positive");
         }
-        if (objectKey == null || objectKey.isBlank()) {
-            throw new IllegalArgumentException("Object key is required");
+        if (!isSafeObjectKey(objectKey)) {
+            throw new IllegalArgumentException("Object key must be a safe relative S3 key");
         }
-        if (s3VersionId == null || s3VersionId.isBlank()) {
-            throw new IllegalArgumentException("S3 VersionId is required");
+        if (s3VersionId == null || s3VersionId.isBlank() || containsControlCharacter(s3VersionId)) {
+            throw new IllegalArgumentException("S3 VersionId is required and must not contain control characters");
         }
         if (createdAt == null) {
             throw new IllegalArgumentException("Creation timestamp is required");
         }
+    }
+
+    private static boolean isSafeObjectKey(String key) {
+        if (key == null || key.isBlank() || key.startsWith("/") || key.indexOf('\\\\') >= 0
+                || containsControlCharacter(key)) {
+            return false;
+        }
+        for (String segment : key.split("/", -1)) {
+            if (segment.isEmpty() || segment.equals(".") || segment.equals("..")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean containsControlCharacter(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            if (Character.isISOControl(value.charAt(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 }
