@@ -8,6 +8,12 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Persists scan lifecycle changes using compare-and-set updates.
  * A false return means the document was missing or another actor already changed it.
+ *
+ * SECURITY LIMITATION: this is a lifecycle foundation, not a production result
+ * acceptance boundary. Its current updates compare only document ID and status;
+ * they do not bind a verdict to an S3 VersionId or scan-attempt ID. Do not wire
+ * this service to an SQS worker or externally reachable result endpoint until
+ * those identities are persisted and included in every claim/result conditional update.
  */
 @Service
 public class DocumentScanResultService {
