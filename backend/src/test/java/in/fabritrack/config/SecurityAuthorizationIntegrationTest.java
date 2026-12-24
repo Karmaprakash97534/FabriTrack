@@ -7,6 +7,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import in.fabritrack.repo.ErpUserRepository;
+import in.fabritrack.model.ErpUser;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -24,6 +29,12 @@ class SecurityAuthorizationIntegrationTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private ErpUserRepository users;
+
+    @Autowired
+    private UserDetailsService userDetailsService;
 
     @Test
     @WithMockUser(username = "accountant", roles = "ACCOUNTANT")
@@ -164,6 +175,69 @@ class SecurityAuthorizationIntegrationTest {
     void nonAdminCannotManageErpUsers() throws Exception {
         mvc.perform(get("/api/erp/users"))
             .andExpect(status().isForbidden());
+    }
+
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void duplicateErpUsernameIsRejected() throws Exception {
+        String payload = "{\\"username\\":\\"duplicate-user-check\\",\\"password\\":\\"strong-test-password\\",\\"role\\":\\"STOREKEEPER\\"}";
+        mvc.perform(post("/api/erp/users").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(payload)).andExpect(status().isCreated());
+        mvc.perform(post("/api/erp/users").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(payload)).andExpect(status().isConflict());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void shortPasswordIsRejectedWhenCreatingErpUser() throws Exception {
+        mvc.perform(post("/api/erp/users").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+            .content("{\\"username\\":\\"short-password-check\\",\\"password\\":\\"short\\",\\"role\\":\\"STOREKEEPER\\"}"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void unsupportedErpRoleIsRejected() throws Exception {
+        mvc.perform(post("/api/erp/users").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+            .content("{\\"username\\":\\"invalid-role-check\\",\\"password\\":\\"strong-test-password\\",\\"role\\":\\"SUPERUSER\\"}"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(username = "qa-maintainer", roles = "ADMIN")
+    void lastActiveAdministratorCannotBeDisabledOrDemotedByAnotherAdmin() throws Exception {
+        ErpUser activeAdmin = users.findAllByOrderByUsernameAsc().stream()
+            .filter(user -> user.enabled && "ADMIN".equals(user.role)).findFirst().orElseThrow();
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/erp/users/" + activeAdmin.id)
+            .with(csrf()).contentType(MediaType.APPLICATION_JSON)
+            .content("{\\"role\\":\\"STOREKEEPER\\",\\"enabled\\":false}"))
+            .andExpect(status().isConflict());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void administratorCanUpdateAnotherErpUsersRole() throws Exception {
+        ErpUser target = users.findByUsernameIgnoreCase("qa-update-check").orElseGet(() -> {
+            ErpUser created = new ErpUser();
+            created.username = "qa-update-check";
+            created.passwordHash = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("strong-test-password");
+            created.role = "STOREKEEPER"; created.enabled = true;
+            return users.save(created);
+        });
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/erp/users/" + target.id)
+            .with(csrf()).contentType(MediaType.APPLICATION_JSON)
+            .content("{\\"role\\":\\"ACCOUNTANT\\",\\"enabled\\":true}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("ACCOUNTANT")).andExpect(jsonPath("$.enabled").value(true));
+    }
+
+    @Test
+    void disabledDatabaseUserCannotBeLoadedForAuthentication() {
+        ErpUser disabled = new ErpUser();
+        disabled.username = "disabled-login-check";
+        disabled.passwordHash = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("strong-test-password");
+        disabled.role = "STOREKEEPER"; disabled.enabled = false;
+        users.save(disabled);
+        try { assertThrows(UsernameNotFoundException.class, () -> userDetailsService.loadUserByUsername(disabled.username)); }
+        finally { users.delete(disabled); }
     }
 
 }
