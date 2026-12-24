@@ -142,8 +142,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
                 .requestMatchers("/admin.html", "/app.js").hasRole("ADMIN")
                 .requestMatchers("/erp.html", "/erp.js").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")
+                // Shared operational dashboard and read-only reference data.
+                .requestMatchers(HttpMethod.GET, "/api/erp/summary").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")
+                .requestMatchers(HttpMethod.GET, "/api/erp/materials", "/api/erp/suppliers")
+                    .hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER")
                 // Storekeeper: inventory and purchasing operations, but not supplier payments or financial ledgers.
-                .requestMatchers(HttpMethod.GET, "/api/erp/materials", "/api/erp/suppliers", "/api/erp/purchase-orders", "/api/erp/purchase-orders/*").hasAnyRole("ADMIN", "STOREKEEPER")
+                .requestMatchers(HttpMethod.GET, "/api/erp/purchase-orders", "/api/erp/purchase-orders/*").hasAnyRole("ADMIN", "STOREKEEPER")
                 .requestMatchers(HttpMethod.POST, "/api/erp/materials", "/api/erp/materials/*/movements",
                     "/api/erp/purchase-orders", "/api/erp/purchase-orders/*/receive", "/api/erp/purchase-orders/*/cancel").hasAnyRole("ADMIN", "STOREKEEPER")
                 // Accountant read access to dispatch and finished-goods figures for reconciliation.
