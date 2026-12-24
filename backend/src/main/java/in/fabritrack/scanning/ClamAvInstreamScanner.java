@@ -57,7 +57,7 @@ public class ClamAvInstreamScanner implements DocumentVirusScanner {
             socket.connect(new InetSocketAddress(host, port), connectTimeoutMs);
             socket.setSoTimeout(readTimeoutMs);
             DataOutputStream output = new DataOutputStream(socket.getOutputStream());
-            output.write("zINSTREAM\\0".getBytes(StandardCharsets.US_ASCII));
+            output.write(("zINSTREAM" + (char) 0).getBytes(StandardCharsets.US_ASCII));
 
             byte[] buffer = new byte[CHUNK_BYTES];
             long total = 0;
