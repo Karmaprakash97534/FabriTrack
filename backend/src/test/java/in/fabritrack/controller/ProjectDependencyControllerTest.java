@@ -30,8 +30,8 @@ class ProjectDependencyControllerTest {
         when(projects.findById(2L)).thenReturn(Optional.of(welding));
         when(projects.findById(3L)).thenReturn(Optional.of(painting));
         when(projects.findAll()).thenReturn(List.of(painting, welding, cutting));
-        when(dependencies.findAllByOrderByIdAsc()).thenReturn(List.of(
-            edge(2, 1), edge(3, 2)));
+        org.mockito.Mockito.doReturn(List.of()).doReturn(List.of(
+            edge(2, 1), edge(3, 2))).when(dependencies).findAllByOrderByIdAsc();
         when(dependencies.existsByProjectIdAndDependsOnProjectId(2L, 1L)).thenReturn(false);
 
         ProjectDependencyController controller = new ProjectDependencyController(projects, dependencies);
