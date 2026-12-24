@@ -41,7 +41,7 @@ public record ScanJobMessage(
     }
 
     private static boolean isSafeObjectKey(String key) {
-        if (key == null || key.isBlank() || key.startsWith("/") || key.indexOf('\\\\') >= 0
+        if (key == null || key.isBlank() || key.startsWith("/") || key.indexOf('\\') >= 0
                 || containsControlCharacter(key)) {
             return false;
         }
