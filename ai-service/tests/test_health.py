@@ -129,3 +129,20 @@ def test_cutting_plan_allows_single_cut_equal_to_full_stock_length(monkeypatch) 
     assert data["bars_used"] == 1
     assert data["total_kerf_loss"] == "0"
     assert data["total_remnant"] == "0"
+
+
+def test_cutting_plan_returns_explicit_measurement_unit(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {"unit": "IN", "stock_length": "120", "kerf": "0.125",
+               "cuts": [{"length": "48", "quantity": 2}]}
+    response = client.post("/internal/cutting-plan", json=payload, headers=headers)
+    assert response.status_code == 200
+    assert response.json()["unit"] == "IN"
+
+
+def test_cutting_plan_rejects_unknown_measurement_unit(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {"unit": "YARDS", "stock_length": "6000", "kerf": "3",
+               "cuts": [{"length": "1000", "quantity": 1}]}
+    response = client.post("/internal/cutting-plan", json=payload, headers=headers)
+    assert response.status_code == 422

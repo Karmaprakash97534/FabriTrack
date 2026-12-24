@@ -4,6 +4,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
+from typing import Literal
 
 
 app = FastAPI(
@@ -54,6 +55,7 @@ class CutDemand(BaseModel):
 
 
 class CuttingPlanRequest(BaseModel):
+    unit: Literal["MM", "CM", "M", "IN", "FT"] = "MM"
     stock_length: Decimal = Field(gt=0, max_digits=12, decimal_places=3)
     kerf: Decimal = Field(ge=0, max_digits=8, decimal_places=3)
     cuts: list[CutDemand] = Field(min_length=1, max_length=500)
@@ -123,6 +125,7 @@ def optimize_cutting_plan(payload: CuttingPlanRequest) -> dict:
         "optimality": "heuristic",
         "bars_used": len(bars),
         "pieces_requested": len(requested),
+        "unit": payload.unit,
         "stock_length": str(payload.stock_length),
         "total_stock_length": str(total_stock),
         "total_cut_length": str(total_cut),

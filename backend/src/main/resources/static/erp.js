@@ -308,7 +308,7 @@ $('aiStockRiskRefresh').addEventListener('click',async()=>{
 // AI cutting plan: sends only the requested dimensions to the authenticated backend proxy.
 $('aiCutRun').addEventListener('click',async()=>{
  const button=$('aiCutRun'),status=$('aiCutStatus');
- const stockLength=Number($('aiCutStockLength').value),kerf=Number($('aiCutKerf').value);
+ const stockLength=Number($('aiCutStockLength').value),kerf=Number($('aiCutKerf').value),unit=$('aiCutUnit').value;
  const lines=$('aiCutDemand').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  try{
   if(!Number.isFinite(stockLength)||stockLength<=0||!Number.isFinite(kerf)||kerf<0)throw Error('Enter a positive stock length and non-negative kerf.');
@@ -322,7 +322,7 @@ $('aiCutRun').addEventListener('click',async()=>{
   if(!cuts.length)throw Error('Enter at least one cut requirement.');
   button.disabled=true;status.textContent='Generating cutting plan…';
   $('aiCutSummary').replaceChildren();$('aiCutPatterns').replaceChildren();
-  const result=await call('/ai/cutting-plan',{method:'POST',body:JSON.stringify({stock_length:stockLength,kerf,cuts})});
+  const result=await call('/ai/cutting-plan',{method:'POST',body:JSON.stringify({unit,stock_length:stockLength,kerf,cuts})});
   const stats=[
    ['Stock bars required',result.bars_used],
    ['Pieces requested',result.pieces_requested],

@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -52,7 +53,7 @@ public class ErpAiHealthController {
         if (request.cuts.stream().anyMatch(cut -> cut.length.compareTo(request.stockLength) > 0)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A requested cut cannot exceed stock length");
         }
-        Map<String, Object> payload = Map.of("stock_length", request.stockLength, "kerf", request.kerf,
+        Map<String, Object> payload = Map.of("unit", request.unit, "stock_length", request.stockLength, "kerf", request.kerf,
             "cuts", request.cuts.stream().map(cut -> Map.of("length", cut.length, "quantity", cut.quantity)).toList());
         try {
             return ResponseEntity.ok(aiHealth.optimizeCuttingPlan(payload));
@@ -67,6 +68,8 @@ public class ErpAiHealthController {
 
 
     public static class CuttingPlanRequest {
+        @Pattern(regexp = "MM|CM|M|IN|FT")
+        public String unit = "MM";
         @NotNull @DecimalMin(value = "0.001") @Digits(integer = 9, fraction = 3)
         public BigDecimal stockLength;
         @NotNull @DecimalMin(value = "0.0") @Digits(integer = 5, fraction = 3)
