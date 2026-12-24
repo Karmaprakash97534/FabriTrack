@@ -146,6 +146,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/erp/summary").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")
                 .requestMatchers(HttpMethod.GET, "/api/erp/materials", "/api/erp/suppliers")
                     .hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER")
+                .requestMatchers(HttpMethod.GET, "/api/erp/materials/*/movements")
+                    .hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER")
                 // Storekeeper: inventory and purchasing operations, but not supplier payments or financial ledgers.
                 .requestMatchers(HttpMethod.GET, "/api/erp/purchase-orders", "/api/erp/purchase-orders/*").hasAnyRole("ADMIN", "STOREKEEPER")
                 .requestMatchers(HttpMethod.POST, "/api/erp/materials", "/api/erp/materials/*/movements",
@@ -158,7 +160,7 @@ public class SecurityConfig {
                     "/api/erp/purchase-orders/*/payments").hasAnyRole("ADMIN", "ACCOUNTANT")
                 // Production manager: BOM, production execution, attendance, QC, finished goods and dispatch.
                 .requestMatchers("/api/erp/bom/**", "/api/erp/material-requirements/**",
-                    "/api/erp/production-orders/**", "/api/erp/attendance/**",
+                    "/api/erp/production-orders/**", "/api/erp/job-cards/**", "/api/erp/attendance/**",
                     "/api/erp/finished-goods", "/api/erp/dispatches",
                     "/api/erp/dispatches/**").hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
                 .requestMatchers("/api/erp/**").hasRole("ADMIN")
