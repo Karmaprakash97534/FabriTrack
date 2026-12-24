@@ -259,3 +259,32 @@ Regression gates:
 
 No scheduler, database migration, S3 deletion, or runtime behavior was changed
 by this review.
+
+
+## 12. Completion-time metadata/signature time-of-check race
+
+The current completion path performs an unversioned S3 HeadObject request to
+validate stored size and Content-Type, then performs a separate unversioned ranged
+GetObject request to validate the file signature. A still-valid presigned PUT
+URL can potentially be reused to overwrite the same key between those requests.
+The metadata check and signature check could therefore observe different object
+bytes. The current code does not persist an S3 VersionId, so it cannot prove that
+both checks, a later malware scan, and a customer download refer to one immutable
+object version.
+
+Required remediation before enabling document uploads in a production environment:
+- Require bucket versioning and reject a missing/null VersionId from the completion
+  metadata response.
+- Capture the VersionId from the server-side completion response and issue the
+  signature-range GetObject against that exact VersionId, never the latest key.
+- Persist the VersionId atomically with the PENDING_UPLOAD -> PENDING_SCAN claim
+  and the future outbox event; do not queue a document if that binding fails.
+- Ensure subsequent scanner reads and customer download URLs are also pinned to
+  the persisted VersionId.
+- Add a regression test that simulates an overwrite between metadata and signature
+  reads and verifies that the second read is pinned to the first response's
+  VersionId. Also test missing VersionId and mismatched-version rejection.
+
+This is a code-review finding, not a claim that an exploit has occurred. No
+controller behavior, S3 configuration, IAM policy, or production resource was
+changed by recording it.
