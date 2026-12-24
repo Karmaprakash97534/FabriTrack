@@ -32,6 +32,11 @@ class ClamAvInstreamScannerTest {
     }
 
     @Test
+    void rejectsInfectedResponseWithoutSignatureName() throws Exception {
+        assertThrows(IOException.class, () -> scanWithReply("stream:  FOUND"));
+    }
+
+    @Test
     void rejectsDeclaredSizeAboveLimitBeforeConnecting() {
         ClamAvInstreamScanner scanner = new ClamAvInstreamScanner("127.0.0.1", 3310, 100, 100, 4);
         assertThrows(IOException.class, () -> scanner.scan(new ByteArrayInputStream(new byte[5]), 5));
