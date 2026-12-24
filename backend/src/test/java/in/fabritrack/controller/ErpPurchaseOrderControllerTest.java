@@ -38,7 +38,7 @@ class ErpPurchaseOrderControllerTest {
         ErpPurchaseOrderLine line=new ErpPurchaseOrderLine(); line.id=4L; line.purchaseOrderId=9L;
         line.materialId=2L; line.orderedQuantity=new BigDecimal("10.000"); line.receivedQuantity=BigDecimal.ZERO;
         ErpMaterial material=new ErpMaterial(); material.id=2L;
-        when(orders.findById(9L)).thenReturn(Optional.of(order));
+        when(orders.findByIdForUpdate(9L)).thenReturn(Optional.of(order));
         when(lines.findById(4L)).thenReturn(Optional.of(line));
         when(materials.findById(2L)).thenReturn(Optional.of(material));
         when(lines.findByPurchaseOrderIdOrderByIdAsc(9L)).thenReturn(List.of(line));
@@ -60,7 +60,7 @@ class ErpPurchaseOrderControllerTest {
         ErpPurchaseOrder order=new ErpPurchaseOrder(); order.id=9L; order.status="ORDERED";
         ErpPurchaseOrderLine line=new ErpPurchaseOrderLine(); line.id=4L; line.purchaseOrderId=9L;
         line.orderedQuantity=new BigDecimal("5.000"); line.receivedQuantity=new BigDecimal("4.000");
-        when(orders.findById(9L)).thenReturn(Optional.of(order));
+        when(orders.findByIdForUpdate(9L)).thenReturn(Optional.of(order));
         when(lines.findById(4L)).thenReturn(Optional.of(line));
         ErpPurchaseOrderController.ReceiveItem request=new ErpPurchaseOrderController.ReceiveItem();
         request.lineId=4L; request.quantity=new BigDecimal("2.000");
@@ -74,7 +74,7 @@ class ErpPurchaseOrderControllerTest {
     @Test void preventsCancellingPurchaseOrderAfterPartialReceipt() {
         ErpPurchaseOrder order=new ErpPurchaseOrder(); order.id=9L;
         ErpPurchaseOrderLine line=new ErpPurchaseOrderLine(); line.receivedQuantity=BigDecimal.ONE;
-        when(orders.findById(9L)).thenReturn(Optional.of(order));
+        when(orders.findByIdForUpdate(9L)).thenReturn(Optional.of(order));
         when(lines.findByPurchaseOrderIdOrderByIdAsc(9L)).thenReturn(List.of(line));
 
         ResponseStatusException error=assertThrows(ResponseStatusException.class,()->controller.cancel(9L));
@@ -86,7 +86,7 @@ class ErpPurchaseOrderControllerTest {
         ErpPurchaseOrder order=new ErpPurchaseOrder(); order.id=12L; order.poNumber="PO-PAY"; order.supplierId=5L;
         order.totalAmount=new BigDecimal("1000.00"); order.paidAmount=BigDecimal.ZERO;
         ErpSupplier supplier=new ErpSupplier(); supplier.id=5L; supplier.name="Steel Supplier";
-        when(orders.findById(12L)).thenReturn(Optional.of(order));
+        when(orders.findByIdForUpdate(12L)).thenReturn(Optional.of(order));
         when(suppliers.findById(5L)).thenReturn(Optional.of(supplier));
         when(orders.save(any())).thenAnswer(i->i.getArgument(0));
         ErpPurchaseOrderController.SupplierPayment payment=new ErpPurchaseOrderController.SupplierPayment();
@@ -100,7 +100,7 @@ class ErpPurchaseOrderControllerTest {
     @Test void rejectsSupplierPaymentAboveOutstanding() {
         ErpPurchaseOrder order=new ErpPurchaseOrder(); order.id=12L; order.supplierId=5L;
         order.totalAmount=new BigDecimal("100.00"); order.paidAmount=new BigDecimal("80.00");
-        when(orders.findById(12L)).thenReturn(Optional.of(order));
+        when(orders.findByIdForUpdate(12L)).thenReturn(Optional.of(order));
         ErpPurchaseOrderController.SupplierPayment payment=new ErpPurchaseOrderController.SupplierPayment();
         payment.amount=new BigDecimal("30.00");
         assertEquals(HttpStatus.CONFLICT,assertThrows(ResponseStatusException.class,()->controller.paySupplier(12L,payment)).getStatusCode());

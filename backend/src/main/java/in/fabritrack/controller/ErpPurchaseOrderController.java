@@ -44,13 +44,13 @@ public class ErpPurchaseOrderController {
  }
  @PostMapping("/{id}/receive") @Transactional
  public Map<String,Object> receive(@PathVariable Long id,@RequestBody ReceiveItem request){
-  ErpPurchaseOrder order=requireOrder(id);
+  ErpPurchaseOrder order=requireOrderForUpdate(id);
   if("CANCELLED".equals(order.status)||"RECEIVED".equals(order.status))throw conflict("This purchase order cannot receive more stock");
   if(request.lineId==null)throw bad("Purchase order line is required");
   ErpPurchaseOrderLine line=lines.findById(request.lineId).filter(x->x.purchaseOrderId.equals(order.id)).orElseThrow(()->missing("Purchase order line not found"));
   BigDecimal qty=positive(request.quantity,"Received quantity"),newReceived=line.receivedQuantity.add(qty);
   if(newReceived.compareTo(line.orderedQuantity)>0)throw conflict("Received quantity cannot exceed the ordered quantity");
-  ErpMaterial material=materials.findById(line.materialId).orElseThrow(()->missing("Material not found"));
+  ErpMaterial material=materials.findByIdForUpdate(line.materialId).orElseThrow(()->missing("Material not found"));
   ErpStockMovement movement=new ErpStockMovement();movement.materialId=material.id;movement.quantityDelta=qty;movement.movementType="RECEIPT";
   movement.reason="Purchase order goods receipt";movement.reference=order.poNumber;movements.save(movement);
   line.receivedQuantity=newReceived;lines.save(line);
@@ -93,6 +93,7 @@ public class ErpPurchaseOrderController {
   result.put("createdAt",order.createdAt);result.put("items",lines.findByPurchaseOrderIdOrderByIdAsc(order.id));return result;
  }
  private ErpPurchaseOrder requireOrder(Long id){return orders.findById(id).orElseThrow(()->missing("Purchase order not found"));}
+ private ErpPurchaseOrder requireOrderForUpdate(Long id){return orders.findByIdForUpdate(id).orElseThrow(()->missing("Purchase order not found"));}
  private BigDecimal positive(BigDecimal v,String label){if(v==null||v.signum()<=0||v.scale()>3||v.precision()>14)throw bad(label+" must be positive with at most 3 decimal places");return v;}
  private BigDecimal nonNegative(BigDecimal v,String label){if(v==null||v.signum()<0||v.scale()>2||v.precision()>14)throw bad(label+" must be non-negative with at most 2 decimal places");return v;}
  private String paymentMethod(String v){String m=v==null?"CASH":v.trim().toUpperCase(Locale.ROOT);if(!Set.of("CASH","BANK","UPI","CHEQUE","CARD").contains(m))throw bad("Payment method must be CASH, BANK, UPI, CHEQUE or CARD");return m;}
