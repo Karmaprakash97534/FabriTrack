@@ -143,6 +143,25 @@ class ClamAvInstreamScannerTest {
     }
 
     @Test
+    void handlesZeroLengthBulkReadsWithoutStalling() throws Exception {
+        InputStream unusualStream = new InputStream() {
+            private final byte[] bytes = new byte[] {1, 2, 3};
+            private int position;
+
+            @Override
+            public int read() {
+                return position < bytes.length ? bytes[position++] & 0xFF : -1;
+            }
+
+            @Override
+            public int read(byte[] buffer, int offset, int length) {
+                return 0;
+            }
+        };
+        assertEquals(ScanVerdict.CLEAN, scanWithReply("stream: OK", unusualStream, 3));
+    }
+
+    @Test
     void rejectsNullContentStream() {
         ClamAvInstreamScanner scanner = new ClamAvInstreamScanner(
                 "127.0.0.1", 3310, 100, 100, 100);
@@ -195,6 +214,10 @@ class ClamAvInstreamScannerTest {
     }
 
     private ScanVerdict scanWithReply(String response) throws Exception {
+        return scanWithReply(response, new ByteArrayInputStream(new byte[] {1, 2, 3}), 3);
+    }
+
+    private ScanVerdict scanWithReply(String response, InputStream content, long contentLength) throws Exception {
         try (ServerSocket server = new ServerSocket(0)) {
             ExecutorService executor = Executors.newSingleThreadExecutor();
             Future<?> peer = executor.submit(() -> {
@@ -214,7 +237,7 @@ class ClamAvInstreamScannerTest {
             });
             ClamAvInstreamScanner scanner = new ClamAvInstreamScanner(
                     "127.0.0.1", server.getLocalPort(), 1000, 1000, 100);
-            ScanVerdict verdict = scanner.scan(new ByteArrayInputStream(new byte[] {1, 2, 3}), 3);
+            ScanVerdict verdict = scanner.scan(content, contentLength);
             peer.get();
             executor.shutdownNow();
             return verdict;
