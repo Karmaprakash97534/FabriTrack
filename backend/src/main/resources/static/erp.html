@@ -30,6 +30,41 @@
 <section class="panel erp-section"><h2>Stock movement</h2><form id="movementForm" class="erp-form"><label>Material<select name="materialId" id="movementMaterial" required><option value="">Select material</option></select></label><label>Movement type<select name="movementType"><option>RECEIPT</option><option>ISSUE</option><option>ADJUSTMENT</option></select></label><label>Quantity<input name="quantity" type="number" min=".001" step=".001" required></label><label>Adjustment delta (±)<input name="delta" type="number" step=".001" placeholder="Only for adjustment"></label><label>Reason<input name="reason" required maxlength="240"></label><label>Reference<input name="reference" maxlength="80"></label><button type="submit">Record movement</button></form><p id="movementMsg" class="message"></p></section>
 <div class="erp-grid erp-section" id="supplierMaster"><section class="panel"><h2>Supplier master</h2><form id="supplierForm" class="erp-form"><label>Supplier name<input name="name" required maxlength="140"></label><label>Type<input name="supplierType" maxlength="40" placeholder="Timber / Steel / Hardware"></label><label>Phone<input name="phone" maxlength="25"></label><label>Email<input name="email" type="email" maxlength="140"></label><label>GSTIN<input name="gstin" maxlength="20"></label><label>Address<input name="address" maxlength="180"></label><button type="submit">Add supplier</button></form><p id="supplierMsg" class="message"></p><div id="suppliersTable"></div></section>
 <section class="panel" id="productionModule"><h2>Production order</h2><form id="orderForm" class="erp-form"><label>Business unit<select name="businessUnit"><option>FURNITURE</option><option>CARPENTRY</option><option>STEEL</option><option>ALUMINIUM</option></select></label><label>Product / work<input name="productName" required maxlength="160"></label><label>Customer<input name="customerName" required maxlength="140"></label><label>Quantity<input name="quantity" type="number" min=".001" step=".001" required></label><label>Unit<input name="unit" required maxlength="20" placeholder="PCS / KG / MTR"></label><label>Target date<input name="targetDate" type="date"></label><label>Estimated cost (₹)<input name="estimatedCost" type="number" min="0" step=".01" value="0"></label><label>Notes<input name="notes" maxlength="1200"></label><button type="submit">Create order</button></form><p id="orderMsg" class="message"></p><div id="ordersTable"></div></section></div>
+<section class="panel erp-section" id="purchaseOrdersModule">
+<h2>Purchase Orders, Goods Receipt & Supplier Payments</h2>
+<form id="purchaseOrderForm" class="erp-form">
+<label>Supplier<select name="supplierId" id="poSupplier" required><option value="">Select supplier</option></select></label>
+<label>Material<select name="materialId" id="poMaterial" required><option value="">Select material</option></select></label>
+<label>Order quantity<input name="quantity" type="number" min=".001" step=".001" required></label>
+<label>Unit cost (₹)<input name="unitCost" type="number" min="0" step=".01" required></label>
+<label>Expected date<input name="expectedDate" type="date"></label>
+<label>Notes<input name="notes" maxlength="500"></label>
+<button type="submit">Create purchase order</button></form><p id="purchaseOrderMsg" class="message"></p><div id="purchaseOrdersTable"></div>
+<div class="erp-grid erp-section">
+<section class="panel"><h3>Receive purchased material</h3><form id="goodsReceiptForm" class="erp-form">
+<label>Purchase order<select id="receiptOrder" required><option value="">Select purchase order</option></select></label>
+<label>PO line<select name="lineId" id="receiptLine" required><option value="">Select PO line</option></select></label>
+<label>Received quantity<input name="quantity" type="number" min=".001" step=".001" required></label>
+<button type="submit">Record goods receipt</button></form><p id="goodsReceiptMsg" class="message"></p></section>
+<section class="panel"><h3>Supplier payment</h3><form id="supplierPaymentForm" class="erp-form">
+<label>Purchase order<select name="purchaseOrderId" id="paymentOrder" required><option value="">Select purchase order</option></select></label>
+<label>Amount (₹)<input name="amount" type="number" min=".01" step=".01" required></label>
+<label>Payment method<select name="paymentMethod"><option>CASH</option><option>BANK</option><option>UPI</option><option>CHEQUE</option><option>CARD</option></select></label>
+<label>Payment date<input name="paymentDate" type="date"></label>
+<label>Reference<input name="reference" maxlength="80"></label>
+<button type="submit">Record supplier payment</button></form><p id="supplierPaymentMsg" class="message"></p></section>
+</div></section>
+<section class="panel erp-section" id="bomMrpModule"><h2>Bill of Materials (BOM) & Material Requirement Planning</h2>
+<form id="bomForm" class="erp-form">
+<label>Product code<input name="productCode" required maxlength="50" placeholder="CHAIR-001"></label>
+<label>Product name<input name="productName" required maxlength="140"></label>
+<label>Business unit<select name="businessUnit"><option>FURNITURE</option><option>CARPENTRY</option><option>STEEL</option><option>ALUMINIUM</option></select></label>
+<label>Material<select name="materialId" id="bomMaterial" required><option value="">Select material</option></select></label>
+<label>Quantity per product<input name="quantityPerUnit" type="number" min=".001" step=".001" required></label>
+<label>Unit<input name="unit" required maxlength="20" placeholder="PCS / KG / MTR"></label>
+<button type="submit">Add BOM line</button></form><p id="bomMsg" class="message"></p>
+<form id="mrpForm" class="erp-form erp-section"><label>Product code<input name="productCode" required maxlength="50" placeholder="CHAIR-001"></label><label>Production quantity<input name="quantity" type="number" min=".001" step=".001" required></label><button type="submit">Calculate material requirements</button></form>
+<p id="mrpMsg" class="message"></p><div id="mrpResult"></div><div id="bomTable"></div></section>
 <section class="panel erp-section"><h2>Production job cards</h2><form id="jobForm" class="erp-form"><label>Production order<select name="productionOrderId" id="jobOrder" required><option value="">Select order</option></select></label><label>Stage<input name="stage" required maxlength="60" placeholder="CUTTING / WELDING / ASSEMBLY"></label><label>Assigned worker ID (optional)<input name="assignedWorkerId" type="number" min="1"></label><label>Planned quantity<input name="plannedQuantity" type="number" min=".001" step=".001" required></label><label>Notes<input name="notes" maxlength="1000"></label><button type="submit">Create job card</button></form><p id="jobMsg" class="message"></p><div id="jobsTable"></div></section>
 <p class="erp-note">Internal operations tool. This milestone is a foundation, not a complete accounting, payroll, GST invoicing or certified manufacturing ERP. Verify stock and production records before operational use.</p>
 </main><script src="/erp.js"></script></body></html>
