@@ -69,7 +69,16 @@ public class ErpController {
  }
  @PutMapping("/production-orders/{id}/status") public ErpProductionOrder updateOrderStatus(@PathVariable Long id,@RequestBody Map<String,String>b){
   ErpProductionOrder x=orders.findById(id).orElseThrow(()->missing("Production order not found"));
-  x.status=normalize(b.getOrDefault("status",""),Set.of("PLANNED","IN_PROGRESS","ON_HOLD","COMPLETED","CANCELLED"),"production status");return orders.save(x);
+  String next=normalize(b.getOrDefault("status",""),Set.of("PLANNED","IN_PROGRESS","ON_HOLD","COMPLETED","CANCELLED"),"production status");
+  if(next.equals(x.status)) return x;
+  boolean allowed=switch(x.status){
+   case "PLANNED" -> Set.of("IN_PROGRESS","CANCELLED").contains(next);
+   case "IN_PROGRESS" -> Set.of("ON_HOLD","COMPLETED").contains(next);
+   case "ON_HOLD" -> Set.of("IN_PROGRESS").contains(next);
+   default -> false;
+  };
+  if(!allowed) throw new ResponseStatusException(HttpStatus.CONFLICT,"Invalid production order status transition: "+x.status+" -> "+next);
+  x.status=next;return orders.save(x);
  }
  @GetMapping("/job-cards") public List<ErpJobCard> listJobCards(){return jobCards.findAll();}
  @PostMapping("/job-cards") @ResponseStatus(HttpStatus.CREATED) public ErpJobCard createJobCard(@RequestBody ErpJobCard x){
