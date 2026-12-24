@@ -74,8 +74,8 @@ public class ErpController {
   if(x.targetDate!=null&&x.targetDate.isBefore(LocalDate.now()))throw bad("Target date cannot be in the past");
   x.id=null;x.orderNumber="FT-"+UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT);x.status="PLANNED";return orders.save(x);
  }
- @PutMapping("/production-orders/{id}/status") public ErpProductionOrder updateOrderStatus(@PathVariable Long id,@RequestBody Map<String,String>b){
-  ErpProductionOrder x=orders.findById(id).orElseThrow(()->missing("Production order not found"));
+ @PutMapping("/production-orders/{id}/status") @Transactional public ErpProductionOrder updateOrderStatus(@PathVariable Long id,@RequestBody Map<String,String>b){
+  ErpProductionOrder x=orders.findByIdForUpdate(id).orElseThrow(()->missing("Production order not found"));
   String next=normalize(b.getOrDefault("status",""),Set.of("PLANNED","IN_PROGRESS","ON_HOLD","COMPLETED","CANCELLED"),"production status");
   if(next.equals(x.status)) return x;
   boolean allowed=switch(x.status){

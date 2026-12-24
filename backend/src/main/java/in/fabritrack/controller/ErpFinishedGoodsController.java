@@ -26,7 +26,7 @@ public class ErpFinishedGoodsController {
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
     public ErpFinishedGoodsMovement receive(@PathVariable Long orderId, @RequestBody ReceiveRequest request) {
-        ErpProductionOrder order=orders.findById(orderId)
+        ErpProductionOrder order=orders.findByIdForUpdate(orderId)
                 .orElseThrow(()->missing("Production order not found"));
         if (!Set.of("IN_PROGRESS","COMPLETED").contains(order.status))
             throw conflict("Finished goods can be received only for in-progress or completed orders");

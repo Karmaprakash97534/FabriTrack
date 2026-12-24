@@ -21,7 +21,7 @@ public class ErpDispatchController {
  @ResponseStatus(HttpStatus.CREATED)
  @Transactional
  public ErpDispatch create(@PathVariable Long orderId,@RequestBody DispatchRequest request) {
-  ErpProductionOrder order=orders.findById(orderId).orElseThrow(()->missing("Production order not found"));
+  ErpProductionOrder order=orders.findByIdForUpdate(orderId).orElseThrow(()->missing("Production order not found"));
   if(!"COMPLETED".equals(order.status)) throw conflict("Only completed production orders can be dispatched");
   if(request.productCode==null || request.productCode.isBlank() || request.quantity==null || request.quantity.signum()<=0
     || request.quantity.scale()>3 || request.quantity.precision()>14 || request.dispatchDate==null
