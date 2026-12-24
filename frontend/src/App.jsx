@@ -101,6 +101,7 @@ function App() {
     try { await navigator.clipboard.writeText(window.location.origin); setCopied(true); }
     catch { setCopied(false); window.prompt('Copy the FabriTrack website link:', window.location.origin); }
   }
+  if (window.location.pathname.replace(/\/+$/, '') === '/demo') return <ProductDemo />;
   return <>
     <header className="header">
       <a className="brand" href="/" aria-label="FabriTrack home"><span className="brand-mark">F</span>FabriTrack</a>
