@@ -109,7 +109,7 @@ public class SecurityConfig {
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/api/customer/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
-                .requestMatchers("/admin.html", "/app.js").hasRole("ADMIN")
+                .requestMatchers("/admin.html", "/app.js", "/erp.html", "/erp.js").hasRole("ADMIN")
                 .requestMatchers("/api/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
