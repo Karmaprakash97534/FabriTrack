@@ -82,6 +82,7 @@ public class ErpPurchaseOrderController {
  public Map<String,Object> cancel(@PathVariable Long id){
   ErpPurchaseOrder order=requireOrder(id);
   if(lines.findByPurchaseOrderIdOrderByIdAsc(id).stream().anyMatch(x->x.receivedQuantity.signum()>0))throw conflict("A purchase order with received goods cannot be cancelled");
+  if(order.paidAmount!=null&&order.paidAmount.signum()>0)throw conflict("A purchase order with supplier payments cannot be cancelled; record a refund or settlement first");
   if("RECEIVED".equals(order.status))throw conflict("Received order cannot be cancelled");
   order.status="CANCELLED";return view(orders.save(order));
  }
