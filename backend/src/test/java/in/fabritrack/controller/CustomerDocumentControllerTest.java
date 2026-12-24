@@ -195,6 +195,24 @@ class CustomerDocumentControllerTest {
     }
 
     @Test
+    void downloadRejectsInfectedAndFailedScanResults() {
+        for (DocumentScanStatus status : new DocumentScanStatus[] {
+                DocumentScanStatus.INFECTED, DocumentScanStatus.SCAN_FAILED }) {
+            ProjectDocument doc = pendingDocument();
+            doc.verified = true;
+            doc.scanStatus = status;
+            when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L))
+                    .thenReturn(Optional.of(doc));
+
+            ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                    () -> controller.createDownloadUrl(9L, 7L, session));
+
+            assertEquals(404, error.getStatusCode().value(), "Status must remain unavailable: " + status);
+        }
+        verifyNoInteractions(presigner);
+    }
+
+    @Test
     void repeatedCompletionDoesNotReprocessDocumentAlreadyQueuedForScan() {
         ProjectDocument doc = pendingDocument();
         doc.scanStatus = DocumentScanStatus.PENDING_SCAN;
