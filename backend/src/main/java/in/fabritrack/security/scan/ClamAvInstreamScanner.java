@@ -54,7 +54,7 @@ public class ClamAvInstreamScanner implements VirusScanner {
             socket.setSoTimeout(readTimeoutMs);
             try (DataOutputStream output = new DataOutputStream(socket.getOutputStream());
                  DataInputStream input = new DataInputStream(socket.getInputStream())) {
-                output.write("zINSTREAM\\0".getBytes(StandardCharsets.US_ASCII));
+                output.write(("zINSTREAM" + (char) 0).getBytes(StandardCharsets.US_ASCII));
                 transferBounded(content, output, maxBytes);
                 output.writeInt(0);
                 output.flush();
