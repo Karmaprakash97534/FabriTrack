@@ -55,6 +55,31 @@ class ClamAvInstreamScannerTest {
         }
     }
 
+    @Test
+    void rejectsNullContentStream() {
+        ClamAvInstreamScanner scanner = new ClamAvInstreamScanner(
+                "127.0.0.1", 3310, 100, 100, 100);
+        assertThrows(IllegalArgumentException.class, () -> scanner.scan(null, 1));
+    }
+
+    @Test
+    void rejectsZeroLengthDocumentBeforeConnecting() {
+        ClamAvInstreamScanner scanner = new ClamAvInstreamScanner(
+                "127.0.0.1", 3310, 100, 100, 100);
+        assertThrows(IOException.class,
+                () -> scanner.scan(new ByteArrayInputStream(new byte[0]), 0));
+    }
+
+    @Test
+    void rejectsInvalidScannerConfiguration() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new ClamAvInstreamScanner(" ", 3310, 100, 100, 100));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ClamAvInstreamScanner("127.0.0.1", 0, 100, 100, 100));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ClamAvInstreamScanner("127.0.0.1", 3310, 0, 100, 100));
+    }
+
     private ScanVerdict scanWithReply(String response) throws Exception {
         try (ServerSocket server = new ServerSocket(0)) {
             ExecutorService executor = Executors.newSingleThreadExecutor();
