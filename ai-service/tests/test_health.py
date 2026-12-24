@@ -117,3 +117,15 @@ def test_cutting_plan_rejects_more_than_2000_individual_cuts(monkeypatch) -> Non
                         {"length": "200", "quantity": 1001}]}
     response = client.post("/internal/cutting-plan", json=payload, headers=headers)
     assert response.status_code == 422
+
+
+def test_cutting_plan_allows_single_cut_equal_to_full_stock_length(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {"stock_length": "6000", "kerf": "3",
+               "cuts": [{"length": "6000", "quantity": 1}]}
+    response = client.post("/internal/cutting-plan", json=payload, headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["bars_used"] == 1
+    assert data["total_kerf_loss"] == "0"
+    assert data["total_remnant"] == "0"

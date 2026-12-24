@@ -2,6 +2,17 @@ package in.fabritrack.controller;
 
 import in.fabritrack.service.ErpAiHealthService;
 import java.util.Map;
+import java.math.BigDecimal;
+import java.util.List;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,7 +43,17 @@ public class ErpAiHealthController {
     }
 
     @org.springframework.web.bind.annotation.PostMapping("/cutting-plan")
-    public ResponseEntity<?> cuttingPlan(@org.springframework.web.bind.annotation.RequestBody Map<String, Object> payload) {
+    public ResponseEntity<?> cuttingPlan(@Valid @org.springframework.web.bind.annotation.RequestBody CuttingPlanRequest request) {
+        if (request.stockLength.compareTo(BigDecimal.ZERO) <= 0 || request.kerf.compareTo(BigDecimal.ZERO) < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stock length must be positive and kerf cannot be negative");
+        }
+        int totalPieces = request.cuts.stream().mapToInt(cut -> cut.quantity).sum();
+        if (totalPieces > 2000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A maximum of 2000 individual cuts is supported");
+        if (request.cuts.stream().anyMatch(cut -> cut.length.compareTo(request.stockLength) > 0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A requested cut cannot exceed stock length");
+        }
+        Map<String, Object> payload = Map.of("stock_length", request.stockLength, "kerf", request.kerf,
+            "cuts", request.cuts.stream().map(cut -> Map.of("length", cut.length, "quantity", cut.quantity)).toList());
         try {
             return ResponseEntity.ok(aiHealth.optimizeCuttingPlan(payload));
         } catch (IllegalStateException ex) {
@@ -42,6 +63,23 @@ public class ErpAiHealthController {
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                 .body(Map.of("status", "unavailable", "message", "AI cutting planner could not be reached or rejected the request"));
         }
+    }
+
+
+    public static class CuttingPlanRequest {
+        @NotNull @DecimalMin(value = "0.001") @Digits(integer = 9, fraction = 3)
+        public BigDecimal stockLength;
+        @NotNull @DecimalMin(value = "0.0") @Digits(integer = 5, fraction = 3)
+        public BigDecimal kerf;
+        @NotEmpty @Size(max = 500) @Valid
+        public List<CutDemand> cuts;
+    }
+
+    public static class CutDemand {
+        @NotNull @DecimalMin(value = "0.001") @Digits(integer = 9, fraction = 3)
+        public BigDecimal length;
+        @Min(1) @Max(1000)
+        public int quantity;
     }
 
     @GetMapping("/stock-risk")

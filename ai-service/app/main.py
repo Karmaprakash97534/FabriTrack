@@ -71,7 +71,7 @@ def optimize_cutting_plan(payload: CuttingPlanRequest) -> dict:
     """Build a deterministic first-fit-decreasing 1D cutting plan; no ERP records are changed."""
     requested: list[Decimal] = []
     for demand in payload.cuts:
-        if demand.length + payload.kerf > payload.stock_length:
+        if demand.length > payload.stock_length:
             raise HTTPException(status_code=422, detail="A requested cut plus kerf exceeds stock length")
         if len(requested) + demand.quantity > 2000:
             raise HTTPException(status_code=422, detail="A maximum of 2000 individual cuts is supported")
