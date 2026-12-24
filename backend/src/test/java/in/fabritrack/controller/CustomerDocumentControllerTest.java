@@ -165,6 +165,25 @@ class CustomerDocumentControllerTest {
 
 
     @Test
+    void cleanDocumentCanReceiveShortLivedDownloadUrl() throws Exception {
+        ProjectDocument doc = pendingDocument();
+        doc.scanStatus = DocumentScanStatus.CLEAN;
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        var presigned = mock(software.amazon.awssdk.services.s3.presigner.model.PresignedGetObjectRequest.class);
+        when(presigned.url()).thenReturn(new java.net.URL("https://example.test/signed-download"));
+        when(presigner.presignGetObject(any(
+                software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest.class)))
+                .thenReturn(presigned);
+
+        var result = controller.createDownloadUrl(9L, 7L, session);
+
+        assertEquals("https://example.test/signed-download", result.get("downloadUrl"));
+        assertEquals(300, result.get("expiresInSeconds"));
+        verify(presigner).presignGetObject(any(
+                software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest.class));
+    }
+
+    @Test
     void downloadRejectsPendingScanEvenWhenLegacyVerifiedFlagIsTrue() {
         ProjectDocument doc = pendingDocument();
         doc.verified = true;
