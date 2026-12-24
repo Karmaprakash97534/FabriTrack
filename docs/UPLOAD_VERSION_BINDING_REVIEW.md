@@ -82,22 +82,34 @@ an authenticated, attempt-bound, conditional state transition.
 
 ## Additional concurrency finding
 
-### 5. Upload completion is not claimed with a conditional database transition
+### 5. Upload completion now uses a conditional state claim
 
-The current method reads a `PENDING_UPLOAD` entity, performs S3 checks, then
-sets `PENDING_SCAN` and calls `save`. The early return makes sequential repeated
-completion idempotent, but two concurrent requests can both read
-`PENDING_UPLOAD`, both validate the same key, and both attempt to persist the
-transition. Once an outbox publisher exists, this pattern could create duplicate
-scan events unless the state transition and outbox insertion are protected by a
-single transaction and a conditional update / unique event constraint.
+The controller now performs the S3 metadata and signature checks, then calls
+`updateScanStatusIfCurrent(id, PENDING_UPLOAD, PENDING_SCAN)`. Only the request
+that updates one row returns the newly claimed `PENDING_SCAN` state. If the
+conditional update affects zero rows, the controller reloads the row and returns
+its already-advanced state only when that state is recognized as processed;
+otherwise it returns a conflict. It no longer saves the stale entity after the
+S3 checks.
 
-Required regression coverage:
-- Two completion requests racing for the same document must produce exactly one
-  successful state claim and at most one outbox event.
-- A stale completion must not overwrite a later state such as `SCANNING`,
+A controller regression test covers the losing side of a concurrent completion:
+the conditional update returns zero, the reloaded winning row is
+`PENDING_SCAN`, and the stale entity is not saved. At the latest checked PR
+head, GitHub checks passed for backend tests, frontend production build,
+Terraform format/validate, and build.
+
+Remaining limitations:
+- The conditional claim and a future outbox insert are not yet one transaction,
+  because the outbox table and publisher have not been implemented.
+- The test is a controller-level race simulation, not a multi-transaction
+  PostgreSQL concurrency test.
+- Duplicate outbox publication still needs consumer-side idempotency using event
+  and scan-attempt identity, not merely document ID.
+
+Next regression gates:
+- Add a repository/database integration test proving that two conditional claims
+  against the same row yield one update and one zero-row result.
+- Once the outbox exists, prove that the claim and event insert are atomic and
+  that at most one event is created.
+- Prove stale completion cannot overwrite later states such as `SCANNING`,
   `CLEAN`, `INFECTED`, or `EXPIRED`.
-- Duplicate outbox publication must be harmless at the consumer using event and
-  scan-attempt identity, not merely document ID.
-
-This is a design finding only; no concurrency behavior was changed in this review.
