@@ -135,4 +135,59 @@ $('finishedGoodsForm').addEventListener('submit',async e=>{
 });
 
 const baseRefresh=refresh;refresh=async function(){await baseRefresh();await refreshManufacturingExtras()};
+
+let dispatchRows=[],invoiceRows=[],expenseRows=[];
+function refreshFinanceSelectors(){
+ fillSelect('dispatchOrder',orders.filter(x=>x.status==='COMPLETED'),x=>x.orderNumber+' · '+x.productName);
+ fillSelect('invoiceDispatch',dispatchRows,x=>x.reference+' · '+x.customerName+' · '+x.quantity+' '+x.unit);
+ fillSelect('paymentInvoice',invoiceRows.filter(x=>Number(x.paidAmount)<Number(x.totalAmount)),x=>x.invoiceNumber+' · Due ₹'+(Number(x.totalAmount)-Number(x.paidAmount)).toFixed(2));
+ fillSelect('expenseSelect',expenseRows.filter(x=>Number(x.paidAmount)<Number(x.amount)),x=>x.description+' · Due ₹'+(Number(x.amount)-Number(x.paidAmount)).toFixed(2));
+ fillSelect('ledgerSupplier',suppliers,x=>x.name);
+}
+async function refreshFinance(){
+ try{
+  const [ds,ivs,exps]=await Promise.all([call('/dispatches'),call('/invoices'),call('/expenses')]);
+  dispatchRows=ds;invoiceRows=ivs;expenseRows=exps;refreshFinanceSelectors();
+  $('dispatchTable').innerHTML=table(ds,[['Reference',x=>x.reference],['Order ID',x=>x.productionOrderId],['Customer',x=>x.customerName],['Product',x=>x.productCode],['Qty',x=>x.quantity],['Date',x=>x.dispatchDate]]);
+  $('invoiceTable').innerHTML=table(ivs,[['Invoice',x=>x.invoiceNumber],['Customer',x=>x.customerName],['Taxable ₹',x=>x.taxableAmount],['GST ₹',x=>Number(x.cgstAmount)+Number(x.sgstAmount)+Number(x.igstAmount)],['Total ₹',x=>x.totalAmount],['Paid ₹',x=>x.paidAmount],['Status',x=>x.paymentStatus]]);
+  $('expenseTable').innerHTML=table(exps,[['Date',x=>x.expenseDate],['Category',x=>x.category],['Description',x=>x.description],['Amount ₹',x=>x.amount],['Paid ₹',x=>x.paidAmount],['Status',x=>x.paymentStatus]]);
+ }catch(e){console.error('Finance refresh:',e)}
+}
+$('dispatchForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f)),id=x.orderId;delete x.orderId;x.quantity=Number(x.quantity);
+ try{await call('/production-orders/'+id+'/dispatches',{method:'POST',body:JSON.stringify(x)});f.reset();msg('dispatchMsg','Dispatch recorded and finished stock reduced.');await refreshFinance();await refreshManufacturingExtras()}catch(err){msg('dispatchMsg',err.message,false)}
+});
+$('invoiceForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f)),id=x.dispatchId;delete x.dispatchId;
+ for(const k of ['quantity','unitPrice','gstRate'])x[k]=Number(x[k]);
+ try{await call('/dispatches/'+id+'/invoices',{method:'POST',body:JSON.stringify(x)});f.reset();msg('invoiceMsg','Invoice calculation and record saved.');await refreshFinance()}catch(err){msg('invoiceMsg',err.message,false)}
+});
+$('invoicePaymentForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f)),id=x.invoiceId;delete x.invoiceId;x.amount=Number(x.amount);
+ try{await call('/invoices/'+id+'/payments',{method:'POST',body:JSON.stringify(x)});f.reset();msg('invoicePaymentMsg','Customer collection recorded.');await refreshFinance()}catch(err){msg('invoicePaymentMsg',err.message,false)}
+});
+$('expenseForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f));x.amount=Number(x.amount);
+ try{await call('/expenses',{method:'POST',body:JSON.stringify(x)});f.reset();msg('expenseMsg','Expense recorded.');await refreshFinance()}catch(err){msg('expenseMsg',err.message,false)}
+});
+$('expensePaymentForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f)),id=x.expenseId;delete x.expenseId;x.amount=Number(x.amount);
+ try{await call('/expenses/'+id+'/payments',{method:'POST',body:JSON.stringify(x)});f.reset();msg('expensePaymentMsg','Expense payment recorded.');await refreshFinance()}catch(err){msg('expensePaymentMsg',err.message,false)}
+});
+$('accountsRangeForm').addEventListener('submit',async e=>{
+ e.preventDefault();const x=Object.fromEntries(new FormData(e.currentTarget)),q='?from='+encodeURIComponent(x.from)+'&to='+encodeURIComponent(x.to);
+ try{const [s,cb]=await Promise.all([call('/accounts/summary'+q),call('/accounts/cash-book'+q)]);
+ $('accountsSummary').innerHTML='<p>Sales (ex-GST): ₹'+esc(s.invoicedSalesExcludingGst)+' · GST charged: ₹'+esc(s.gstCharged)+' · Gross invoices: ₹'+esc(s.grossInvoiceTotal)+'</p><p>Collections: ₹'+esc(s.customerCollections)+' · Receivables: ₹'+esc(s.outstandingReceivables)+'</p><p>Expenses: ₹'+esc(s.totalExpenses)+' · Paid: ₹'+esc(s.paidExpenses)+' · Outstanding: ₹'+esc(s.outstandingExpenses)+'</p><p>Operating surplus before unrecorded costs: ₹'+esc(s.operatingSurplusBeforeUnrecordedCosts)+'</p>';
+ $('cashBookTable').innerHTML='<h4>Cash Book · In ₹'+esc(cb.totalIn)+' / Out ₹'+esc(cb.totalOut)+' / Net ₹'+esc(cb.netMovement)+'</h4>'+table(cb.transactions||[],[['Date',x=>x.transactionDate],['Direction',x=>x.direction],['Party',x=>x.counterparty],['Description',x=>x.description],['Method',x=>x.paymentMethod],['Amount ₹',x=>x.amount],['Reference',x=>x.reference]])}catch(err){$('accountsSummary').textContent=err.message}
+});
+$('customerLedgerForm').addEventListener('submit',async e=>{
+ e.preventDefault();const name=new FormData(e.currentTarget).get('customer');
+ try{const r=await call('/accounts/customer-ledger?customer='+encodeURIComponent(name));$('customerLedgerResult').innerHTML='<p>Invoices: '+esc(r.invoiceCount)+' · Billed ₹'+esc(r.totalBilled)+' · Received ₹'+esc(r.totalReceived)+' · Outstanding ₹'+esc(r.outstanding)+'</p>'+table(r.invoices||[],[['Invoice',x=>x.invoiceNumber],['Date',x=>x.invoiceDate],['Total ₹',x=>x.totalAmount],['Paid ₹',x=>x.paidAmount],['Status',x=>x.paymentStatus]])}catch(err){$('customerLedgerResult').textContent=err.message}
+});
+$('supplierLedgerForm').addEventListener('submit',async e=>{
+ e.preventDefault();const id=new FormData(e.currentTarget).get('supplierId');
+ try{const r=await call('/accounts/supplier-ledger?supplierId='+encodeURIComponent(id));$('supplierLedgerResult').innerHTML='<p>'+esc(r.supplierName)+' · Orders '+esc(r.purchaseOrderCount)+' · Purchases ₹'+esc(r.totalPurchases)+' · Paid ₹'+esc(r.totalPaid)+' · Outstanding ₹'+esc(r.outstanding)+'</p>'+table(r.purchaseOrders||[],[['PO',x=>x.poNumber],['Status',x=>x.status],['Total ₹',x=>x.totalAmount],['Paid ₹',x=>x.paidAmount]])}catch(err){$('supplierLedgerResult').textContent=err.message}
+});
+
+const previousRefresh=refresh;refresh=async function(){await previousRefresh();await refreshFinance()};
 token().then(refreshAll);
