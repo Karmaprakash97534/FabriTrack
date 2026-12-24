@@ -13,6 +13,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -34,15 +39,41 @@ public class SecurityConfig {
 
     @Bean
     UserDetailsService userDetailsService(
-            @Value("${ADMIN_USERNAME:admin}") String username,
-            @Value("${ADMIN_PASSWORD:}") String password,
+            @Value("${ADMIN_USERNAME:admin}") String adminUsername,
+            @Value("${ADMIN_PASSWORD:}") String adminPassword,
+            @Value("${STOREKEEPER_USERNAME:}") String storekeeperUsername,
+            @Value("${STOREKEEPER_PASSWORD:}") String storekeeperPassword,
+            @Value("${PRODUCTION_MANAGER_USERNAME:}") String productionManagerUsername,
+            @Value("${PRODUCTION_MANAGER_PASSWORD:}") String productionManagerPassword,
+            @Value("${ACCOUNTANT_USERNAME:}") String accountantUsername,
+            @Value("${ACCOUNTANT_PASSWORD:}") String accountantPassword,
             PasswordEncoder encoder) {
-        if (password == null || password.isBlank()) {
+        if (adminPassword == null || adminPassword.isBlank()) {
             throw new IllegalStateException("ADMIN_PASSWORD environment variable must be set before starting FabriTrack.");
         }
-        return new InMemoryUserDetailsManager(
-            User.withUsername(username).password(encoder.encode(password)).roles("ADMIN").build()
-        );
+        List<UserDetails> users = new ArrayList<>();
+        users.add(User.withUsername(adminUsername).password(encoder.encode(adminPassword)).roles("ADMIN").build());
+        addRoleUser(users, storekeeperUsername, storekeeperPassword, "STOREKEEPER", encoder);
+        addRoleUser(users, productionManagerUsername, productionManagerPassword, "PRODUCTION_MANAGER", encoder);
+        addRoleUser(users, accountantUsername, accountantPassword, "ACCOUNTANT", encoder);
+        Set<String> usernames = new HashSet<>();
+        for (UserDetails user : users) {
+            if (!usernames.add(user.getUsername().toLowerCase(java.util.Locale.ROOT))) {
+                throw new IllegalStateException("ERP login usernames must be unique.");
+            }
+        }
+        return new InMemoryUserDetailsManager(users);
+    }
+
+    private void addRoleUser(List<UserDetails> users, String username, String password,
+            String role, PasswordEncoder encoder) {
+        boolean hasUsername = username != null && !username.isBlank();
+        boolean hasPassword = password != null && !password.isBlank();
+        if (!hasUsername && !hasPassword) return;
+        if (!hasUsername || !hasPassword) {
+            throw new IllegalStateException(role + " login requires both username and password environment variables.");
+        }
+        users.add(User.withUsername(username.trim()).password(encoder.encode(password)).roles(role).build());
     }
 
     @Bean
@@ -109,7 +140,23 @@ public class SecurityConfig {
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/api/customer/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
-                .requestMatchers("/admin.html", "/app.js", "/erp.html", "/erp.js").hasRole("ADMIN")
+                .requestMatchers("/admin.html", "/app.js").hasRole("ADMIN")
+                .requestMatchers("/erp.html", "/erp.js").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")
+                // Storekeeper: inventory and purchasing operations, but not supplier payments or financial ledgers.
+                .requestMatchers(HttpMethod.GET, "/api/erp/materials", "/api/erp/suppliers", "/api/erp/purchase-orders", "/api/erp/purchase-orders/*").hasAnyRole("ADMIN", "STOREKEEPER")
+                .requestMatchers(HttpMethod.POST, "/api/erp/materials", "/api/erp/materials/*/movements",
+                    "/api/erp/purchase-orders", "/api/erp/purchase-orders/*/receive", "/api/erp/purchase-orders/*/cancel").hasAnyRole("ADMIN", "STOREKEEPER")
+                // Production manager: BOM, production execution, attendance, QC, finished goods and dispatch.
+                .requestMatchers("/api/erp/bom/**", "/api/erp/material-requirements/**",
+                    "/api/erp/production-orders/**", "/api/erp/attendance/**",
+                    "/api/erp/finished-goods", "/api/erp/dispatches",
+                    "/api/erp/dispatches/**").hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
+                .requestMatchers(HttpMethod.GET, "/api/erp/finished-goods").hasAnyRole("ADMIN", "PRODUCTION_MANAGER", "ACCOUNTANT")
+                // Accountant: invoicing, collections, expenses, supplier payments and financial reports.
+                .requestMatchers("/api/erp/invoices/**", "/api/erp/expenses/**", "/api/erp/accounts/**",
+                    "/api/erp/purchase-orders/*/payments", "/api/erp/accounts/summary").hasAnyRole("ADMIN", "ACCOUNTANT")
+                .requestMatchers(HttpMethod.GET, "/api/erp/dispatches", "/api/erp/dispatches/**").hasAnyRole("ADMIN", "PRODUCTION_MANAGER", "ACCOUNTANT")
+                .requestMatchers("/api/erp/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
