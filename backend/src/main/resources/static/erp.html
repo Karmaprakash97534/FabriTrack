@@ -27,6 +27,18 @@
 <div class="erp-actions"><button id="aiStockRiskRefresh" type="button">Analyze current stock</button><span id="aiStockRiskStatus" class="erp-note" role="status" aria-live="polite">Ready to analyze.</span></div>
 <div id="aiStockRiskSummary" class="stats"></div><div id="aiStockRiskTable"></div>
 </section>
+<section class="panel erp-section" id="aiCuttingPanel" hidden>
+<h2>AI Cutting Optimization</h2>
+<p class="erp-note">Enter one cut size and quantity per line (length,quantity). Uses a first-fit-decreasing heuristic; verify machine limits and measurements before cutting.</p>
+<div class="erp-form">
+<label>Raw stock length<input id="aiCutStockLength" type="number" min="0.001" step="0.001" value="6000"></label>
+<label>Saw kerf<input id="aiCutKerf" type="number" min="0" step="0.001" value="3"></label>
+<label>Required cuts (length,quantity)<textarea id="aiCutDemand" rows="5" placeholder="3000,2&#10;2000,1">3000,2
+2000,1</textarea></label>
+</div>
+<div class="erp-actions"><button id="aiCutRun" type="button">Generate cutting plan</button><span id="aiCutStatus" class="erp-note" role="status" aria-live="polite">Ready.</span></div>
+<div id="aiCutSummary" class="stats"></div><div id="aiCutPatterns"></div>
+</section>
 <section class="stats" id="erpStats"><article><span>Materials</span><strong id="kMaterials">—</strong></article><article><span>Low stock items</span><strong id="kLowStock">—</strong></article><article><span>Suppliers</span><strong id="kSuppliers">—</strong></article><article><span>Open production orders</span><strong id="kOpenOrders">—</strong></article></section>
 <section class="panel erp-section" id="materialMaster"><h2>Material / Inventory Master</h2><form id="materialForm" class="erp-form">
 <label>SKU<input name="sku" required maxlength="40" placeholder="PLY-18MM"></label><label>Material name<input name="name" required maxlength="140" placeholder="18mm plywood"></label>

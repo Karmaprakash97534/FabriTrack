@@ -9,6 +9,7 @@ async function loadRoleContext(){try{erpSession=await call('/session');const rol
  showForRoles($('materialMaster'),ops);showForRoles($('supplierMaster'),ops);showForRoles($('productionModule'),production);showForRoles($('purchaseOrdersModule'),stock);showForRoles($('bomMrpModule'),production);showForRoles($('cuttingQcModule'),production);showForRoles($('workforceModule'),admin);showForRoles($('finishedGoodsModule'),production);showForRoles($('managementReports'),admin);showForRoles($('accountsModule'),finance);
  showForRoles($('erpStats'),ops.concat(['ACCOUNTANT']));
  showForRoles($('aiStockRiskPanel'),['ADMIN','STOREKEEPER','PRODUCTION_MANAGER']);
+ showForRoles($('aiCuttingPanel'),['ADMIN','PRODUCTION_MANAGER']);
  showForRoles($('movementForm')?.closest('.panel'),stock);showForRoles($('materialForm'),stock);showForRoles($('supplierForm'),admin);showForRoles($('supplierPaymentForm'),finance);showForRoles($('dispatchForm'),production);showForRoles($('dispatchTable'),['ADMIN','PRODUCTION_MANAGER','ACCOUNTANT']);
  showForRoles($('invoiceForm'),finance);showForRoles($('invoicePaymentForm'),finance);showForRoles($('invoiceTable'),finance);showForRoles($('printInvoiceSelect')?.closest('div'),finance);
  }catch(e){$('erpRoleStatus').textContent='Unable to verify ERP role';throw e;}}
@@ -301,4 +302,45 @@ $('aiStockRiskRefresh').addEventListener('click',async()=>{
  }catch(error){
   status.textContent='Stock risk analysis unavailable: '+error.message;
  }finally{button.disabled=false;}
+});
+
+
+// AI cutting plan: sends only the requested dimensions to the authenticated backend proxy.
+$('aiCutRun').addEventListener('click',async()=>{
+ const button=$('aiCutRun'),status=$('aiCutStatus');
+ const stockLength=Number($('aiCutStockLength').value),kerf=Number($('aiCutKerf').value);
+ const lines=$('aiCutDemand').value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+ try{
+  if(!Number.isFinite(stockLength)||stockLength<=0||!Number.isFinite(kerf)||kerf<0)throw Error('Enter a positive stock length and non-negative kerf.');
+  const cuts=lines.map((line,index)=>{
+   const parts=line.split(',');
+   if(parts.length!==2)throw Error('Line '+(index+1)+' must use length,quantity format.');
+   const length=Number(parts[0].trim()),quantity=Number(parts[1].trim());
+   if(!Number.isFinite(length)||length<=0||!Number.isInteger(quantity)||quantity<1)throw Error('Line '+(index+1)+' has invalid length or quantity.');
+   return {length,quantity};
+  });
+  if(!cuts.length)throw Error('Enter at least one cut requirement.');
+  button.disabled=true;status.textContent='Generating cutting plan…';
+  $('aiCutSummary').replaceChildren();$('aiCutPatterns').replaceChildren();
+  const result=await call('/ai/cutting-plan',{method:'POST',body:JSON.stringify({stock_length:stockLength,kerf,cuts})});
+  const stats=[
+   ['Stock bars required',result.bars_used],
+   ['Pieces requested',result.pieces_requested],
+   ['Kerf loss',result.total_kerf_loss],
+   ['Remnant',result.total_remnant],
+   ['Material utilization',result.material_utilization_pct+'%']
+  ];
+  $('aiCutSummary').innerHTML=stats.map(([label,value])=>'<article><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></article>').join('');
+  const rows=(result.patterns||[]).map(pattern=>({
+   bar:pattern.stock_bar,pieces:pattern.pieces,
+   cuts:pattern.cut_lengths.join(', '),
+   kerf:pattern.kerf_loss,remnant:pattern.remnant
+  }));
+  $('aiCutPatterns').innerHTML=table(rows,[
+   ['Stock bar',x=>x.bar],['Pieces',x=>x.pieces],['Cut lengths',x=>x.cuts],
+   ['Kerf loss',x=>x.kerf],['Remaining offcut',x=>x.remnant]
+  ]);
+  status.textContent=result.note||'Plan generated. Verify dimensions before production.';
+ }catch(error){status.textContent='Unable to generate plan: '+error.message;}
+ finally{button.disabled=false;}
 });
