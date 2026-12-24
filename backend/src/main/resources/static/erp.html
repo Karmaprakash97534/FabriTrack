@@ -65,6 +65,38 @@
 <button type="submit">Add BOM line</button></form><p id="bomMsg" class="message"></p>
 <form id="mrpForm" class="erp-form erp-section"><label>Product code<input name="productCode" required maxlength="50" placeholder="CHAIR-001"></label><label>Production quantity<input name="quantity" type="number" min=".001" step=".001" required></label><button type="submit">Calculate material requirements</button></form>
 <p id="mrpMsg" class="message"></p><div id="mrpResult"></div><div id="bomTable"></div></section>
+<section class="panel erp-section" id="cuttingQcModule"><h2>Cutting, Wastage & Quality Control</h2>
+<div class="erp-grid">
+<section class="panel"><h3>Cutting record</h3><form id="cuttingForm" class="erp-form">
+<label>Production order<select name="orderId" id="cuttingOrder" required><option value="">Select order</option></select></label>
+<label>Product code (BOM)<input name="productCode" required maxlength="50"></label>
+<label>Material<select name="materialId" id="cuttingMaterial" required><option value="">Select material</option></select></label>
+<label>Input quantity<input name="inputQuantity" type="number" min=".001" step=".001" required></label>
+<label>Usable quantity<input name="usableQuantity" type="number" min="0" step=".001" required></label>
+<label>Notes<input name="notes" maxlength="500"></label><button type="submit">Save cutting record</button></form><p id="cuttingMsg" class="message"></p><div id="cuttingTable"></div></section>
+<section class="panel"><h3>Quality inspection</h3><form id="qualityForm" class="erp-form">
+<label>Production order<select name="orderId" id="qualityOrder" required><option value="">Select order</option></select></label>
+<label>Inspection date<input name="inspectionDate" type="date" required></label>
+<label>Inspected quantity<input name="inspectedQuantity" type="number" min=".001" step=".001" required></label>
+<label>Accepted quantity<input name="acceptedQuantity" type="number" min="0" step=".001" required></label>
+<label>Rejected quantity<input name="rejectedQuantity" type="number" min="0" step=".001" required></label>
+<label>Defect notes<input name="defectNotes" maxlength="1200"></label>
+<label>Corrective action<input name="correctiveAction" maxlength="1200"></label>
+<button type="submit">Record inspection</button></form><p id="qualityMsg" class="message"></p><div id="qualityTable"></div></section></div></section>
+<section class="panel erp-section" id="workforceModule"><h2>Workforce Attendance & Payroll Summary</h2>
+<form id="attendanceForm" class="erp-form">
+<label>Worker<select name="workerId" id="attendanceWorker" required><option value="">Select worker</option></select></label>
+<label>Production order (optional)<select name="productionOrderId" id="attendanceOrder"><option value="">Not linked</option></select></label>
+<label>Attendance date<input name="attendanceDate" type="date" required></label>
+<label>Status<select name="status"><option>PRESENT</option><option>HALF_DAY</option><option>ABSENT</option></select></label>
+<label>Daily wage (₹)<input name="dailyWage" type="number" min="0" step=".01" required></label>
+<label>Notes<input name="notes" maxlength="500"></label><button type="submit">Save attendance</button></form><p id="attendanceMsg" class="message"></p>
+<div class="erp-grid erp-section"><section class="panel"><h3>Attendance by date</h3><form id="attendanceDateForm" class="erp-form"><label>Date<input name="date" type="date" required></label><button type="submit">View attendance</button></form><div id="attendanceTable"></div></section>
+<section class="panel"><h3>Payroll summary</h3><form id="payrollForm" class="erp-form"><label>From<input name="from" type="date" required></label><label>To<input name="to" type="date" required></label><button type="submit">Calculate payroll</button></form><div id="payrollResult"></div></section></div></section>
+<section class="panel erp-section" id="finishedGoodsModule"><h2>Finished Goods Inventory</h2>
+<form id="finishedGoodsForm" class="erp-form"><label>Production order<select name="orderId" id="finishedGoodsOrder" required><option value="">Select order</option></select></label>
+<label>Product code<input name="productCode" required maxlength="50"></label><label>Received quantity<input name="quantity" type="number" min=".001" step=".001" required></label><label>Notes<input name="notes" maxlength="500"></label><button type="submit">Receive finished goods</button></form>
+<p id="finishedGoodsMsg" class="message"></p><div id="finishedGoodsTable"></div></section>
 <section class="panel erp-section"><h2>Production job cards</h2><form id="jobForm" class="erp-form"><label>Production order<select name="productionOrderId" id="jobOrder" required><option value="">Select order</option></select></label><label>Stage<input name="stage" required maxlength="60" placeholder="CUTTING / WELDING / ASSEMBLY"></label><label>Assigned worker ID (optional)<input name="assignedWorkerId" type="number" min="1"></label><label>Planned quantity<input name="plannedQuantity" type="number" min=".001" step=".001" required></label><label>Notes<input name="notes" maxlength="1000"></label><button type="submit">Create job card</button></form><p id="jobMsg" class="message"></p><div id="jobsTable"></div></section>
 <p class="erp-note">Internal operations tool. This milestone is a foundation, not a complete accounting, payroll, GST invoicing or certified manufacturing ERP. Verify stock and production records before operational use.</p>
 </main><script src="/erp.js"></script></body></html>
