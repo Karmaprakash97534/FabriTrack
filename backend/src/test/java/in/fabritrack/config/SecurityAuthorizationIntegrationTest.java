@@ -25,6 +25,15 @@ class SecurityAuthorizationIntegrationTest {
     private MockMvc mvc;
 
     @Test
+    @WithMockUser(username = "accountant", roles = "ACCOUNTANT")
+    void authenticatedErpUserCanReadOwnRoleContext() throws Exception {
+        mvc.perform(get("/api/erp/session"))
+            .andExpect(status().isOk())
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.username").value("accountant"))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.roles[0]").value("ROLE_ACCOUNTANT"));
+    }
+
+    @Test
     void unauthenticatedUserCannotReadErpMaterials() throws Exception {
         mvc.perform(get("/api/erp/materials"))
             .andExpect(status().is3xxRedirection());
