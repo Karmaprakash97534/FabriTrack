@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('homepage renders the main fabrication journey', async ({ page }) => {
+test('homepage renders the main fabrication journey', async ({ page, isMobile }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -8,8 +8,12 @@ test('homepage renders the main fabrication journey', async ({ page }) => {
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle(/FabriTrack/);
   await expect(page.getByText('FABRICATION WORK, BETTER ORGANISED')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Live demo/i })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Customer login/i })).toBeVisible();
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Toggle navigation' }).click();
+  }
+  const navigation = page.getByRole('navigation');
+  await expect(navigation.getByRole('link', { name: /Live demo/i })).toBeVisible();
+  await expect(navigation.getByRole('link', { name: /Customer login/i })).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
 
@@ -23,12 +27,13 @@ test('estimate calculator updates the total when quantity changes', async ({ pag
 
 test('public enquiry form exposes required fields and native validation', async ({ page }) => {
   await page.goto('/#enquiry');
-  const name = page.locator('.lead-form input[name="customerName"]');
-  const phone = page.locator('.lead-form input[name="phone"]');
+  const form = page.locator('#enquiry .lead-form');
+  const name = form.locator('input[name="customerName"]');
+  const phone = form.locator('input[name="phone"]');
   await expect(name).toBeVisible();
   await expect(phone).toHaveAttribute('required', '');
   await expect(phone).toHaveAttribute('pattern', '[+0-9() -]{7,20}');
-  await expect(page.getByRole('button', { name: /Send project enquiry/i })).toBeVisible();
+  await expect(form.getByRole('button', { name: /Send project enquiry/i })).toBeVisible();
 });
 
 test('mobile navigation can be opened and closed', async ({ page, isMobile }) => {
