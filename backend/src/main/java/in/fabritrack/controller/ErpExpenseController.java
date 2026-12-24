@@ -61,8 +61,8 @@ public class ErpExpenseController {
   validateRange(from,to);
   List<ErpExpense> expenseRows=expenses.findByExpenseDateBetweenOrderByExpenseDateAsc(from,to);
   List<ErpInvoice> invoiceRows=invoices.findByInvoiceDateBetweenOrderByInvoiceDateAsc(from,to);
-  BigDecimal totalExpenses=sumExpenses(expenseRows,ErpExpense::amount);
-  BigDecimal paidExpenses=sumExpenses(expenseRows,ErpExpense::paidAmount);
+  BigDecimal totalExpenses=sumExpenses(expenseRows,x->x.amount);
+  BigDecimal paidExpenses=sumExpenses(expenseRows,x->x.paidAmount);
   BigDecimal invoicedSales=invoiceRows.stream().map(x->x.totalAmount).reduce(BigDecimal.ZERO,BigDecimal::add);
   BigDecimal collections=invoiceRows.stream().map(x->x.paidAmount).reduce(BigDecimal.ZERO,BigDecimal::add);
   Map<String,BigDecimal> byCategory=new TreeMap<>();
