@@ -75,3 +75,45 @@ def test_stock_at_reorder_level_is_flagged_consistently(monkeypatch) -> None:
     assert data["low_stock_count"] == 1
     assert data["results"][0]["stock_status"] == "LOW"
     assert data["results"][0]["suggested_reorder_qty"] == "0.000"
+
+
+def test_cutting_plan_packs_cuts_and_reports_kerf_and_remnant(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {
+        "stock_length": "6000",
+        "kerf": "3",
+        "cuts": [
+            {"length": "3000", "quantity": 2},
+            {"length": "2000", "quantity": 1}
+        ]
+    }
+    response = client.post("/internal/cutting-plan", json=payload, headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["algorithm"] == "first-fit-decreasing"
+    assert data["optimality"] == "heuristic"
+    assert data["bars_used"] == 2
+    assert data["pieces_requested"] == 3
+    assert data["total_cut_length"] == "8000"
+    assert data["total_kerf_loss"] == "3"
+    assert data["total_remnant"] == "3997"
+    assert data["material_utilization_pct"] == "66.67"
+    assert sum(pattern["pieces"] for pattern in data["patterns"]) == 3
+    assert "Verify machine limits" in data["note"]
+
+
+def test_cutting_plan_requires_authentication_and_valid_lengths(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {"stock_length": "6000", "kerf": "3",
+               "cuts": [{"length": "6001", "quantity": 1}]}
+    assert client.post("/internal/cutting-plan", json=payload).status_code == 401
+    assert client.post("/internal/cutting-plan", json=payload, headers=headers).status_code == 422
+
+
+def test_cutting_plan_rejects_more_than_2000_individual_cuts(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {"stock_length": "6000", "kerf": "3",
+               "cuts": [{"length": "100", "quantity": 1000},
+                        {"length": "200", "quantity": 1001}]}
+    response = client.post("/internal/cutting-plan", json=payload, headers=headers)
+    assert response.status_code == 422

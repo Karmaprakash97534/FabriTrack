@@ -53,3 +53,12 @@ python -m pytest -q
 ```
 
 The service has no ERP database connection and does not perform business transactions.
+
+
+## AI cutting plan (decision support)
+
+- `POST /internal/cutting-plan` accepts a stock length, saw kerf and cut-length quantities.
+- Returns a first-fit-decreasing 1D cutting pattern, stock bars required, saw kerf loss, remaining offcut and material utilization.
+- Supports up to 500 cut lines and 2,000 individual pieces per request.
+- This is a deterministic heuristic, not a guarantee of a globally optimal plan. Confirm machine limits, tolerances, grain direction and remnant reuse before cutting.
+- The endpoint is authenticated with the same `X-Service-Token` as the other private AI endpoints. It does not access or mutate ERP data.
