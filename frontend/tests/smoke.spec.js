@@ -48,6 +48,13 @@ test('mobile navigation can be opened and closed', async ({ page, isMobile }) =>
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('workshop partner call-to-action reaches the partner enquiry form', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /Become a Fabrication Partner/i }).click();
+  await expect(page.locator('#partner-enquiry')).toBeVisible();
+  await expect(page.locator('#partner-enquiry input[name="businessName"]')).toBeVisible();
+});
+
 test('interactive demo changes stage and estimate', async ({ page }) => {
   const response = await page.goto('/demo');
   expect(response?.status()).toBe(200);
