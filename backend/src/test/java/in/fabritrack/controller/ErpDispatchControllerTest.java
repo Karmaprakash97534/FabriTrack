@@ -19,7 +19,7 @@ class ErpDispatchControllerTest {
   dispatches=mock(ErpDispatchRepository.class); controller=new ErpDispatchController(orders,goods,dispatches);
  }
  @Test void dispatchCreatesRecordAndReducesFinishedStock(){
-  ErpProductionOrder order=order(); when(orders.findById(4L)).thenReturn(Optional.of(order));
+  ErpProductionOrder order=order(); when(orders.findByIdForUpdate(4L)).thenReturn(Optional.of(order));
   ErpFinishedGoodsMovement receipt=new ErpFinishedGoodsMovement(); receipt.productCode="TABLE-01";
   receipt.movementType="RECEIPT"; receipt.quantityDelta=new BigDecimal("10.000");
   when(goods.findByProductionOrderIdOrderByCreatedAtDesc(4L)).thenReturn(List.of(receipt));
@@ -30,7 +30,7 @@ class ErpDispatchControllerTest {
   verify(goods).save(argThat(m->m.quantityDelta.compareTo(new BigDecimal("-3.000"))==0 && "DISPATCH".equals(m.movementType)));
  }
  @Test void rejectsDispatchAboveAvailableFinishedGoods(){
-  when(orders.findById(4L)).thenReturn(Optional.of(order()));
+  when(orders.findByIdForUpdate(4L)).thenReturn(Optional.of(order()));
   ErpFinishedGoodsMovement receipt=new ErpFinishedGoodsMovement(); receipt.productCode="TABLE-01";
   receipt.movementType="RECEIPT"; receipt.quantityDelta=new BigDecimal("2.000");
   when(goods.findByProductionOrderIdOrderByCreatedAtDesc(4L)).thenReturn(List.of(receipt));
@@ -49,7 +49,7 @@ class ErpDispatchControllerTest {
   r.customerName="Test Customer"; r.transporter="Local Transport"; r.dispatchDate=LocalDate.now(); return r;
  }
  @Test void preventsDispatchingMoreThanRemainingAfterEarlierDispatches(){
-  when(orders.findById(4L)).thenReturn(Optional.of(order()));
+  when(orders.findByIdForUpdate(4L)).thenReturn(Optional.of(order()));
   ErpFinishedGoodsMovement receipt=new ErpFinishedGoodsMovement(); receipt.productCode="TABLE-01";
   receipt.movementType="RECEIPT"; receipt.quantityDelta=new BigDecimal("10.000");
   when(goods.findByProductionOrderIdOrderByCreatedAtDesc(4L)).thenReturn(List.of(receipt));
@@ -60,20 +60,20 @@ class ErpDispatchControllerTest {
   verify(dispatches,never()).save(any()); verify(goods,never()).save(any());
  }
  @Test void rejectsDispatchForProductWithoutFinishedGoodsReceipt(){
-  when(orders.findById(4L)).thenReturn(Optional.of(order()));
+  when(orders.findByIdForUpdate(4L)).thenReturn(Optional.of(order()));
   when(goods.findByProductionOrderIdOrderByCreatedAtDesc(4L)).thenReturn(List.of());
   when(dispatches.findByProductionOrderIdOrderByDispatchDateDesc(4L)).thenReturn(List.of());
   assertThrows(ResponseStatusException.class,()->controller.create(4L,request()));
   verify(dispatches,never()).save(any()); verify(goods,never()).save(any());
  }
  @Test void rejectsFutureDispatchDate(){
-  when(orders.findById(4L)).thenReturn(Optional.of(order()));
+  when(orders.findByIdForUpdate(4L)).thenReturn(Optional.of(order()));
   var req=request(); req.dispatchDate=LocalDate.now().plusDays(1);
   assertThrows(ResponseStatusException.class,()->controller.create(4L,req));
   verify(dispatches,never()).save(any()); verify(goods,never()).save(any());
  }
  @Test void rejectsCustomerNameLongerThanDatabaseColumnLimit(){
-  when(orders.findById(4L)).thenReturn(Optional.of(order()));
+  when(orders.findByIdForUpdate(4L)).thenReturn(Optional.of(order()));
   var req=request(); req.customerName="C".repeat(121);
   assertThrows(ResponseStatusException.class,()->controller.create(4L,req));
   verify(dispatches,never()).save(any()); verify(goods,never()).save(any());
