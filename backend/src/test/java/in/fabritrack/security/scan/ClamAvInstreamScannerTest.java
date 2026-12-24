@@ -75,9 +75,9 @@ class ClamAvInstreamScannerTest {
             try (Socket socket = server.accept();
                  DataInputStream input = new DataInputStream(socket.getInputStream());
                  DataOutputStream output = new DataOutputStream(socket.getOutputStream())) {
-                byte[] command = new byte["zINSTREAM\\0".length()];
+                byte[] command = new byte[("zINSTREAM" + (char) 0).length()];
                 input.readFully(command);
-                assertEquals("zINSTREAM\\0", new String(command, StandardCharsets.US_ASCII));
+                assertEquals("zINSTREAM" + (char) 0, new String(command, StandardCharsets.US_ASCII));
                 while (true) {
                     int length = input.readInt();
                     if (length == 0) break;
