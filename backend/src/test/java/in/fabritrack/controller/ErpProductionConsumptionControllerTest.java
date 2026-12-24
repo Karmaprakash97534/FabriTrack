@@ -45,6 +45,27 @@ class ErpProductionConsumptionControllerTest {
                 && "PRODUCTION_ISSUE".equals(m.movementType) && "PROD:FT-12345678:9".equals(m.reference)));
     }
 
+    @Test void preventsMaterialIssueWhenAvailableStockIsInsufficient() {
+        ErpProductionOrder order=new ErpProductionOrder(); order.id=4L; order.orderNumber="FT-12345678";
+        order.productName="Dining Table"; order.quantity=new BigDecimal("1"); order.status="IN_PROGRESS";
+        ErpBomLine line=new ErpBomLine(); line.productName="Dining Table"; line.materialId=9L;
+        line.quantityPerUnit=new BigDecimal("5.000");
+        ErpMaterial material=new ErpMaterial(); material.id=9L; material.active=true;
+        material.openingStock=new BigDecimal("2.000");
+        when(orders.findByIdForUpdate(4L)).thenReturn(Optional.of(order));
+        when(bom.findByProductCodeIgnoreCaseOrderByIdAsc("TABLE-01")).thenReturn(List.of(line));
+        when(materials.findByIdForUpdate(9L)).thenReturn(Optional.of(material));
+        when(movements.findByMaterialIdOrderByCreatedAtDesc(9L)).thenReturn(List.of());
+
+        var request=new ErpProductionConsumptionController.IssueRequest();
+        request.productCode="TABLE-01"; request.materialId=9L; request.quantity=new BigDecimal("3.000");
+
+        ResponseStatusException error=assertThrows(ResponseStatusException.class,()->controller.issue(4L,request));
+
+        assertEquals(org.springframework.http.HttpStatus.CONFLICT,error.getStatusCode());
+        verify(movements,never()).save(any());
+    }
+
     @Test void preventsIssuingMoreThanBomRequirement() {
         ErpProductionOrder order=new ErpProductionOrder(); order.id=4L; order.orderNumber="FT-12345678";
         order.productName="Dining Table"; order.quantity=new BigDecimal("1"); order.status="PLANNED";
