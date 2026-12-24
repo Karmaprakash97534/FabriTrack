@@ -175,14 +175,15 @@ public class ApiController {
  @GetMapping("/quotations") public List<Quotation> allQuotations(){return quotations.findAll();}
  @PostMapping("/quotations") @ResponseStatus(HttpStatus.CREATED)
  public Quotation addQuotation(@RequestBody Quotation q) {
-  if(q.customerId==null||blank(q.customerName)||blank(q.workDescription)||q.quantity==null||q.unitRate==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a registered customer account, and provide customer, description, quantity and rate");
-  if(q.quantity<1||q.unitRate.compareTo(BigDecimal.ZERO)<0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be positive and rate cannot be negative");
-  if(q.customerId!=null) {
-   Customer c=customers.findById(q.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
-   q.customerName=c.fullName;
-  }
-  q.totalAmount=q.unitRate.multiply(BigDecimal.valueOf(q.quantity));
-  if(q.status==null) q.status="DRAFT";
+  validateQuotation(q);
+  Customer customer=customers.findById(q.customerId)
+   .orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
+  q.id=null;
+  q.customerName=customer.fullName;
+  q.unitRate=q.unitRate.setScale(2,java.math.RoundingMode.HALF_UP);
+  q.totalAmount=q.unitRate.multiply(BigDecimal.valueOf(q.quantity)).setScale(2,java.math.RoundingMode.HALF_UP);
+  q.status=normalizeQuotationStatus(q.status==null?"DRAFT":q.status);
+  q.createdAt=java.time.LocalDateTime.now();
   return quotations.save(q);
  }
 
@@ -238,22 +239,36 @@ public class ApiController {
  @PutMapping("/quotations/{id}")
  public Quotation updateQuotation(@PathVariable Long id,@RequestBody Quotation input) {
   Quotation q=quotations.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
-  if(input.customerId==null||blank(input.customerName)||blank(input.workDescription)||input.quantity==null||input.unitRate==null)
-   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a registered customer account, and provide customer, description, quantity and rate");
-  if(input.quantity<1||input.unitRate.compareTo(BigDecimal.ZERO)<0)
-   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be positive and rate cannot be negative");
-  BigDecimal revisedTotal=input.unitRate.multiply(BigDecimal.valueOf(input.quantity));
+  validateQuotation(input);
+  Customer customer=customers.findById(input.customerId)
+   .orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
+  BigDecimal revisedRate=input.unitRate.setScale(2,java.math.RoundingMode.HALF_UP);
+  BigDecimal revisedTotal=revisedRate.multiply(BigDecimal.valueOf(input.quantity)).setScale(2,java.math.RoundingMode.HALF_UP);
   BigDecimal alreadyPaid=payments.findByQuotationId(id).stream().map(x->x.amount).reduce(BigDecimal.ZERO,BigDecimal::add);
   if(revisedTotal.compareTo(alreadyPaid)<0)
    throw new ResponseStatusException(HttpStatus.CONFLICT,"Quotation total cannot be reduced below payments already recorded");
-  if(input.customerId!=null) {
-   Customer c=customers.findById(input.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
-   q.customerId=c.id; q.customerName=c.fullName;
-  } else { q.customerId=null; q.customerName=input.customerName; }
-  q.workDescription=input.workDescription; q.material=input.material;
-  q.quantity=input.quantity; q.unitRate=input.unitRate; q.totalAmount=revisedTotal;
-  if(input.status!=null) q.status=input.status;
+  q.customerId=customer.id; q.customerName=customer.fullName;
+  q.workDescription=input.workDescription.trim(); q.material=blank(input.material)?null:input.material.trim();
+  q.quantity=input.quantity; q.unitRate=revisedRate; q.totalAmount=revisedTotal;
+  if(input.status!=null) q.status=normalizeQuotationStatus(input.status);
   return quotations.save(q);
+ }
+
+ private void validateQuotation(Quotation q) {
+  if(q.customerId==null||blank(q.customerName)||blank(q.workDescription)||q.quantity==null||q.unitRate==null)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a registered customer account, and provide customer, description, quantity and rate");
+  if(q.quantity<1||q.quantity>10000||q.unitRate.compareTo(BigDecimal.ZERO)<0
+      ||q.unitRate.precision()>12||q.unitRate.scale()>2)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be 1–10000 and unit rate must be non-negative with at most two decimal places");
+  if(overLimit(q.customerName,120)||overLimit(q.workDescription,500)||overLimit(q.material,80))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quotation text exceeds the allowed length");
+ }
+
+ private String normalizeQuotationStatus(String status) {
+  String normalized=status.trim().toUpperCase(Locale.ROOT);
+  if(!Set.of("DRAFT","SENT","APPROVED","REJECTED").contains(normalized))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quotation status must be DRAFT, SENT, APPROVED or REJECTED");
+  return normalized;
  }
  @DeleteMapping("/quotations/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
  public void deleteQuotation(@PathVariable Long id) {
