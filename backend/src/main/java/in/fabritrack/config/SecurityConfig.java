@@ -156,7 +156,7 @@ public class SecurityConfig {
                 .requestMatchers("/admin.html", "/app.js").hasRole("ADMIN")
                 .requestMatchers("/erp.html", "/erp.js").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")
                 // Shared operational dashboard and read-only reference data.
-                .requestMatchers(HttpMethod.GET, "/api/erp/summary").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")
+                .requestMatchers(HttpMethod.GET, "/api/erp/session", "/api/erp/summary").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")
                 .requestMatchers(HttpMethod.GET, "/api/erp/materials", "/api/erp/suppliers")
                     .hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER")
                 .requestMatchers(HttpMethod.GET, "/api/erp/materials/*/movements")
