@@ -128,4 +128,19 @@ class SecurityAuthorizationIntegrationTest {
         mvc.perform(get("/api/erp/production-orders"))
             .andExpect(status().isOk());
     }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void adminCanReviewAuditTrailForWriteRequests() throws Exception {
+        mvc.perform(post("/api/erp/materials")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isBadRequest());
+
+        mvc.perform(get("/api/erp/audit-logs"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].actorUsername").value("admin"))
+            .andExpect(jsonPath("$[0].httpMethod").value("POST"))
+            .andExpect(jsonPath("$[0].requestPath").value("/api/erp/materials"))
+            .andExpect(jsonPath("$[0].responseStatus").value(400));
+    }
 }
