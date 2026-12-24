@@ -7,7 +7,7 @@ function msg(id,text,ok=true){$(id).textContent=text;$(id).style.color=ok?'#1682
 function data(form){const x=Object.fromEntries(new FormData(form));for(const k of ['openingStock','reorderLevel','unitCost','quantity','estimatedCost','plannedQuantity','assignedWorkerId','productionOrderId'])if(x[k]!==undefined&&x[k]!=='')x[k]=Number(x[k]);if(x.assignedWorkerId==='')delete x.assignedWorkerId;return x}
 function table(rows,cols){if(!rows.length)return '<p class="muted">No records yet.</p>';return '<div style="overflow:auto"><table class="erp-table"><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(c[1](r))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 let materials=[],orders=[];
-async function refresh(){try{const [s,m,sup,o,j]=await Promise.all([call('/summary'),call('/materials'),call('/suppliers'),call('/production-orders'),call('/job-cards')]);materials=m;orders=o;$('kMaterials').textContent=s.materials;$('kLowStock').textContent=s.lowStockItems;$('kSuppliers').textContent=s.suppliers;$('kOpenOrders').textContent=s.openOrders;
+async function refresh(){try{const [s,m,sup,o,j]=await Promise.all([call('/summary'),call('/materials'),call('/suppliers'),call('/production-orders'),call('/job-cards')]);materials=m;suppliers=sup;orders=o;$('kMaterials').textContent=s.materials;$('kLowStock').textContent=s.lowStockItems;$('kSuppliers').textContent=s.suppliers;$('kOpenOrders').textContent=s.openOrders;
 $('materialsTable').innerHTML=table(m,[['SKU',x=>x.sku],['Material',x=>x.name],['Business unit',x=>x.businessUnit],['Current stock',x=>x.currentStock+' '+x.unit],['Reorder level',x=>x.reorderLevel],['Status',x=>x.lowStock?'LOW STOCK':'OK']]);
 $('suppliersTable').innerHTML=table(sup,[['Supplier',x=>x.name],['Type',x=>x.supplierType],['Phone',x=>x.phone],['GSTIN',x=>x.gstin]]);
 $('ordersTable').innerHTML=table(o,[['Order',x=>x.orderNumber],['Product',x=>x.productName],['Customer',x=>x.customerName],['Qty',x=>x.quantity+' '+x.unit],['Target',x=>x.targetDate],['Status',x=>x.status]]);
@@ -73,7 +73,7 @@ $('mrpForm').addEventListener('submit',async e=>{
  msg('mrpMsg','Material requirement calculation complete.');}catch(err){$('mrpResult').innerHTML='';msg('mrpMsg',err.message,false)}
 });
 
-async function refreshAll(){await refresh();await refreshPurchasing()}
+async function refreshAll(){await refresh()}
 $('erpRefresh').removeEventListener('click',refresh);$('erpRefresh').addEventListener('click',refreshAll);
 const originalRefresh=refresh;refresh=async function(){await originalRefresh();await refreshPurchasing()};
 token().then(refreshAll);
