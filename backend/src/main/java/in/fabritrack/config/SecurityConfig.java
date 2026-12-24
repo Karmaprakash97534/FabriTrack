@@ -146,16 +146,17 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/erp/materials", "/api/erp/suppliers", "/api/erp/purchase-orders", "/api/erp/purchase-orders/*").hasAnyRole("ADMIN", "STOREKEEPER")
                 .requestMatchers(HttpMethod.POST, "/api/erp/materials", "/api/erp/materials/*/movements",
                     "/api/erp/purchase-orders", "/api/erp/purchase-orders/*/receive", "/api/erp/purchase-orders/*/cancel").hasAnyRole("ADMIN", "STOREKEEPER")
+                // Accountant read access to dispatch and finished-goods figures for reconciliation.
+                .requestMatchers(HttpMethod.GET, "/api/erp/finished-goods", "/api/erp/dispatches", "/api/erp/dispatches/**")
+                    .hasAnyRole("ADMIN", "PRODUCTION_MANAGER", "ACCOUNTANT")
+                // Accountant: invoicing, collections, expenses, supplier payments and financial reports.
+                .requestMatchers("/api/erp/invoices/**", "/api/erp/expenses/**", "/api/erp/accounts/**",
+                    "/api/erp/purchase-orders/*/payments").hasAnyRole("ADMIN", "ACCOUNTANT")
                 // Production manager: BOM, production execution, attendance, QC, finished goods and dispatch.
                 .requestMatchers("/api/erp/bom/**", "/api/erp/material-requirements/**",
                     "/api/erp/production-orders/**", "/api/erp/attendance/**",
                     "/api/erp/finished-goods", "/api/erp/dispatches",
                     "/api/erp/dispatches/**").hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
-                .requestMatchers(HttpMethod.GET, "/api/erp/finished-goods").hasAnyRole("ADMIN", "PRODUCTION_MANAGER", "ACCOUNTANT")
-                // Accountant: invoicing, collections, expenses, supplier payments and financial reports.
-                .requestMatchers("/api/erp/invoices/**", "/api/erp/expenses/**", "/api/erp/accounts/**",
-                    "/api/erp/purchase-orders/*/payments", "/api/erp/accounts/summary").hasAnyRole("ADMIN", "ACCOUNTANT")
-                .requestMatchers(HttpMethod.GET, "/api/erp/dispatches", "/api/erp/dispatches/**").hasAnyRole("ADMIN", "PRODUCTION_MANAGER", "ACCOUNTANT")
                 .requestMatchers("/api/erp/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
