@@ -64,7 +64,10 @@ class DocumentScanResultServiceTest {
     @Test
     void rejectsInvalidIdsAndNullVerdicts() {
         assertThrows(IllegalArgumentException.class, () -> service.claimForScanning(0));
+        assertThrows(IllegalArgumentException.class, () -> service.claimForScanning(-1));
         assertThrows(IllegalArgumentException.class, () -> service.recordVerdict(1, null));
+        assertThrows(IllegalArgumentException.class, () -> service.recordVerdict(0, ScanVerdict.CLEAN));
+        assertThrows(IllegalArgumentException.class, () -> service.recordScannerFailure(0));
         verifyNoInteractions(documents);
     }
 }
