@@ -383,6 +383,30 @@ class CustomerDocumentControllerTest {
         verifyNoInteractions(projects, documents);
     }
 
+    @Test
+    void uploadUrlRejectsFractionalFileSize() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createUploadUrl(9L,
+                        Map.of("contentType", "application/pdf", "sizeBytes", 12.5,
+                                "fileName", "fractional.pdf"), session));
+
+        assertEquals(400, error.getStatusCode().value());
+        verifyNoInteractions(presigner);
+        verify(documents, never()).save(any(ProjectDocument.class));
+    }
+
+    @Test
+    void uploadUrlRejectsNonFiniteFileSize() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createUploadUrl(9L,
+                        Map.of("contentType", "application/pdf", "sizeBytes", Double.NaN,
+                                "fileName", "nan.pdf"), session));
+
+        assertEquals(400, error.getStatusCode().value());
+        verifyNoInteractions(presigner);
+        verify(documents, never()).save(any(ProjectDocument.class));
+    }
+
     private ProjectDocument pendingDocument() {
         ProjectDocument doc = new ProjectDocument();
         doc.id = 7L;
