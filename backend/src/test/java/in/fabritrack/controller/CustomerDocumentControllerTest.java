@@ -234,6 +234,29 @@ class CustomerDocumentControllerTest {
         verify(s3).headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class));
     }
 
+    @Test
+    void concurrentCompletionPreservesDocumentAlreadyClaimedForScanning() {
+        ProjectDocument stale = pendingDocument();
+        ProjectDocument winner = pendingDocument();
+        winner.scanStatus = DocumentScanStatus.SCANNING;
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L))
+                .thenReturn(Optional.of(stale), Optional.of(winner));
+        when(documents.updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN)).thenReturn(0);
+        when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
+                .thenReturn(HeadObjectResponse.builder().contentLength(2048L).contentType("application/pdf").build());
+        when(s3.getObjectAsBytes(any(software.amazon.awssdk.services.s3.model.GetObjectRequest.class)))
+                .thenReturn(ResponseBytes.fromByteArray(GetObjectResponse.builder().build(),
+                        new byte[] {0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x37}));
+
+        var result = controller.completeUpload(9L, 7L, session);
+
+        assertEquals("SCANNING", result.get("scanStatus"));
+        verify(documents).updateScanStatusIfCurrent(7L, DocumentScanStatus.PENDING_UPLOAD,
+                DocumentScanStatus.PENDING_SCAN);
+        verify(documents, never()).save(any(ProjectDocument.class));
+    }
+
     private ProjectDocument pendingDocument() {
         ProjectDocument doc = new ProjectDocument();
         doc.id = 7L;
