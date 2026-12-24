@@ -23,34 +23,33 @@ public class ErpInvoiceController {
  public ErpInvoice create(@PathVariable Long dispatchId,@RequestBody InvoiceRequest request){
   ErpDispatch dispatch=dispatches.findById(dispatchId).orElseThrow(()->missing("Dispatch not found"));
   if(request.invoiceNumber==null || !request.invoiceNumber.trim().matches("[A-Za-z0-9/-]{3,40}")
-    || request.quantity==null || request.quantity.signum()<=0 || request.quantity.scale()>3
-    || request.unitPrice==null || request.unitPrice.signum()<0 || request.unitPrice.scale()>2
-    || request.gstRate==null || !GST_RATES.contains(request.gstRate.setScale(2,RoundingMode.UNNECESSARY))
+    || request.quantity==null || request.quantity.signum()<=0 || request.quantity.scale()>3 || request.quantity.precision()>14
+    || request.unitPrice==null || request.unitPrice.signum()<0 || request.unitPrice.scale()>2 || request.unitPrice.precision()>14
+    || request.gstRate==null || request.gstRate.scale()>2 || request.gstRate.precision()>5
     || request.taxType==null || !Set.of("INTRA_STATE","INTER_STATE").contains(request.taxType)
     || request.invoiceDate==null || request.invoiceDate.isAfter(LocalDate.now()))
    throw bad("Valid invoice number, quantity, price, GST rate, tax type and invoice date are required");
+  BigDecimal normalizedRate=request.gstRate.setScale(2,RoundingMode.UNNECESSARY);
+  if(!GST_RATES.contains(normalizedRate)) throw bad("GST rate must be 0, 5, 12, 18 or 28 percent");
   String invoiceNo=request.invoiceNumber.trim().toUpperCase(Locale.ROOT);
-  if(invoices.findAll().stream().anyMatch(x->invoiceNo.equalsIgnoreCase(x.invoiceNumber)))
-   throw conflict("Invoice number already exists");
+  if(invoices.existsByInvoiceNumberIgnoreCase(invoiceNo)) throw conflict("Invoice number already exists");
   BigDecimal alreadyBilled=invoices.findByDispatchIdOrderByCreatedAtDesc(dispatchId).stream()
    .map(x->x.quantity).reduce(BigDecimal.ZERO,BigDecimal::add);
   if(alreadyBilled.add(request.quantity).compareTo(dispatch.quantity)>0)
    throw conflict("Invoice quantity exceeds dispatched quantity");
   if(request.notes!=null && request.notes.trim().length()>500) throw bad("Notes cannot exceed 500 characters");
   BigDecimal taxable=request.quantity.multiply(request.unitPrice).setScale(2,RoundingMode.HALF_UP);
-  BigDecimal tax=taxable.multiply(request.gstRate).divide(new BigDecimal("100"),2,RoundingMode.HALF_UP);
+  BigDecimal tax=taxable.multiply(normalizedRate).divide(new BigDecimal("100"),2,RoundingMode.HALF_UP);
   BigDecimal cgst=BigDecimal.ZERO,sgst=BigDecimal.ZERO,igst=BigDecimal.ZERO;
-  if("INTRA_STATE".equals(request.taxType)){
-   cgst=tax.divide(new BigDecimal("2"),2,RoundingMode.HALF_UP);
-   sgst=tax.subtract(cgst);
-  }else igst=tax;
+  if("INTRA_STATE".equals(request.taxType)){cgst=tax.divide(new BigDecimal("2"),2,RoundingMode.HALF_UP);sgst=tax.subtract(cgst);}
+  else igst=tax;
   ErpInvoice invoice=new ErpInvoice();
   invoice.invoiceNumber=invoiceNo; invoice.dispatchId=dispatchId; invoice.productionOrderId=dispatch.productionOrderId;
   invoice.customerName=dispatch.customerName; invoice.productCode=dispatch.productCode; invoice.productName=dispatch.productName;
   invoice.quantity=request.quantity; invoice.unit=dispatch.unit; invoice.unitPrice=request.unitPrice;
-  invoice.taxableAmount=taxable; invoice.taxType=request.taxType; invoice.gstRate=request.gstRate.setScale(2);
+  invoice.taxableAmount=taxable; invoice.taxType=request.taxType; invoice.gstRate=normalizedRate;
   invoice.cgstAmount=cgst; invoice.sgstAmount=sgst; invoice.igstAmount=igst;
-  invoice.totalAmount=taxable.add(cgst).add(sgst).add(igst); invoice.paidAmount=BigDecimal.ZERO;
+  invoice.totalAmount=taxable.add(cgst).add(sgst).add(igst); invoice.paidAmount=BigDecimal.ZERO.setScale(2);
   invoice.paymentStatus="UNPAID"; invoice.invoiceDate=request.invoiceDate; invoice.notes=request.notes==null?"":request.notes.trim();
   return invoices.save(invoice);
  }
@@ -59,7 +58,7 @@ public class ErpInvoiceController {
  @Transactional
  public ErpInvoice recordPayment(@PathVariable Long invoiceId,@RequestBody PaymentRequest request){
   ErpInvoice invoice=invoices.findById(invoiceId).orElseThrow(()->missing("Invoice not found"));
-  if(request.amount==null || request.amount.signum()<=0 || request.amount.scale()>2)
+  if(request.amount==null || request.amount.signum()<=0 || request.amount.scale()>2 || request.amount.precision()>14)
    throw bad("Payment amount must be positive with at most 2 decimal places");
   if(invoice.paidAmount.add(request.amount).compareTo(invoice.totalAmount)>0)
    throw conflict("Payment cannot exceed invoice outstanding amount");
