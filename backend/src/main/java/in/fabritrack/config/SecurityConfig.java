@@ -166,7 +166,12 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form.loginPage("/login.html").loginProcessingUrl("/login")
-                .defaultSuccessUrl("/admin.html", true).failureUrl("/login.html?error").permitAll())
+                .successHandler((request, response, authentication) -> {
+                    boolean admin = authentication.getAuthorities().stream()
+                        .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+                    response.sendRedirect(admin ? "/admin.html" : "/erp.html");
+                })
+                .failureUrl("/login.html?error").permitAll())
             .oauth2Login(oauth -> oauth.loginPage("/customer.html")
                 .successHandler(googleLoginSuccessHandler))
             .logout(logout -> logout.logoutSuccessUrl("/login.html?logout").permitAll());
