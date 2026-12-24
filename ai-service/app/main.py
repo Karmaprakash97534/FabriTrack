@@ -48,6 +48,92 @@ class StockRiskResponse(BaseModel):
     note: str
 
 
+class CutDemand(BaseModel):
+    length: Decimal = Field(gt=0, max_digits=12, decimal_places=3)
+    quantity: int = Field(ge=1, le=1000)
+
+
+class CuttingPlanRequest(BaseModel):
+    stock_length: Decimal = Field(gt=0, max_digits=12, decimal_places=3)
+    kerf: Decimal = Field(ge=0, max_digits=8, decimal_places=3)
+    cuts: list[CutDemand] = Field(min_length=1, max_length=500)
+
+
+
+
+
+@app.post(
+    "/internal/cutting-plan",
+    tags=["decision-support"],
+    dependencies=[Depends(verify_service_token)],
+)
+def optimize_cutting_plan(payload: CuttingPlanRequest) -> dict:
+    """Build a deterministic first-fit-decreasing 1D cutting plan; no ERP records are changed."""
+    requested: list[Decimal] = []
+    for demand in payload.cuts:
+        if demand.length + payload.kerf > payload.stock_length:
+            raise HTTPException(status_code=422, detail="A requested cut plus kerf exceeds stock length")
+        if len(requested) + demand.quantity > 2000:
+            raise HTTPException(status_code=422, detail="A maximum of 2000 individual cuts is supported")
+        requested.extend([demand.length] * demand.quantity)
+
+    # First-fit decreasing: a transparent heuristic, not a proof of a globally optimal solution.
+    requested.sort(reverse=True)
+    bars: list[dict] = []
+    for cut_length in requested:
+        placed = False
+        for bar in bars:
+            kerf_loss = payload.kerf if bar["pieces"] else Decimal("0")
+            if bar["used"] + kerf_loss + cut_length <= payload.stock_length:
+                bar["used"] += kerf_loss + cut_length
+                bar["cut_length"] += cut_length
+                bar["pieces"] += 1
+                bar["cuts"].append(cut_length)
+                placed = True
+                break
+        if not placed:
+            bars.append({
+                "used": cut_length, "cut_length": cut_length, "pieces": 1,
+                "cuts": [cut_length],
+            })
+
+    patterns = []
+    total_cut = Decimal("0")
+    total_kerf = Decimal("0")
+    total_remnant = Decimal("0")
+    for index, bar in enumerate(bars, start=1):
+        kerf_loss = payload.kerf * max(0, bar["pieces"] - 1)
+        remnant = payload.stock_length - bar["used"]
+        total_cut += bar["cut_length"]
+        total_kerf += kerf_loss
+        total_remnant += remnant
+        patterns.append({
+            "stock_bar": index,
+            "pieces": bar["pieces"],
+            "cut_lengths": [str(value) for value in bar["cuts"]],
+            "cut_length_total": str(bar["cut_length"]),
+            "kerf_loss": str(kerf_loss),
+            "remnant": str(remnant),
+        })
+
+    total_stock = payload.stock_length * len(bars)
+    utilization = ((total_cut / total_stock) * Decimal("100")) if total_stock else Decimal("0")
+    return {
+        "algorithm": "first-fit-decreasing",
+        "optimality": "heuristic",
+        "bars_used": len(bars),
+        "pieces_requested": len(requested),
+        "stock_length": str(payload.stock_length),
+        "total_stock_length": str(total_stock),
+        "total_cut_length": str(total_cut),
+        "total_kerf_loss": str(total_kerf),
+        "total_remnant": str(total_remnant),
+        "material_utilization_pct": str(utilization.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)),
+        "patterns": patterns,
+        "note": "Planning suggestion only. Verify machine limits, grain direction, tolerances and remnant reuse before cutting.",
+    }
+
+
 @app.get("/internal/health", tags=["operations"], dependencies=[Depends(verify_service_token)])
 def health() -> dict[str, str]:
     """Authenticated liveness endpoint; exposes no secrets or runtime configuration."""
