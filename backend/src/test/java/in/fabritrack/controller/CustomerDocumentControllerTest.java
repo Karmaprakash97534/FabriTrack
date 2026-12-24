@@ -2,6 +2,7 @@ package in.fabritrack.controller;
 
 import in.fabritrack.model.Project;
 import in.fabritrack.model.ProjectDocument;
+import in.fabritrack.model.DocumentScanStatus;
 import in.fabritrack.repo.CustomerRepository;
 import in.fabritrack.repo.ProjectDocumentRepository;
 import in.fabritrack.repo.ProjectRepository;
@@ -57,8 +58,8 @@ class CustomerDocumentControllerTest {
 
         var result = controller.completeUpload(9L, 7L, session);
 
-        assertTrue(doc.verified);
-        assertNotNull(doc.verifiedAt);
+        assertEquals(DocumentScanStatus.PENDING_SCAN, doc.scanStatus);
+        assertFalse(doc.verified);
         assertEquals(7L, result.get("documentId"));
         verify(documents).save(doc);
     }
@@ -110,7 +111,8 @@ class CustomerDocumentControllerTest {
 
         controller.completeUpload(9L, 7L, session);
 
-        assertTrue(doc.verified);
+        assertEquals(DocumentScanStatus.PENDING_SCAN, doc.scanStatus);
+        assertFalse(doc.verified);
         verify(documents).save(doc);
     }
 
@@ -143,7 +145,8 @@ class CustomerDocumentControllerTest {
                 () -> controller.listDocuments(9L, session));
 
         assertEquals(404, error.getStatusCode().value());
-        verify(documents, never()).findByProjectIdAndCustomerIdAndVerifiedTrueOrderByCreatedAtDesc(9L, 41L);
+        verify(documents, never()).findByProjectIdAndCustomerIdAndScanStatusOrderByCreatedAtDesc(
+                9L, 41L, DocumentScanStatus.CLEAN);
     }
 
     private ProjectDocument pendingDocument() {
@@ -155,6 +158,7 @@ class CustomerDocumentControllerTest {
         doc.originalFileName = "drawing.pdf";
         doc.contentType = "application/pdf";
         doc.expectedSizeBytes = 2048L;
+        doc.scanStatus = DocumentScanStatus.PENDING_UPLOAD;
         return doc;
     }
 }
