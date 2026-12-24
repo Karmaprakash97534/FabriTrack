@@ -74,6 +74,33 @@ class ClamAvInstreamScannerTest {
     }
 
     @Test
+    void rejectsScannerReadTimeoutWithoutReturningVerdict() throws Exception {
+        try (ServerSocket server = new ServerSocket(0)) {
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            Future<?> peer = executor.submit(() -> {
+                try (Socket socket = server.accept()) {
+                    DataInputStream input = new DataInputStream(socket.getInputStream());
+                    input.readNBytes(10);
+                    int size = input.readInt();
+                    input.readNBytes(size);
+                    input.readInt();
+                    // Deliberately withhold the ClamAV reply until the client read timeout fires.
+                    Thread.sleep(500);
+                } catch (Exception ignored) { }
+            });
+            ClamAvInstreamScanner scanner = new ClamAvInstreamScanner(
+                    "127.0.0.1", server.getLocalPort(), 1000, 100, 100);
+            try {
+                assertThrows(java.net.SocketTimeoutException.class,
+                        () -> scanner.scan(new ByteArrayInputStream(new byte[] {1, 2, 3}), 3));
+            } finally {
+                peer.get();
+                executor.shutdownNow();
+            }
+        }
+    }
+
+    @Test
     void rejectsNullContentStream() {
         ClamAvInstreamScanner scanner = new ClamAvInstreamScanner(
                 "127.0.0.1", 3310, 100, 100, 100);
