@@ -226,9 +226,10 @@ class ClamAvInstreamScannerTest {
                     DataInputStream input = new DataInputStream(socket.getInputStream());
                     byte[] command = input.readNBytes(10); // zINSTREAM + NUL
                     assertEquals("zINSTREAM" + (char) 0, new String(command, StandardCharsets.US_ASCII));
-                    int size = input.readInt();
-                    input.readNBytes(size);
-                    assertEquals(0, input.readInt());
+                    int size;
+                    while ((size = input.readInt()) != 0) {
+                        assertEquals(size, input.readNBytes(size).length);
+                    }
                     DataOutputStream output = new DataOutputStream(socket.getOutputStream());
                     output.write((response + (char) 0).getBytes(StandardCharsets.UTF_8));
                     output.flush();
