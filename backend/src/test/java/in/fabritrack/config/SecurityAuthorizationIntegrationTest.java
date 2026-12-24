@@ -1,0 +1,72 @@
+package in.fabritrack.config;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest(properties = {
+    "ADMIN_PASSWORD=test-admin-password",
+    "spring.security.oauth2.client.registration.google.client-id=test-client",
+    "spring.security.oauth2.client.registration.google.client-secret=test-secret"
+})
+@AutoConfigureMockMvc
+class SecurityAuthorizationIntegrationTest {
+
+    @Autowired
+    private MockMvc mvc;
+
+    @Test
+    void unauthenticatedUserCannotReadErpMaterials() throws Exception {
+        mvc.perform(get("/api/erp/materials"))
+            .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    @WithMockUser(username = "storekeeper", roles = "STOREKEEPER")
+    void storekeeperCannotCreateCustomerInvoice() throws Exception {
+        mvc.perform(post("/api/erp/dispatches/1/invoices")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "accountant", roles = "ACCOUNTANT")
+    void accountantCanReachInvoiceCreationEndpoint() throws Exception {
+        mvc.perform(post("/api/erp/dispatches/1/invoices")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = "production-manager", roles = "PRODUCTION_MANAGER")
+    void productionManagerCanReachDispatchCreationEndpoint() throws Exception {
+        mvc.perform(post("/api/erp/production-orders/1/dispatches")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = "accountant", roles = "ACCOUNTANT")
+    void accountantCannotCreateDispatch() throws Exception {
+        mvc.perform(post("/api/erp/production-orders/1/dispatches")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "storekeeper", roles = "STOREKEEPER")
+    void storekeeperCannotRecordSupplierPayment() throws Exception {
+        mvc.perform(post("/api/erp/purchase-orders/1/payments")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isForbidden());
+    }
+}
