@@ -80,4 +80,11 @@ class ErpFinishedGoodsControllerTest {
         assertThrows(ResponseStatusException.class,()->controller.receive(12L,request));
         verify(goods,never()).save(any());
     }
+    @Test void rejectsMalformedFinishedGoodsProductCode() {
+        when(orders.findById(12L)).thenReturn(Optional.of(order()));
+        var request=new ErpFinishedGoodsController.ReceiveRequest();
+        request.productCode="CHAIR 01"; request.quantity=new BigDecimal("1.000");
+        assertThrows(ResponseStatusException.class,()->controller.receive(12L,request));
+        verify(goods,never()).save(any());
+    }
 }
