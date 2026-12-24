@@ -1,0 +1,165 @@
+package in.fabritrack.controller;
+
+import in.fabritrack.model.*;
+import in.fabritrack.repo.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.util.*;
+
+@RestController
+@RequestMapping("/api/erp/purchase-orders")
+public class ErpPurchaseOrderController {
+    private final ErpPurchaseOrderRepository orders;
+    private final ErpPurchaseOrderLineRepository lines;
+    private final ErpSupplierRepository suppliers;
+    private final ErpMaterialRepository materials;
+    private final ErpStockMovementRepository movements;
+
+    public ErpPurchaseOrderController(ErpPurchaseOrderRepository orders,
+            ErpPurchaseOrderLineRepository lines, ErpSupplierRepository suppliers,
+            ErpMaterialRepository materials, ErpStockMovementRepository movements) {
+        this.orders = orders; this.lines = lines; this.suppliers = suppliers;
+        this.materials = materials; this.movements = movements;
+    }
+
+    @GetMapping
+    public List<Map<String,Object>> list() {
+        return orders.findAllByOrderByCreatedAtDesc().stream().map(this::view).toList();
+    }
+
+    @GetMapping("/{id}")
+    public Map<String,Object> get(@PathVariable Long id) {
+        return view(requireOrder(id));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    public Map<String,Object> create(@RequestBody CreatePurchaseOrder request) {
+        if (request.supplierId == null) throw bad("Supplier is required");
+        ErpSupplier supplier = suppliers.findById(request.supplierId)
+                .orElseThrow(() -> missing("Supplier not found"));
+        if (!supplier.active) throw bad("Inactive supplier cannot receive a new purchase order");
+        if (request.expectedDate != null && request.expectedDate.isBefore(LocalDate.now()))
+            throw bad("Expected date cannot be in the past");
+        if (request.items == null || request.items.isEmpty() || request.items.size() > 100)
+            throw bad("Add between 1 and 100 purchase order items");
+        ErpPurchaseOrder order = new ErpPurchaseOrder();
+        order.poNumber = "PO-" + UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT);
+        order.supplierId = supplier.id;
+        order.expectedDate = request.expectedDate;
+        order.notes = request.notes == null ? null : request.notes.trim();
+        if (order.notes != null && order.notes.length() > 500) throw bad("Notes are limited to 500 characters");
+        BigDecimal total = BigDecimal.ZERO;
+        order = orders.save(order);
+        Set<Long> seen = new HashSet<>();
+        for (PurchaseItem item : request.items) {
+            if (item.materialId == null || !seen.add(item.materialId))
+                throw bad("Each material must be selected once per purchase order");
+            ErpMaterial material = materials.findById(item.materialId)
+                    .orElseThrow(() -> missing("Material not found: " + item.materialId));
+            if (!material.active) throw bad("Inactive material cannot be ordered");
+            BigDecimal qty = positive(item.quantity, "Quantity");
+            BigDecimal cost = nonNegative(item.unitCost, "Unit cost");
+            ErpPurchaseOrderLine line = new ErpPurchaseOrderLine();
+            line.purchaseOrderId = order.id; line.materialId = material.id;
+            line.orderedQuantity = qty; line.unitCost = cost;
+            lines.save(line);
+            total = total.add(qty.multiply(cost));
+        }
+        order.totalAmount = total.setScale(2, RoundingMode.HALF_UP);
+        return view(orders.save(order));
+    }
+
+    @PostMapping("/{id}/receive")
+    @Transactional
+    public Map<String,Object> receive(@PathVariable Long id, @RequestBody ReceiveItem request) {
+        ErpPurchaseOrder order = requireOrder(id);
+        if ("CANCELLED".equals(order.status) || "RECEIVED".equals(order.status))
+            throw conflict("This purchase order cannot receive more stock");
+        if (request.lineId == null) throw bad("Purchase order line is required");
+        ErpPurchaseOrderLine line = lines.findById(request.lineId)
+                .filter(x -> x.purchaseOrderId.equals(order.id))
+                .orElseThrow(() -> missing("Purchase order line not found"));
+        BigDecimal qty = positive(request.quantity, "Received quantity");
+        BigDecimal newReceived = line.receivedQuantity.add(qty);
+        if (newReceived.compareTo(line.orderedQuantity) > 0)
+            throw conflict("Received quantity cannot exceed the ordered quantity");
+        ErpMaterial material = materials.findById(line.materialId)
+                .orElseThrow(() -> missing("Material not found"));
+        ErpStockMovement movement = new ErpStockMovement();
+        movement.materialId = material.id; movement.quantityDelta = qty;
+        movement.movementType = "RECEIPT";
+        movement.reason = "Purchase order goods receipt";
+        movement.reference = order.poNumber;
+        movements.save(movement);
+        line.receivedQuantity = newReceived;
+        lines.save(line);
+        List<ErpPurchaseOrderLine> all = lines.findByPurchaseOrderIdOrderByIdAsc(order.id);
+        boolean complete = all.stream().allMatch(x -> x.receivedQuantity.compareTo(x.orderedQuantity) >= 0);
+        boolean any = all.stream().anyMatch(x -> x.receivedQuantity.signum() > 0);
+        order.status = complete ? "RECEIVED" : any ? "PARTIALLY_RECEIVED" : "ORDERED";
+        orders.save(order);
+        return view(order);
+    }
+
+    @PostMapping("/{id}/cancel")
+    @Transactional
+    public Map<String,Object> cancel(@PathVariable Long id) {
+        ErpPurchaseOrder order = requireOrder(id);
+        if (lines.findByPurchaseOrderIdOrderByIdAsc(id).stream()
+                .anyMatch(x -> x.receivedQuantity.signum() > 0))
+            throw conflict("A purchase order with received goods cannot be cancelled");
+        if ("RECEIVED".equals(order.status)) throw conflict("Received order cannot be cancelled");
+        order.status = "CANCELLED";
+        return view(orders.save(order));
+    }
+
+    private Map<String,Object> view(ErpPurchaseOrder order) {
+        Map<String,Object> result = new LinkedHashMap<>();
+        result.put("id", order.id); result.put("poNumber", order.poNumber);
+        result.put("supplierId", order.supplierId); result.put("status", order.status);
+        result.put("expectedDate", order.expectedDate); result.put("notes", order.notes);
+        result.put("totalAmount", order.totalAmount); result.put("createdAt", order.createdAt);
+        result.put("items", lines.findByPurchaseOrderIdOrderByIdAsc(order.id));
+        return result;
+    }
+    private ErpPurchaseOrder requireOrder(Long id) {
+        return orders.findById(id).orElseThrow(() -> missing("Purchase order not found"));
+    }
+    private BigDecimal positive(BigDecimal value, String label) {
+        if (value == null || value.signum() <= 0 || value.scale() > 3 || value.precision() > 14)
+            throw bad(label + " must be positive with at most 3 decimal places");
+        return value;
+    }
+    private BigDecimal nonNegative(BigDecimal value, String label) {
+        if (value == null || value.signum() < 0 || value.scale() > 2 || value.precision() > 14)
+            throw bad(label + " must be non-negative with at most 2 decimal places");
+        return value;
+    }
+    private ResponseStatusException bad(String message) { return new ResponseStatusException(HttpStatus.BAD_REQUEST, message); }
+    private ResponseStatusException missing(String message) { return new ResponseStatusException(HttpStatus.NOT_FOUND, message); }
+    private ResponseStatusException conflict(String message) { return new ResponseStatusException(HttpStatus.CONFLICT, message); }
+
+    public static class CreatePurchaseOrder {
+        public Long supplierId;
+        public LocalDate expectedDate;
+        public String notes;
+        public List<PurchaseItem> items;
+    }
+    public static class PurchaseItem {
+        public Long materialId;
+        public BigDecimal quantity;
+        public BigDecimal unitCost;
+    }
+    public static class ReceiveItem {
+        public Long lineId;
+        public BigDecimal quantity;
+    }
+}
