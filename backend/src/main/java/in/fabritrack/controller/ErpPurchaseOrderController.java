@@ -64,12 +64,13 @@ public class ErpPurchaseOrderController {
   ErpPurchaseOrder order=requireOrder(id);
   if("CANCELLED".equals(order.status))throw conflict("Cancelled purchase order cannot be paid");
   if(request.amount==null||request.amount.signum()<=0||request.amount.scale()>2||request.amount.precision()>14)throw bad("Payment must be positive with at most 2 decimal places");
-  if(order.paidAmount.add(request.amount).compareTo(order.totalAmount)>0)throw conflict("Payment exceeds purchase order outstanding amount");
+  BigDecimal alreadyPaid=order.paidAmount==null?BigDecimal.ZERO:order.paidAmount;
+  if(alreadyPaid.add(request.amount).compareTo(order.totalAmount)>0)throw conflict("Payment exceeds purchase order outstanding amount");
   String method=paymentMethod(request.paymentMethod);
   LocalDate date=request.paymentDate==null?LocalDate.now():request.paymentDate;
   if(date.isAfter(LocalDate.now()))throw bad("Payment date cannot be in the future");
   ErpSupplier supplier=suppliers.findById(order.supplierId).orElseThrow(()->missing("Supplier not found"));
-  order.paidAmount=order.paidAmount.add(request.amount).setScale(2,RoundingMode.HALF_UP);
+  order.paidAmount=alreadyPaid.add(request.amount).setScale(2,RoundingMode.HALF_UP);
   order.paymentStatus=order.paidAmount.compareTo(order.totalAmount)==0?"PAID":"PARTIALLY_PAID";
   orders.save(order);
   ErpCashTransaction tx=new ErpCashTransaction();tx.direction="OUT";tx.sourceType="PURCHASE_ORDER";tx.sourceId=order.id;
@@ -87,7 +88,7 @@ public class ErpPurchaseOrderController {
  private Map<String,Object> view(ErpPurchaseOrder order){
   Map<String,Object> result=new LinkedHashMap<>();result.put("id",order.id);result.put("poNumber",order.poNumber);result.put("supplierId",order.supplierId);
   result.put("status",order.status);result.put("expectedDate",order.expectedDate);result.put("notes",order.notes);result.put("totalAmount",order.totalAmount);
-  result.put("paidAmount",order.paidAmount);result.put("paymentStatus",order.paymentStatus);result.put("outstandingAmount",order.totalAmount.subtract(order.paidAmount));
+  BigDecimal paid=order.paidAmount==null?BigDecimal.ZERO:order.paidAmount;result.put("paidAmount",paid);result.put("paymentStatus",order.paymentStatus==null?(paid.signum()==0?"UNPAID":"PARTIALLY_PAID"):order.paymentStatus);result.put("outstandingAmount",order.totalAmount.subtract(paid));
   result.put("createdAt",order.createdAt);result.put("items",lines.findByPurchaseOrderIdOrderByIdAsc(order.id));return result;
  }
  private ErpPurchaseOrder requireOrder(Long id){return orders.findById(id).orElseThrow(()->missing("Purchase order not found"));}
