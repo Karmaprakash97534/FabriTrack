@@ -35,6 +35,8 @@ public class ErpFinishedGoodsController {
                 || request.quantity.scale()>3 || request.quantity.precision()>14)
             throw bad("Product code and positive quantity (up to 3 decimal places) are required");
         String code=request.productCode.trim().toUpperCase(Locale.ROOT);
+        if (!code.matches("[A-Z0-9._-]{2,60}"))
+            throw bad("Invalid product code");
         BigDecimal alreadyReceived=finishedGoods.findByProductionOrderIdOrderByCreatedAtDesc(orderId).stream()
                 .filter(x->"RECEIPT".equals(x.movementType))
                 .map(x->x.quantityDelta).reduce(BigDecimal.ZERO,BigDecimal::add);
