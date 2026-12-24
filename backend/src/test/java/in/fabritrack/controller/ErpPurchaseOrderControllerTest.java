@@ -20,6 +20,7 @@ class ErpPurchaseOrderControllerTest {
     private ErpMaterialRepository materials;
     private ErpStockMovementRepository movements;
     private ErpPurchaseOrderController controller;
+    private ErpCashTransactionRepository cashTransactions;
 
     @BeforeEach void setUp() {
         orders=mock(ErpPurchaseOrderRepository.class);
@@ -27,7 +28,9 @@ class ErpPurchaseOrderControllerTest {
         suppliers=mock(ErpSupplierRepository.class);
         materials=mock(ErpMaterialRepository.class);
         movements=mock(ErpStockMovementRepository.class);
+        cashTransactions=mock(ErpCashTransactionRepository.class);
         controller=new ErpPurchaseOrderController(orders,lines,suppliers,materials,movements);
+        controller.setCashTransactions(cashTransactions);
     }
 
     @Test void receivingGoodsCreatesStockReceiptAndUpdatesOrderStatus() {
@@ -79,4 +82,29 @@ class ErpPurchaseOrderControllerTest {
         assertEquals(HttpStatus.CONFLICT,error.getStatusCode());
         verify(orders,never()).save(any());
     }
+    @Test void supplierPaymentUpdatesOrderAndCashBook() {
+        ErpPurchaseOrder order=new ErpPurchaseOrder(); order.id=12L; order.poNumber="PO-PAY"; order.supplierId=5L;
+        order.totalAmount=new BigDecimal("1000.00"); order.paidAmount=BigDecimal.ZERO;
+        ErpSupplier supplier=new ErpSupplier(); supplier.id=5L; supplier.name="Steel Supplier";
+        when(orders.findById(12L)).thenReturn(Optional.of(order));
+        when(suppliers.findById(5L)).thenReturn(Optional.of(supplier));
+        when(orders.save(any())).thenAnswer(i->i.getArgument(0));
+        ErpPurchaseOrderController.SupplierPayment payment=new ErpPurchaseOrderController.SupplierPayment();
+        payment.amount=new BigDecimal("250.00"); payment.paymentMethod="UPI"; payment.reference="UPI-123";
+        controller.paySupplier(12L,payment);
+        assertEquals(new BigDecimal("250.00"),order.paidAmount);
+        assertEquals("PARTIALLY_PAID",order.paymentStatus);
+        verify(cashTransactions).save(argThat(tx->"OUT".equals(tx.direction)&&"PURCHASE_ORDER".equals(tx.sourceType)
+          &&"Steel Supplier".equals(tx.counterparty)&&tx.amount.compareTo(new BigDecimal("250.00"))==0&&"UPI".equals(tx.paymentMethod)));
+    }
+    @Test void rejectsSupplierPaymentAboveOutstanding() {
+        ErpPurchaseOrder order=new ErpPurchaseOrder(); order.id=12L; order.supplierId=5L;
+        order.totalAmount=new BigDecimal("100.00"); order.paidAmount=new BigDecimal("80.00");
+        when(orders.findById(12L)).thenReturn(Optional.of(order));
+        ErpPurchaseOrderController.SupplierPayment payment=new ErpPurchaseOrderController.SupplierPayment();
+        payment.amount=new BigDecimal("30.00");
+        assertEquals(HttpStatus.CONFLICT,assertThrows(ResponseStatusException.class,()->controller.paySupplier(12L,payment)).getStatusCode());
+        verify(cashTransactions,never()).save(any());
+    }
+
 }
