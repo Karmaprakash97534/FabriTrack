@@ -47,7 +47,7 @@ public class ErpController {
  }
  @PostMapping("/materials/{id}/movements") @ResponseStatus(HttpStatus.CREATED) @Transactional
  public Map<String,Object> recordMovement(@PathVariable Long id,@RequestBody Map<String,String> b){
-  ErpMaterial m=materials.findById(id).orElseThrow(()->missing("Material not found"));
+  ErpMaterial m=materials.findByIdForUpdate(id).orElseThrow(()->missing("Material not found"));
   BigDecimal q;try{q=new BigDecimal(b.getOrDefault("quantity",""));}catch(Exception e){throw bad("Enter a valid quantity");}
   if(q.signum()<=0||q.scale()>3||q.precision()>14)throw bad("Quantity must be positive with at most 3 decimal places");
   String type=normalize(b.getOrDefault("movementType",""),Set.of("RECEIPT","ISSUE","ADJUSTMENT"),"movement type");

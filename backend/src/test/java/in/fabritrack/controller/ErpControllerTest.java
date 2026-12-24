@@ -83,7 +83,7 @@ class ErpControllerTest {
         ErpMaterial material = new ErpMaterial();
         material.id = 7L;
         material.openingStock = new BigDecimal("2.000");
-        when(materials.findById(7L)).thenReturn(Optional.of(material));
+        when(materials.findByIdForUpdate(7L)).thenReturn(Optional.of(material));
         when(movements.findByMaterialIdOrderByCreatedAtDesc(7L)).thenReturn(List.of());
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
@@ -101,7 +101,7 @@ class ErpControllerTest {
         ErpMaterial material = new ErpMaterial();
         material.id = 8L;
         material.openingStock = new BigDecimal("1.000");
-        when(materials.findById(8L)).thenReturn(Optional.of(material));
+        when(materials.findByIdForUpdate(8L)).thenReturn(Optional.of(material));
         when(movements.findByMaterialIdOrderByCreatedAtDesc(8L)).thenReturn(List.of());
 
         controller.recordMovement(8L, Map.of(
