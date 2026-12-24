@@ -48,17 +48,18 @@ public class SecurityConfig {
             @Value("${ACCOUNTANT_USERNAME:}") String accountantUsername,
             @Value("${ACCOUNTANT_PASSWORD:}") String accountantPassword,
             PasswordEncoder encoder) {
+        String normalizedAdminUsername = normalizeUsername(adminUsername, "ADMIN_USERNAME");
         if (adminPassword == null || adminPassword.isBlank()) {
             throw new IllegalStateException("ADMIN_PASSWORD environment variable must be set before starting FabriTrack.");
         }
         List<UserDetails> users = new ArrayList<>();
-        users.add(User.withUsername(adminUsername).password(encoder.encode(adminPassword)).roles("ADMIN").build());
+        users.add(User.withUsername(normalizedAdminUsername).password(encoder.encode(adminPassword)).roles("ADMIN").build());
         addRoleUser(users, storekeeperUsername, storekeeperPassword, "STOREKEEPER", encoder);
         addRoleUser(users, productionManagerUsername, productionManagerPassword, "PRODUCTION_MANAGER", encoder);
         addRoleUser(users, accountantUsername, accountantPassword, "ACCOUNTANT", encoder);
         Set<String> usernames = new HashSet<>();
         for (UserDetails user : users) {
-            if (!usernames.add(user.getUsername().toLowerCase(java.util.Locale.ROOT))) {
+            if (!usernames.add(user.getUsername().trim().toLowerCase(java.util.Locale.ROOT))) {
                 throw new IllegalStateException("ERP login usernames must be unique.");
             }
         }
@@ -73,7 +74,19 @@ public class SecurityConfig {
         if (!hasUsername || !hasPassword) {
             throw new IllegalStateException(role + " login requires both username and password environment variables.");
         }
-        users.add(User.withUsername(username.trim()).password(encoder.encode(password)).roles(role).build());
+        users.add(User.withUsername(normalizeUsername(username, role + "_USERNAME"))
+            .password(encoder.encode(password)).roles(role).build());
+    }
+
+    private String normalizeUsername(String username, String propertyName) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalStateException(propertyName + " environment variable must be set and non-blank.");
+        }
+        String normalized = username.trim();
+        if (normalized.length() > 80 || normalized.chars().anyMatch(Character::isWhitespace)) {
+            throw new IllegalStateException(propertyName + " must be at most 80 characters and contain no internal whitespace.");
+        }
+        return normalized;
     }
 
     @Bean
