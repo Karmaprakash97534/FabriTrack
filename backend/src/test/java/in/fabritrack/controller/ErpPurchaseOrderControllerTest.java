@@ -71,6 +71,39 @@ class ErpPurchaseOrderControllerTest {
         verify(movements,never()).save(any());
     }
 
+    @Test void partialReceiptKeepsOrderPartiallyReceivedAndDoesNotOverReceive() {
+        ErpPurchaseOrder order=new ErpPurchaseOrder(); order.id=9L; order.poNumber="PO-PARTIAL"; order.status="ORDERED";
+        ErpPurchaseOrderLine line=new ErpPurchaseOrderLine(); line.id=4L; line.purchaseOrderId=9L;
+        line.materialId=2L; line.orderedQuantity=new BigDecimal("10.000"); line.receivedQuantity=new BigDecimal("2.000");
+        ErpMaterial material=new ErpMaterial(); material.id=2L;
+        when(orders.findByIdForUpdate(9L)).thenReturn(Optional.of(order));
+        when(lines.findById(4L)).thenReturn(Optional.of(line));
+        when(materials.findByIdForUpdate(2L)).thenReturn(Optional.of(material));
+        when(lines.findByPurchaseOrderIdOrderByIdAsc(9L)).thenReturn(List.of(line));
+        when(orders.save(any())).thenAnswer(i->i.getArgument(0));
+        when(lines.save(any())).thenAnswer(i->i.getArgument(0));
+
+        ErpPurchaseOrderController.ReceiveItem request=new ErpPurchaseOrderController.ReceiveItem();
+        request.lineId=4L; request.quantity=new BigDecimal("3.000");
+        controller.receive(9L,request);
+
+        assertEquals("PARTIALLY_RECEIVED",order.status);
+        assertEquals(new BigDecimal("5.000"),line.receivedQuantity);
+        verify(movements).save(any(ErpStockMovement.class));
+    }
+
+    @Test void cancelledPurchaseOrderCannotReceiveGoods() {
+        ErpPurchaseOrder order=new ErpPurchaseOrder(); order.id=9L; order.status="CANCELLED";
+        when(orders.findByIdForUpdate(9L)).thenReturn(Optional.of(order));
+        ErpPurchaseOrderController.ReceiveItem request=new ErpPurchaseOrderController.ReceiveItem();
+        request.lineId=4L; request.quantity=BigDecimal.ONE;
+
+        ResponseStatusException error=assertThrows(ResponseStatusException.class,()->controller.receive(9L,request));
+
+        assertEquals(HttpStatus.CONFLICT,error.getStatusCode());
+        verify(movements,never()).save(any());
+    }
+
     @Test void preventsCancellingPurchaseOrderAfterPartialReceipt() {
         ErpPurchaseOrder order=new ErpPurchaseOrder(); order.id=9L;
         ErpPurchaseOrderLine line=new ErpPurchaseOrderLine(); line.receivedQuantity=BigDecimal.ONE;
