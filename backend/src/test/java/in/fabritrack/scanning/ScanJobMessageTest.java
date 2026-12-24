@@ -60,6 +60,18 @@ class ScanJobMessageTest {
     }
 
     @Test
+    void rejectsDotObjectKeySegment() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ScanJobMessage(1, eventId, 42L, "docs/./file.pdf", "version-1", createdAt));
+    }
+
+    @Test
+    void rejectsNegativeDocumentId() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ScanJobMessage(1, eventId, 42L * -1, "docs/file.pdf", "version-1", createdAt));
+    }
+
+    @Test
     void rejectsEmptyObjectKeySegment() {
         assertThrows(IllegalArgumentException.class, () ->
                 new ScanJobMessage(1, eventId, 42L, "docs//file.pdf", "version-1", createdAt));
