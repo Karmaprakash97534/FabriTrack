@@ -65,8 +65,8 @@ public class ErpWorkerAttendanceController {
     @GetMapping("/payroll-summary")
     public Map<String,Object> payroll(@RequestParam LocalDate from, @RequestParam LocalDate to) {
         if(from==null || to==null || from.isAfter(to)) throw bad("Valid from and to dates are required");
-        List<ErpWorkerAttendance> rows=attendance.findAll().stream()
-                .filter(x->!x.attendanceDate.isBefore(from)&&!x.attendanceDate.isAfter(to)).toList();
+        List<ErpWorkerAttendance> rows=attendance
+                .findByAttendanceDateBetweenOrderByAttendanceDateAscWorkerIdAsc(from,to);
         BigDecimal wages=rows.stream().map(x->x.earnedWage).reduce(BigDecimal.ZERO,BigDecimal::add);
         long present=rows.stream().filter(x->"PRESENT".equals(x.status)).count();
         long halfDay=rows.stream().filter(x->"HALF_DAY".equals(x.status)).count();
