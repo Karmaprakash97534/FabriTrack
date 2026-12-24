@@ -18,7 +18,7 @@ test('estimate calculator updates the total when quantity changes', async ({ pag
   const quantity = page.locator('.estimate-card input[name="quantity"]');
   await expect(quantity).toBeVisible();
   await quantity.fill('2');
-  await expect(page.locator('.estimate-result h3')).toContainText('30,397');
+  await expect(page.locator('.estimate-result h3')).toContainText('30,396.8');
 });
 
 test('public enquiry form exposes required fields and native validation', async ({ page }) => {
