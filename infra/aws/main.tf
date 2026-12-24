@@ -174,16 +174,15 @@ data "aws_iam_policy_document" "document_scan_worker" {
       "sqs:ChangeMessageVisibility",
       "sqs:GetQueueAttributes"
     ]
-    resources = [
-      aws_sqs_queue.document_scan.arn,
-      aws_sqs_queue.document_scan_dlq.arn
-    ]
+    # The worker consumes only the active scan queue. DLQ inspection/redrive
+    # belongs to a separately authorized operator role.
+    resources = [aws_sqs_queue.document_scan.arn]
   }
 
   statement {
-    sid       = "ReadSourceDocuments"
+    sid       = "ReadExactDocumentVersions"
     effect    = "Allow"
-    actions   = ["s3:GetObject"]
+    actions   = ["s3:GetObjectVersion"]
     resources = ["${aws_s3_bucket.documents.arn}/*"]
   }
 }
