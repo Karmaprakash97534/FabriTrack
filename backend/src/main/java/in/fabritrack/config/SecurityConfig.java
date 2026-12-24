@@ -103,7 +103,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/landing.js", "/site.css", "/style.css",
+                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/demo", "/landing.js", "/site.css", "/style.css",
                     "/favicon.ico", "/favicon.svg", "/assets/**", "/images/**", "/privacy.html", "/terms.html", "/login.html", "/customer.html",
                     "/customer.js", "/error", "/csrf", "/robots.txt", "/sitemap.xml").permitAll()
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
