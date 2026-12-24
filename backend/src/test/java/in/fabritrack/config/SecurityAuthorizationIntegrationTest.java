@@ -143,4 +143,27 @@ class SecurityAuthorizationIntegrationTest {
             .andExpect(jsonPath("$[0].requestPath").value("/api/erp/materials"))
             .andExpect(jsonPath("$[0].responseStatus").value(400));
     }
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void adminCanCreateAndListDatabaseBackedErpUsersWithoutExposingPassword() throws Exception {
+        mvc.perform(post("/api/erp/users")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"qa-operator\",\"password\":\"strong-test-password\",\"role\":\"STOREKEEPER\"}"))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.username").value("qa-operator"))
+            .andExpect(jsonPath("$.role").value("STOREKEEPER"))
+            .andExpect(jsonPath("$.passwordHash").doesNotExist());
+
+        mvc.perform(get("/api/erp/users"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[?(@.username == 'qa-operator')]").exists());
+    }
+
+    @Test
+    @WithMockUser(username = "storekeeper", roles = "STOREKEEPER")
+    void nonAdminCannotManageErpUsers() throws Exception {
+        mvc.perform(get("/api/erp/users"))
+            .andExpect(status().isForbidden());
+    }
+
 }
