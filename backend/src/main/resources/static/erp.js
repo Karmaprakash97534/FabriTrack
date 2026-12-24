@@ -76,4 +76,63 @@ $('mrpForm').addEventListener('submit',async e=>{
 async function refreshAll(){await refresh()}
 $('erpRefresh').removeEventListener('click',refresh);$('erpRefresh').addEventListener('click',refreshAll);
 const originalRefresh=refresh;refresh=async function(){await originalRefresh();await refreshPurchasing()};
+
+let workers=[];
+function refreshProductionSelectors(){
+ const active=orders.filter(x=>!['COMPLETED','CANCELLED'].includes(x.status));
+ const label=x=>x.orderNumber+' · '+x.productName+' ('+x.status+')';
+ ['cuttingOrder','qualityOrder','attendanceOrder','finishedGoodsOrder'].forEach(id=>{
+  const el=$(id),old=el.value,optional=id==='attendanceOrder';
+  el.replaceChildren(new Option(optional?'Not linked':'Select order',''));
+  active.forEach(x=>el.add(new Option(label(x),x.id)));
+  if(old)el.value=old;
+ });
+ fillSelect('attendanceWorker',workers,x=>x.fullName+' · '+(x.trade||'Worker'));
+ fillSelect('cuttingMaterial',materials,x=>x.sku+' · '+x.name);
+}
+async function refreshManufacturingExtras(){
+ try{
+  const [fg,w]=await Promise.all([call('/finished-goods'),call('/workers')]);
+  workers=w;refreshProductionSelectors();
+  $('finishedGoodsTable').innerHTML=table(fg,[['Product code',x=>x.productCode],['Product',x=>x.productName],['Business unit',x=>x.businessUnit],['Available quantity',x=>x.quantity+' '+x.unit]]);
+ }catch(e){console.error('Manufacturing extras refresh:',e)}
+}
+$('cuttingForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f)),id=x.orderId;delete x.orderId;
+ x.materialId=Number(x.materialId);x.inputQuantity=Number(x.inputQuantity);x.usableQuantity=Number(x.usableQuantity);
+ try{await call('/production-orders/'+id+'/cutting-records',{method:'POST',body:JSON.stringify(x)});f.reset();msg('cuttingMsg','Cutting record saved; input stock issued.');await refresh();await refreshManufacturingExtras();}catch(err){msg('cuttingMsg',err.message,false)}
+});
+$('cuttingOrder').addEventListener('change',async e=>{
+ const id=e.target.value;if(!id){$('cuttingTable').innerHTML='';return}
+ try{const rows=await call('/production-orders/'+id+'/cutting-records');$('cuttingTable').innerHTML=table(rows,[['Material ID',x=>x.materialId],['Input',x=>x.inputQuantity+' '+x.unit],['Usable',x=>x.usableQuantity],['Wastage',x=>x.wastageQuantity],['Date',x=>x.createdAt]])}catch(err){$('cuttingTable').textContent=err.message}
+});
+$('qualityForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f)),id=x.orderId;delete x.orderId;
+ for(const k of ['inspectedQuantity','acceptedQuantity','rejectedQuantity'])x[k]=Number(x[k]);
+ try{await call('/production-orders/'+id+'/quality-inspections',{method:'POST',body:JSON.stringify(x)});f.reset();msg('qualityMsg','Quality inspection recorded.');const rows=await call('/production-orders/'+id+'/quality-inspections');$('qualityTable').innerHTML=table(rows,[['Inspection',x=>x.inspectionNumber],['Date',x=>x.inspectionDate],['Inspected',x=>x.inspectedQuantity],['Accepted',x=>x.acceptedQuantity],['Rejected',x=>x.rejectedQuantity],['Outcome',x=>x.outcome]])}catch(err){msg('qualityMsg',err.message,false)}
+});
+$('qualityOrder').addEventListener('change',async e=>{
+ const id=e.target.value;if(!id){$('qualityTable').innerHTML='';return}
+ try{const rows=await call('/production-orders/'+id+'/quality-inspections');$('qualityTable').innerHTML=table(rows,[['Inspection',x=>x.inspectionNumber],['Date',x=>x.inspectionDate],['Inspected',x=>x.inspectedQuantity],['Accepted',x=>x.acceptedQuantity],['Rejected',x=>x.rejectedQuantity],['Outcome',x=>x.outcome]])}catch(err){$('qualityTable').textContent=err.message}
+});
+$('attendanceForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f));
+ x.workerId=Number(x.workerId);x.productionOrderId=x.productionOrderId?Number(x.productionOrderId):null;x.dailyWage=Number(x.dailyWage);
+ try{await call('/attendance',{method:'POST',body:JSON.stringify(x)});msg('attendanceMsg','Attendance saved.');f.reset();}catch(err){msg('attendanceMsg',err.message,false)}
+});
+$('attendanceDateForm').addEventListener('submit',async e=>{
+ e.preventDefault();const date=new FormData(e.currentTarget).get('date');
+ try{const rows=await call('/attendance/date/'+date);$('attendanceTable').innerHTML=table(rows,[['Worker ID',x=>x.workerId],['Status',x=>x.status],['Daily wage ₹',x=>x.dailyWage],['Earned ₹',x=>x.earnedWage],['Production order',x=>x.productionOrderId],['Notes',x=>x.notes]])}catch(err){$('attendanceTable').textContent=err.message}
+});
+$('payrollForm').addEventListener('submit',async e=>{
+ e.preventDefault();const x=Object.fromEntries(new FormData(e.currentTarget));
+ try{const r=await call('/attendance/payroll-summary?from='+encodeURIComponent(x.from)+'&to='+encodeURIComponent(x.to));
+ $('payrollResult').innerHTML='<p>Attendance entries: <b>'+esc(r.attendanceEntries)+'</b></p><p>Present: '+esc(r.presentEntries)+' · Half day: '+esc(r.halfDayEntries)+' · Absent: '+esc(r.absentEntries)+'</p><p>Total earned wages: <b>₹'+esc(r.totalEarnedWages)+'</b></p>'}catch(err){$('payrollResult').textContent=err.message}
+});
+$('finishedGoodsForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f)),id=x.orderId;delete x.orderId;x.quantity=Number(x.quantity);
+ try{await call('/production-orders/'+id+'/finished-goods',{method:'POST',body:JSON.stringify(x)});f.reset();msg('finishedGoodsMsg','Finished goods received into inventory.');await refreshManufacturingExtras()}catch(err){msg('finishedGoodsMsg',err.message,false)}
+});
+
+const baseRefresh=refresh;refresh=async function(){await baseRefresh();await refreshManufacturingExtras()};
 token().then(refreshAll);
