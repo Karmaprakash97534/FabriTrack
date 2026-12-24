@@ -91,3 +91,34 @@
 ## Explicit non-goals
 
 This review does not create migrations, add a worker, connect to SQS/S3/ClamAV, apply Terraform, enable S3, merge the draft PR, or deploy any environment.
+
+
+## Additional implementation finding: scanner socket timeout is not a total scan deadline
+
+The current ClamAV adapter applies a connect timeout and Java socket read timeout.
+The read timeout bounds waiting for the scanner's reply, but it does not impose a
+total wall-clock deadline on the complete scan and does not bound blocking socket
+writes while streaming chunks to the daemon. A stalled or overloaded scanner
+connection could therefore hold a worker thread longer than the intended scan
+budget. The current adapter is also an in-process client, not an isolated worker;
+its presence does not provide worker-level CPU, memory, or temporary-disk limits.
+
+Before connecting this adapter to queue consumption:
+- Add a worker-enforced end-to-end deadline covering S3 read, stream transfer,
+  ClamAV processing, result persistence, and message acknowledgement.
+- Ensure a timeout cancels/closes the underlying S3 and socket streams and releases
+  temporary resources; do not rely only on interrupting a future if the I/O call
+  is not interruptible.
+- Bound concurrent scans and queue prefetch so a slow scanner cannot exhaust
+  threads, sockets, or memory.
+- Set the SQS visibility/extension policy from the measured maximum processing
+  deadline plus result-persistence margin; keep the redrive policy bounded.
+- Test a daemon that accepts a connection but stops reading, a daemon that reads
+  the full stream but never replies, and a slow S3 source. Assert each attempt
+  terminates within the configured deadline, releases resources, and never
+  produces CLEAN.
+
+The current scanner tests cover connect/read failures and protocol bounds, but
+they do not establish an end-to-end worker deadline or cancellation behavior.
+No worker, queue consumer, timeout implementation, or runtime setting was
+changed by this review.
