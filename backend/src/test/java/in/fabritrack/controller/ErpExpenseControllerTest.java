@@ -35,11 +35,13 @@ class ErpExpenseControllerTest {
  @Test void summarizesSalesExpensesAndOutstandingBalances(){
   LocalDate from=LocalDate.of(2026,1,1),to=LocalDate.of(2026,1,31);
   ErpExpense e=new ErpExpense(); e.category="LABOUR";e.amount=new BigDecimal("300.00");e.paidAmount=new BigDecimal("200.00");
-  ErpInvoice invoice=new ErpInvoice();invoice.totalAmount=new BigDecimal("1000.00");invoice.paidAmount=new BigDecimal("600.00");
+  ErpInvoice invoice=new ErpInvoice();invoice.taxableAmount=new BigDecimal("1000.00");invoice.totalAmount=new BigDecimal("1180.00");invoice.paidAmount=new BigDecimal("600.00");
   when(expenses.findByExpenseDateBetweenOrderByExpenseDateAsc(from,to)).thenReturn(List.of(e));
   when(invoices.findByInvoiceDateBetweenOrderByInvoiceDateAsc(from,to)).thenReturn(List.of(invoice));
   Map<String,Object> summary=controller.summary(from,to);
-  assertEquals(new BigDecimal("1000.00"),summary.get("invoicedSales"));
+  assertEquals(new BigDecimal("1000.00"),summary.get("invoicedSalesExcludingGst"));
+  assertEquals(new BigDecimal("180.00"),summary.get("gstCharged"));
+  assertEquals(new BigDecimal("1180.00"),summary.get("grossInvoiceTotal"));
   assertEquals(new BigDecimal("600.00"),summary.get("customerCollections"));
   assertEquals(new BigDecimal("300.00"),summary.get("totalExpenses"));
   assertEquals(new BigDecimal("100.00"),summary.get("outstandingExpenses"));
