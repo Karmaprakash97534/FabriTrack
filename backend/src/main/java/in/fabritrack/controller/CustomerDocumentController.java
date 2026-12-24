@@ -20,6 +20,7 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -63,10 +64,9 @@ public class CustomerDocumentController {
         if (extension == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only PDF, PNG and JPEG files are allowed");
 
-        Object sizeValue = body.get("sizeBytes");
-        if (!(sizeValue instanceof Number) || ((Number) sizeValue).longValue() < 1
-                || ((Number) sizeValue).longValue() > MAX_FILE_BYTES)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File size must be between 1 byte and 10 MB");
+        Long sizeBytes = parseSizeBytes(body.get("sizeBytes"));
+        if (sizeBytes == null || sizeBytes < 1 || sizeBytes > MAX_FILE_BYTES)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File size must be a whole number between 1 byte and 10 MB");
 
         String originalName = safeFileName(String.valueOf(body.getOrDefault("fileName", "document." + extension)));
         String key = "customers/" + customerId + "/projects/" + projectId + "/" + UUID.randomUUID() + "." + extension;
@@ -76,7 +76,7 @@ public class CustomerDocumentController {
         document.objectKey = key;
         document.originalFileName = originalName;
         document.contentType = contentType;
-        document.expectedSizeBytes = ((Number) sizeValue).longValue();
+        document.expectedSizeBytes = sizeBytes;
         document.scanStatus = DocumentScanStatus.PENDING_UPLOAD;
         documents.save(document);
 
@@ -160,6 +160,15 @@ public class CustomerDocumentController {
         String url = presigner.presignGetObject(GetObjectPresignRequest.builder()
                 .signatureDuration(Duration.ofMinutes(5)).getObjectRequest(get).build()).url().toString();
         return Map.of("downloadUrl", url, "expiresInSeconds", 300);
+    }
+
+    private Long parseSizeBytes(Object value) {
+        if (!(value instanceof Number number)) return null;
+        try {
+            return new BigDecimal(number.toString()).longValueExact();
+        } catch (NumberFormatException | ArithmeticException ex) {
+            return null;
+        }
     }
 
     private boolean isCompletionAlreadyProcessed(DocumentScanStatus status) {
