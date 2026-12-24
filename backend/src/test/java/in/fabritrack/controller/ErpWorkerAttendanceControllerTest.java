@@ -90,4 +90,45 @@ class ErpWorkerAttendanceControllerTest {
         verify(attendance).findByAttendanceDateBetweenOrderByAttendanceDateAscWorkerIdAsc(from,to);
         verify(attendance,never()).findAll();
     }
+    @Test void rejectsUnsupportedAttendanceStatus() {
+        Worker worker=new Worker(); worker.id=3L;
+        when(workers.findById(3L)).thenReturn(Optional.of(worker));
+        var request=new ErpWorkerAttendanceController.AttendanceRequest();
+        request.workerId=3L; request.attendanceDate=LocalDate.now();
+        request.status="HOLIDAY"; request.dailyWage=new BigDecimal("850.00");
+        assertThrows(ResponseStatusException.class,()->controller.mark(request));
+        verify(attendance,never()).save(any());
+    }
+
+    @Test void rejectsNegativeDailyWage() {
+        Worker worker=new Worker(); worker.id=3L;
+        when(workers.findById(3L)).thenReturn(Optional.of(worker));
+        var request=new ErpWorkerAttendanceController.AttendanceRequest();
+        request.workerId=3L; request.attendanceDate=LocalDate.now();
+        request.status="PRESENT"; request.dailyWage=new BigDecimal("-1.00");
+        assertThrows(ResponseStatusException.class,()->controller.mark(request));
+        verify(attendance,never()).save(any());
+    }
+
+    @Test void rejectsDailyWageWithMoreThanTwoDecimalPlaces() {
+        Worker worker=new Worker(); worker.id=3L;
+        when(workers.findById(3L)).thenReturn(Optional.of(worker));
+        var request=new ErpWorkerAttendanceController.AttendanceRequest();
+        request.workerId=3L; request.attendanceDate=LocalDate.now();
+        request.status="PRESENT"; request.dailyWage=new BigDecimal("850.001");
+        assertThrows(ResponseStatusException.class,()->controller.mark(request));
+        verify(attendance,never()).save(any());
+    }
+
+    @Test void rejectsAttendanceNotesLongerThan500Characters() {
+        Worker worker=new Worker(); worker.id=3L;
+        when(workers.findById(3L)).thenReturn(Optional.of(worker));
+        when(attendance.existsByWorkerIdAndAttendanceDate(eq(3L),any())).thenReturn(false);
+        var request=new ErpWorkerAttendanceController.AttendanceRequest();
+        request.workerId=3L; request.attendanceDate=LocalDate.now();
+        request.status="PRESENT"; request.dailyWage=new BigDecimal("850.00");
+        request.notes="x".repeat(501);
+        assertThrows(ResponseStatusException.class,()->controller.mark(request));
+        verify(attendance,never()).save(any());
+    }
 }
