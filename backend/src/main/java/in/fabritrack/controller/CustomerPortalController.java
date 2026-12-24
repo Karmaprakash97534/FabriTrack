@@ -122,6 +122,27 @@ public class CustomerPortalController {
         return quotations.findByCustomerIdOrderByCreatedAtDesc(currentCustomer(session).id);
     }
 
+    @PostMapping("/quotations/{id}/decision")
+    public Quotation decideOnQuotation(@PathVariable Long id, @RequestBody Map<String,String> body,
+            HttpSession session) {
+        Customer customer = currentCustomer(session);
+        Quotation quotation = quotations.findById(id).orElseThrow(
+            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found"));
+        if (!Objects.equals(quotation.customerId, customer.id))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found");
+
+        String decision = clean(body.get("decision")).toUpperCase(Locale.ROOT);
+        if (!Set.of("APPROVED", "REJECTED").contains(decision))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Decision must be APPROVED or REJECTED");
+        if (!"SENT".equalsIgnoreCase(quotation.status))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Only sent quotations can be approved or rejected");
+
+        quotation.status = decision;
+        return quotations.save(quotation);
+    }
+
 
     @GetMapping("/payments")
     public List<Map<String,Object>> myPayments(HttpSession session) {
