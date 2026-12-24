@@ -1,0 +1,34 @@
+package in.fabritrack.controller;
+
+import in.fabritrack.service.ErpAiHealthService;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestClientException;
+
+@RestController
+@RequestMapping("/api/erp/ai")
+public class ErpAiHealthController {
+    private final ErpAiHealthService aiHealth;
+
+    public ErpAiHealthController(ErpAiHealthService aiHealth) {
+        this.aiHealth = aiHealth;
+    }
+
+    @GetMapping("/health")
+    public ResponseEntity<?> health() {
+        try {
+            Map<?, ?> result = aiHealth.checkHealth();
+            return ResponseEntity.ok(result);
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("status", "unavailable", "message", "AI service is not configured"));
+        } catch (RestClientException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(Map.of("status", "unavailable", "message", "AI service could not be reached"));
+        }
+    }
+}
