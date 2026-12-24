@@ -1,6 +1,7 @@
 package in.fabritrack.controller;
 import in.fabritrack.model.*;
 import in.fabritrack.repo.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +16,9 @@ public class ErpInvoiceController {
  private static final Set<BigDecimal> GST_RATES=Set.of(new BigDecimal("0.00"),new BigDecimal("5.00"),new BigDecimal("12.00"),new BigDecimal("18.00"),new BigDecimal("28.00"));
  private final ErpDispatchRepository dispatches;
  private final ErpInvoiceRepository invoices;
+ private ErpCashTransactionRepository cashTransactions;
  public ErpInvoiceController(ErpDispatchRepository dispatches,ErpInvoiceRepository invoices){this.dispatches=dispatches;this.invoices=invoices;}
+ @Autowired public void setCashTransactions(ErpCashTransactionRepository repo){this.cashTransactions=repo;}
 
  @PostMapping("/dispatches/{dispatchId}/invoices")
  @ResponseStatus(HttpStatus.CREATED)
@@ -64,7 +67,14 @@ public class ErpInvoiceController {
    throw conflict("Payment cannot exceed invoice outstanding amount");
   invoice.paidAmount=invoice.paidAmount.add(request.amount).setScale(2,RoundingMode.HALF_UP);
   invoice.paymentStatus=invoice.paidAmount.compareTo(invoice.totalAmount)==0?"PAID":"PARTIALLY_PAID";
-  return invoices.save(invoice);
+  ErpInvoice saved=invoices.save(invoice);
+  LocalDate date=request.paymentDate==null?LocalDate.now():request.paymentDate;
+  if(date.isAfter(LocalDate.now()))throw bad("Payment date cannot be in the future");
+  ErpCashTransaction tx=new ErpCashTransaction();tx.direction="IN";tx.sourceType="INVOICE";tx.sourceId=invoice.id;
+  tx.counterparty=invoice.customerName;tx.description="Customer payment for "+invoice.invoiceNumber;
+  tx.amount=request.amount.setScale(2,RoundingMode.HALF_UP);tx.paymentMethod=paymentMethod(request.paymentMethod);
+  tx.transactionDate=date;tx.reference=trim(request.reference,80);cashTransactions.save(tx);
+  return saved;
  }
  @GetMapping("/invoices") public List<ErpInvoice> all(){return invoices.findAll();}
  @GetMapping("/invoices/{invoiceId}") public ErpInvoice get(@PathVariable Long invoiceId){
@@ -74,7 +84,9 @@ public class ErpInvoiceController {
   public String invoiceNumber; public BigDecimal quantity; public BigDecimal unitPrice;
   public BigDecimal gstRate; public String taxType; public LocalDate invoiceDate; public String notes;
  }
- public static class PaymentRequest{public BigDecimal amount;}
+ public static class PaymentRequest{public BigDecimal amount;public String paymentMethod;public LocalDate paymentDate;public String reference;}
+ private String paymentMethod(String value){String m=value==null?"CASH":value.trim().toUpperCase(Locale.ROOT);if(!Set.of("CASH","BANK","UPI","CHEQUE","CARD").contains(m))throw bad("Payment method must be CASH, BANK, UPI, CHEQUE or CARD");return m;}
+ private String trim(String value,int max){if(value==null||value.isBlank())return null;if(value.trim().length()>max)throw bad("Reference is too long");return value.trim();}
  private ResponseStatusException bad(String m){return new ResponseStatusException(HttpStatus.BAD_REQUEST,m);}
  private ResponseStatusException missing(String m){return new ResponseStatusException(HttpStatus.NOT_FOUND,m);}
  private ResponseStatusException conflict(String m){return new ResponseStatusException(HttpStatus.CONFLICT,m);}
