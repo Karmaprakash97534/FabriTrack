@@ -203,3 +203,20 @@ strict streaming limits. Do not assume a browser-supplied Content-Length header
 is enforceable or trustworthy. Add tests proving S3 rejects an oversized upload
 before it is stored, and retain the completion-side size check as defense in depth.
 No AWS or runtime behavior was changed by this review.
+
+
+### 10. CORS origins must be environment-specific
+
+The Terraform default for `documents_cors_allowed_origins` includes the hosted
+application origin plus localhost development origins. CORS is not an
+authorization boundary and does not replace session ownership checks or
+short-lived presigned URLs, but unnecessary development origins should not be
+carried into staging or production configuration. Supply an explicit,
+reviewed origin list for each deployed environment; staging/production should
+contain only the exact HTTPS frontend origins that need browser access. Do not
+use wildcard origins. Keep localhost entries limited to local development.
+
+Release check: inspect the rendered Terraform plan and deployed bucket CORS
+configuration for each environment; confirm no wildcard or localhost origin is
+present in staging/production and that required browser flows still work.
+No bucket configuration was changed by this review.
