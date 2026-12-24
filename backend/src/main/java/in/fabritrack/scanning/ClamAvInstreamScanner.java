@@ -77,7 +77,10 @@ public class ClamAvInstreamScanner implements DocumentVirusScanner {
 
             String reply = readReply(socket.getInputStream());
             if (reply.equals("stream: OK")) return ScanVerdict.CLEAN;
-            if (reply.startsWith("stream: ") && reply.endsWith(" FOUND")) return ScanVerdict.INFECTED;
+            if (reply.startsWith("stream: ") && reply.endsWith(" FOUND")) {
+                String signature = reply.substring("stream: ".length(), reply.length() - " FOUND".length());
+                if (!signature.isBlank()) return ScanVerdict.INFECTED;
+            }
             throw new IOException("ClamAV returned an unrecognized scan response");
         }
     }
