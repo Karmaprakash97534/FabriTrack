@@ -66,6 +66,12 @@ class ScanJobMessageTest {
     }
 
     @Test
+    void rejectsBackslashInObjectKey() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ScanJobMessage(1, eventId, 42L, "docs\\\\private\\\\file.pdf", "version-1", createdAt));
+    }
+
+    @Test
     void rejectsObjectKeyWithControlCharacters() {
         assertThrows(IllegalArgumentException.class, () ->
                 new ScanJobMessage(1, eventId, 42L, "docs/\nfile.pdf", "version-1", createdAt));
