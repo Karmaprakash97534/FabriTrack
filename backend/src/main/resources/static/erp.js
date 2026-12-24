@@ -2,13 +2,21 @@ const api='/api/erp';let csrf='';let erpSession=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function token(){const r=await fetch('/csrf',{credentials:'same-origin'});if(r.ok)csrf=(await r.json()).token||''}
-async function loadRoleContext(){try{erpSession=await call('/session');const roles=(erpSession.roles||[]).map(x=>x.replace(/^ROLE_/,''));const roleNames={ADMIN:'Administrator',STOREKEEPER:'Storekeeper',PRODUCTION_MANAGER:'Production Manager',ACCOUNTANT:'Accountant'};const label=roles.map(x=>roleNames[x]||x).join(', ')||'ERP user';$('erpRoleStatus').textContent=esc(erpSession.username)+' · '+label;$('erpRoleStatus').setAttribute('aria-label','Signed in as '+erpSession.username+', role '+label);document.body.dataset.erpRole=roles.join(' ');}catch(e){$('erpRoleStatus').textContent='Unable to verify ERP role';throw e;}}
+function hasRole(...names){return !!erpSession&&(erpSession.roles||[]).some(role=>names.includes(role.replace(/^ROLE_/,'')));}
+function showForRoles(element,roles){if(element)element.hidden=!hasRole(...roles);}
+async function loadRoleContext(){try{erpSession=await call('/session');const roles=(erpSession.roles||[]).map(x=>x.replace(/^ROLE_/,''));const roleNames={ADMIN:'Administrator',STOREKEEPER:'Storekeeper',PRODUCTION_MANAGER:'Production Manager',ACCOUNTANT:'Accountant'};const label=roles.map(x=>roleNames[x]||x).join(', ')||'ERP user';$('erpRoleStatus').textContent=esc(erpSession.username)+' · '+label;$('erpRoleStatus').setAttribute('aria-label','Signed in as '+erpSession.username+', role '+label);document.body.dataset.erpRole=roles.join(' ');
+ const admin=['ADMIN'],stock=['ADMIN','STOREKEEPER'],production=['ADMIN','PRODUCTION_MANAGER'],finance=['ADMIN','ACCOUNTANT'],ops=['ADMIN','STOREKEEPER','PRODUCTION_MANAGER'];
+ showForRoles($('materialMaster'),ops);showForRoles($('supplierMaster'),ops);showForRoles($('productionModule'),production);showForRoles($('purchaseOrdersModule'),stock);showForRoles($('bomMrpModule'),production);showForRoles($('cuttingQcModule'),production);showForRoles($('workforceModule'),production);showForRoles($('finishedGoodsModule'),production);showForRoles($('managementReports'),admin);showForRoles($('accountsModule'),finance);
+ showForRoles($('erpStats'),ops.concat(['ACCOUNTANT']));
+ showForRoles($('movementForm')?.closest('.panel'),ops);showForRoles($('dispatchForm'),production);showForRoles($('dispatchTable'),['ADMIN','PRODUCTION_MANAGER','ACCOUNTANT']);
+ showForRoles($('invoiceForm'),finance);showForRoles($('invoicePaymentForm'),finance);showForRoles($('invoiceTable'),finance);showForRoles($('printInvoiceSelect')?.closest('div'),finance);
+ }catch(e){$('erpRoleStatus').textContent='Unable to verify ERP role';throw e;}}
 async function call(path,opts={}){const method=(opts.method||'GET').toUpperCase();if(!['GET','HEAD','OPTIONS'].includes(method)&&!csrf)await token();const headers={'Content-Type':'application/json',...(opts.headers||{})};if(!['GET','HEAD','OPTIONS'].includes(method))headers['X-XSRF-TOKEN']=csrf;const r=await fetch(api+path,{...opts,headers,credentials:'same-origin'});if(!r.ok){let m='Request failed ('+r.status+')';try{const d=await r.json();m=d.message||d.error||m}catch{}throw Error(m)}return r.status===204?null:r.json()}
 function msg(id,text,ok=true){$(id).textContent=text;$(id).style.color=ok?'#16825c':'#c43d3d'}
 function data(form){const x=Object.fromEntries(new FormData(form));for(const k of ['openingStock','reorderLevel','unitCost','quantity','estimatedCost','plannedQuantity','assignedWorkerId','productionOrderId'])if(x[k]!==undefined&&x[k]!=='')x[k]=Number(x[k]);if(x.assignedWorkerId==='')delete x.assignedWorkerId;return x}
 function table(rows,cols){if(!rows.length)return '<p class="muted">No records yet.</p>';return '<div style="overflow:auto"><table class="erp-table"><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(c[1](r))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 let materials=[],orders=[];
-async function refresh(){try{const [s,m,sup,o,j]=await Promise.all([call('/summary'),call('/materials'),call('/suppliers'),call('/production-orders'),call('/job-cards')]);materials=m;suppliers=sup;orders=o;$('kMaterials').textContent=s.materials;$('kLowStock').textContent=s.lowStockItems;$('kSuppliers').textContent=s.suppliers;$('kOpenOrders').textContent=s.openOrders;
+async function refresh(){try{const admin=hasRole('ADMIN'),stock=hasRole('STOREKEEPER'),production=hasRole('PRODUCTION_MANAGER');const [s,m,sup,o,j]=await Promise.all([call('/summary'),(admin||stock||production)?call('/materials'):Promise.resolve([]),(admin||stock||production)?call('/suppliers'):Promise.resolve([]),(admin||production)?call('/production-orders'):Promise.resolve([]),(admin||production)?call('/job-cards'):Promise.resolve([])]);materials=m;suppliers=sup;orders=o;$('kMaterials').textContent=s.materials;$('kLowStock').textContent=s.lowStockItems;$('kSuppliers').textContent=s.suppliers;$('kOpenOrders').textContent=s.openOrders;
 $('materialsTable').innerHTML=table(m,[['SKU',x=>x.sku],['Material',x=>x.name],['Business unit',x=>x.businessUnit],['Current stock',x=>x.currentStock+' '+x.unit],['Reorder level',x=>x.reorderLevel],['Status',x=>x.lowStock?'LOW STOCK':'OK']]);
 $('suppliersTable').innerHTML=table(sup,[['Supplier',x=>x.name],['Type',x=>x.supplierType],['Phone',x=>x.phone],['GSTIN',x=>x.gstin]]);
 $('ordersTable').innerHTML=table(o,[['Order',x=>x.orderNumber],['Product',x=>x.productName],['Customer',x=>x.customerName],['Qty',x=>x.quantity+' '+x.unit],['Target',x=>x.targetDate],['Status',x=>x.status]]);
@@ -35,7 +43,7 @@ function refreshPurchasingSelects(){
 }
 async function refreshPurchasing(){
  try{
-  const [po,bom]=await Promise.all([call('/purchase-orders'),call('/bom')]);
+  const [po,bom]=await Promise.all([hasRole('ADMIN','STOREKEEPER')?call('/purchase-orders'):Promise.resolve([]),hasRole('ADMIN','PRODUCTION_MANAGER')?call('/bom'):Promise.resolve([])]);
   purchaseOrders=po;bomLines=bom;refreshPurchasingSelects();
   $('purchaseOrdersTable').innerHTML=table(po,[['PO',x=>x.poNumber],['Supplier ID',x=>x.supplierId],['Status',x=>x.status],['Total ₹',x=>x.totalAmount],['Paid ₹',x=>x.paidAmount],['Balance ₹',x=>x.outstandingAmount]]);
   $('bomTable').innerHTML=table(bom,[['Product',x=>x.productCode+' · '+x.productName],['Unit',x=>x.businessUnit],['Material ID',x=>x.materialId],['Qty / product',x=>x.quantityPerUnit+' '+x.unit]]);
@@ -92,6 +100,7 @@ function refreshProductionSelectors(){
  fillSelect('cuttingMaterial',materials,x=>x.sku+' · '+x.name);
 }
 async function refreshManufacturingExtras(){
+ if(!hasRole('ADMIN','PRODUCTION_MANAGER'))return;
  try{
   const [fg,wr]=await Promise.all([call('/finished-goods'),fetch('/api/workers',{credentials:'same-origin'})]);
   if(!wr.ok)throw Error('Unable to load workers ('+wr.status+')');workers=await wr.json();refreshProductionSelectors();
@@ -146,6 +155,7 @@ function refreshFinanceSelectors(){
  fillSelect('ledgerSupplier',suppliers,x=>x.name);
 }
 async function refreshFinance(){
+ if(!hasRole('ADMIN','ACCOUNTANT'))return;
  try{
   const [ds,ivs,exps]=await Promise.all([call('/dispatches'),call('/invoices'),call('/expenses')]);
   dispatchRows=ds;invoiceRows=ivs;expenseRows=exps;refreshFinanceSelectors();
@@ -193,6 +203,7 @@ $('supplierLedgerForm').addEventListener('submit',async e=>{
 const previousRefresh=refresh;refresh=async function(){await previousRefresh();await refreshFinance()};
 token().then(loadRoleContext).then(refreshAll).then(refreshManagementReport).catch(error=>{console.error('ERP initialization failed:',error);if(error.message.includes('401')||error.message.includes('403'))location.href='/login.html';});
 async function refreshManagementReport(){
+ if(!hasRole('ADMIN'))return;
  try{
   const [production,dispatches,finished,invoices,summary]=await Promise.all([
    call('/production-orders'),call('/dispatches'),call('/finished-goods'),call('/invoices'),call('/summary')
