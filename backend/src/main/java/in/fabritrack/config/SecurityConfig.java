@@ -2,6 +2,7 @@ package in.fabritrack.config;
 
 import in.fabritrack.model.Customer;
 import in.fabritrack.repo.CustomerRepository;
+import in.fabritrack.repo.ErpUserRepository;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,18 +14,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -38,55 +32,16 @@ public class SecurityConfig {
     PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean
-    UserDetailsService userDetailsService(
-            @Value("${ADMIN_USERNAME:admin}") String adminUsername,
-            @Value("${ADMIN_PASSWORD:}") String adminPassword,
-            @Value("${STOREKEEPER_USERNAME:}") String storekeeperUsername,
-            @Value("${STOREKEEPER_PASSWORD:}") String storekeeperPassword,
-            @Value("${PRODUCTION_MANAGER_USERNAME:}") String productionManagerUsername,
-            @Value("${PRODUCTION_MANAGER_PASSWORD:}") String productionManagerPassword,
-            @Value("${ACCOUNTANT_USERNAME:}") String accountantUsername,
-            @Value("${ACCOUNTANT_PASSWORD:}") String accountantPassword,
-            PasswordEncoder encoder) {
-        String normalizedAdminUsername = normalizeUsername(adminUsername, "ADMIN_USERNAME");
-        if (adminPassword == null || adminPassword.isBlank()) {
-            throw new IllegalStateException("ADMIN_PASSWORD environment variable must be set before starting FabriTrack.");
-        }
-        List<UserDetails> users = new ArrayList<>();
-        users.add(User.withUsername(normalizedAdminUsername).password(encoder.encode(adminPassword)).roles("ADMIN").build());
-        addRoleUser(users, storekeeperUsername, storekeeperPassword, "STOREKEEPER", encoder);
-        addRoleUser(users, productionManagerUsername, productionManagerPassword, "PRODUCTION_MANAGER", encoder);
-        addRoleUser(users, accountantUsername, accountantPassword, "ACCOUNTANT", encoder);
-        Set<String> usernames = new HashSet<>();
-        for (UserDetails user : users) {
-            if (!usernames.add(user.getUsername().trim().toLowerCase(java.util.Locale.ROOT))) {
-                throw new IllegalStateException("ERP login usernames must be unique.");
-            }
-        }
-        return new InMemoryUserDetailsManager(users);
-    }
-
-    private void addRoleUser(List<UserDetails> users, String username, String password,
-            String role, PasswordEncoder encoder) {
-        boolean hasUsername = username != null && !username.isBlank();
-        boolean hasPassword = password != null && !password.isBlank();
-        if (!hasUsername && !hasPassword) return;
-        if (!hasUsername || !hasPassword) {
-            throw new IllegalStateException(role + " login requires both username and password environment variables.");
-        }
-        users.add(User.withUsername(normalizeUsername(username, role + "_USERNAME"))
-            .password(encoder.encode(password)).roles(role).build());
-    }
-
-    private String normalizeUsername(String username, String propertyName) {
-        if (username == null || username.isBlank()) {
-            throw new IllegalStateException(propertyName + " environment variable must be set and non-blank.");
-        }
-        String normalized = username.trim();
-        if (normalized.length() > 80 || normalized.chars().anyMatch(Character::isWhitespace)) {
-            throw new IllegalStateException(propertyName + " must be at most 80 characters and contain no internal whitespace.");
-        }
-        return normalized;
+    UserDetailsService userDetailsService(ErpUserRepository users) {
+        return username -> users.findByUsernameIgnoreCase(username.trim())
+            .filter(user -> user.enabled)
+            .map(user -> org.springframework.security.core.userdetails.User
+                .withUsername(user.username)
+                .password(user.passwordHash)
+                .roles(user.role)
+                .build())
+            .orElseThrow(() -> new org.springframework.security.core.userdetails.UsernameNotFoundException(
+                "ERP user not found"));
     }
 
     @Bean
