@@ -100,7 +100,7 @@ function App() {
 
   // The backend forwards /demo to this SPA entry point. Render the existing
   // isolated sample-workflow preview instead of the public landing page.
-  if (window.location.pathname.replace(/\\/+$/, '') === '/demo') {
+  if (window.location.pathname.replace(/\/+$/, '') === '/demo') {
     return <ProductDemo />;
   }
 
