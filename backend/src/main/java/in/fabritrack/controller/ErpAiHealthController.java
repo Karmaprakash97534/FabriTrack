@@ -21,8 +21,20 @@ public class ErpAiHealthController {
     @GetMapping("/health")
     public ResponseEntity<?> health() {
         try {
-            Map<?, ?> result = aiHealth.checkHealth();
-            return ResponseEntity.ok(result);
+            return ResponseEntity.ok(aiHealth.checkHealth());
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("status", "unavailable", "message", "AI service is not configured"));
+        } catch (RestClientException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(Map.of("status", "unavailable", "message", "AI service could not be reached"));
+        }
+    }
+
+    @GetMapping("/stock-risk")
+    public ResponseEntity<?> stockRisk() {
+        try {
+            return ResponseEntity.ok(aiHealth.analyzeStockRisk());
         } catch (IllegalStateException ex) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(Map.of("status", "unavailable", "message", "AI service is not configured"));

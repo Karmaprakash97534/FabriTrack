@@ -11,4 +11,6 @@ public class ErpStockMovement {
  @Column(nullable=false,length=240) public String reason;
  @Column(length=80) public String reference;
  @Column(nullable=false) public LocalDateTime createdAt=LocalDateTime.now();
+
+ public BigDecimal quantityDelta() { return quantityDelta; }
 }

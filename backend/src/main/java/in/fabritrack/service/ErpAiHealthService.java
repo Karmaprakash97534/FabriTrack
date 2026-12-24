@@ -1,8 +1,15 @@
 package in.fabritrack.service;
 
+import in.fabritrack.model.ErpMaterial;
+import in.fabritrack.model.ErpStockMovement;
+import in.fabritrack.repo.ErpMaterialRepository;
+import in.fabritrack.repo.ErpStockMovementRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -11,24 +18,72 @@ public class ErpAiHealthService {
     private final String baseUrl;
     private final String serviceToken;
     private final RestClient restClient;
+    private final ErpMaterialRepository materials;
+    private final ErpStockMovementRepository movements;
 
     public ErpAiHealthService(
             @Value("${fabritrack.ai.base-url:}") String baseUrl,
             @Value("${fabritrack.ai.service-token:}") String serviceToken,
-            RestClient.Builder builder) {
+            RestClient.Builder builder,
+            ErpMaterialRepository materials,
+            ErpStockMovementRepository movements) {
         this.baseUrl = baseUrl == null ? "" : baseUrl.trim();
         this.serviceToken = serviceToken == null ? "" : serviceToken;
         this.restClient = builder.build();
+        this.materials = materials;
+        this.movements = movements;
     }
 
     public Map<?, ?> checkHealth() {
-        if (baseUrl.isBlank() || serviceToken.isBlank()) {
-            throw new IllegalStateException("AI service is not configured");
-        }
+        ensureConfigured();
         return restClient.get()
             .uri(baseUrl + "/internal/health")
             .header("X-Service-Token", serviceToken)
             .retrieve()
             .body(Map.class);
+    }
+
+    public Map<?, ?> analyzeStockRisk() {
+        ensureConfigured();
+        List<Map<String, Object>> rows = materials.findAll().stream()
+            .filter(material -> material.active)
+            .map(this::stockRiskInput)
+            .toList();
+
+        if (rows.isEmpty()) {
+            return Map.of("item_count", 0, "low_stock_count", 0,
+                "results", List.of(),
+                "note", "No active materials are available for stock analysis.");
+        }
+
+        Map<String, Object> payload = Map.of("items", rows);
+        return restClient.post()
+            .uri(baseUrl + "/internal/stock-risk")
+            .header("X-Service-Token", serviceToken)
+            .body(payload)
+            .retrieve()
+            .body(Map.class);
+    }
+
+    private Map<String, Object> stockRiskInput(ErpMaterial material) {
+        BigDecimal stock = movements.findByMaterialIdOrderByCreatedAtDesc(material.id)
+            .stream()
+            .map(ErpStockMovement::quantityDelta)
+            .reduce(material.openingStock, BigDecimal::add)
+            .setScale(3, RoundingMode.HALF_UP);
+
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("sku", material.sku);
+        row.put("name", material.name);
+        row.put("unit", material.unit);
+        row.put("current_stock", stock.max(BigDecimal.ZERO));
+        row.put("reorder_level", material.reorderLevel);
+        return row;
+    }
+
+    private void ensureConfigured() {
+        if (baseUrl.isBlank() || serviceToken.isBlank()) {
+            throw new IllegalStateException("AI service is not configured");
+        }
     }
 }
