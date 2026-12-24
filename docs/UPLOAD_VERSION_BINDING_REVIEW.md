@@ -136,3 +136,24 @@ back to the latest object version.
 Add this as a release gate: test that a clean document's download request
 contains its exact persisted VersionId, and test that a missing VersionId cannot
 produce a download URL.
+
+### 7. Noncurrent S3 version retention must match document retention
+
+The current Terraform lifecycle configuration expires noncurrent object versions
+after 90 days. Once the application stores and uses an exact S3 VersionId, this
+lifecycle rule can still remove a previously scanned version while the database
+continues to reference it. A later download pinned to that version would then
+fail, even though the document remains marked CLEAN.
+
+Before enabling version-bound scanning, the storage owner must decide the
+document-retention policy and make S3 version retention consistent with it.
+Options include retaining noncurrent versions for at least the full permitted
+document lifetime, or implementing a reviewed cleanup process that deletes a
+version only after the corresponding document is expired/deleted and retention
+requirements are satisfied. Do not simply increase or remove the lifecycle
+expiration in production without an approved retention and cost review.
+
+Regression gate: create two versions of a synthetic object, bind a test document
+to the first version, overwrite the key, and verify that the first version
+remains readable for the entire supported document-retention period. Also verify
+that cleanup cannot remove a version still referenced by a live CLEAN document.
