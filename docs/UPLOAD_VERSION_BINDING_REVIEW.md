@@ -107,8 +107,12 @@ Remaining limitations:
   and scan-attempt identity, not merely document ID.
 
 Next regression gates:
-- Add a repository/database integration test proving that two conditional claims
-  against the same row yield one update and one zero-row result.
+- The repository `@DataJpaTest` already verifies two sequential conditional
+  claims against the same row: the first updates one row and the second updates
+  zero rows. This is a database-backed compare-and-set regression test, but it
+  is not a simultaneous multi-transaction race test against PostgreSQL.
+- When the approved PostgreSQL test environment is available, add a true
+  concurrent-transaction test to verify that only one claim wins under contention.
 - Once the outbox exists, prove that the claim and event insert are atomic and
   that at most one event is created.
 - Prove stale completion cannot overwrite later states such as `SCANNING`,
