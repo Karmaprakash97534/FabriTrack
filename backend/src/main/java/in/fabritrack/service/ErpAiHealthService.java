@@ -65,6 +65,16 @@ public class ErpAiHealthService {
             .body(Map.class);
     }
 
+    public Map<?, ?> optimizeCuttingPlan(Map<String, Object> payload) {
+        ensureConfigured();
+        return restClient.post()
+            .uri(baseUrl + "/internal/cutting-plan")
+            .header("X-Service-Token", serviceToken)
+            .body(payload)
+            .retrieve()
+            .body(Map.class);
+    }
+
     private Map<String, Object> stockRiskInput(ErpMaterial material) {
         BigDecimal stock = movements.findByMaterialIdOrderByCreatedAtDesc(material.id)
             .stream()

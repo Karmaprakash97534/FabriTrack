@@ -31,6 +31,19 @@ public class ErpAiHealthController {
         }
     }
 
+    @org.springframework.web.bind.annotation.PostMapping("/cutting-plan")
+    public ResponseEntity<?> cuttingPlan(@org.springframework.web.bind.annotation.RequestBody Map<String, Object> payload) {
+        try {
+            return ResponseEntity.ok(aiHealth.optimizeCuttingPlan(payload));
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("status", "unavailable", "message", "AI service is not configured"));
+        } catch (RestClientException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(Map.of("status", "unavailable", "message", "AI cutting planner could not be reached or rejected the request"));
+        }
+    }
+
     @GetMapping("/stock-risk")
     public ResponseEntity<?> stockRisk() {
         try {
