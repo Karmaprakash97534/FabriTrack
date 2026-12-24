@@ -21,6 +21,12 @@
 <article class="erp-module-card"><b>11 · Expenses & Ledgers</b><span class="erp-chip erp-progress">Screen available</span><small>Expenses, cash book, customer and supplier ledger summaries.</small></article>
 <article class="erp-module-card"><b>12 · Reports & Management</b><span class="erp-chip erp-ready">Screen available</span><small>Production pipeline, dispatch volume, finished stock and sales snapshot.</small></article>
 </div></section>
+<section class="panel erp-section" id="aiStockRiskPanel" hidden>
+<h2>AI Stock Risk Analysis</h2>
+<p class="erp-note">Read-only decision support using current material stock and recorded movements. Suggestions do not create purchase orders or change inventory.</p>
+<div class="erp-actions"><button id="aiStockRiskRefresh" type="button">Analyze current stock</button><span id="aiStockRiskStatus" class="erp-note" role="status" aria-live="polite">Ready to analyze.</span></div>
+<div id="aiStockRiskSummary" class="stats"></div><div id="aiStockRiskTable"></div>
+</section>
 <section class="stats" id="erpStats"><article><span>Materials</span><strong id="kMaterials">—</strong></article><article><span>Low stock items</span><strong id="kLowStock">—</strong></article><article><span>Suppliers</span><strong id="kSuppliers">—</strong></article><article><span>Open production orders</span><strong id="kOpenOrders">—</strong></article></section>
 <section class="panel erp-section" id="materialMaster"><h2>Material / Inventory Master</h2><form id="materialForm" class="erp-form">
 <label>SKU<input name="sku" required maxlength="40" placeholder="PLY-18MM"></label><label>Material name<input name="name" required maxlength="140" placeholder="18mm plywood"></label>

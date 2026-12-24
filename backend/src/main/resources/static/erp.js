@@ -8,6 +8,7 @@ async function loadRoleContext(){try{erpSession=await call('/session');const rol
  const admin=['ADMIN'];showForRoles($('erpUserManagement'),admin);const stock=['ADMIN','STOREKEEPER'],production=['ADMIN','PRODUCTION_MANAGER'],finance=['ADMIN','ACCOUNTANT'],ops=['ADMIN','STOREKEEPER','PRODUCTION_MANAGER'];
  showForRoles($('materialMaster'),ops);showForRoles($('supplierMaster'),ops);showForRoles($('productionModule'),production);showForRoles($('purchaseOrdersModule'),stock);showForRoles($('bomMrpModule'),production);showForRoles($('cuttingQcModule'),production);showForRoles($('workforceModule'),admin);showForRoles($('finishedGoodsModule'),production);showForRoles($('managementReports'),admin);showForRoles($('accountsModule'),finance);
  showForRoles($('erpStats'),ops.concat(['ACCOUNTANT']));
+ showForRoles($('aiStockRiskPanel'),['ADMIN','STOREKEEPER','PRODUCTION_MANAGER']);
  showForRoles($('movementForm')?.closest('.panel'),stock);showForRoles($('materialForm'),stock);showForRoles($('supplierForm'),admin);showForRoles($('supplierPaymentForm'),finance);showForRoles($('dispatchForm'),production);showForRoles($('dispatchTable'),['ADMIN','PRODUCTION_MANAGER','ACCOUNTANT']);
  showForRoles($('invoiceForm'),finance);showForRoles($('invoicePaymentForm'),finance);showForRoles($('invoiceTable'),finance);showForRoles($('printInvoiceSelect')?.closest('div'),finance);
  }catch(e){$('erpRoleStatus').textContent='Unable to verify ERP role';throw e;}}
@@ -270,4 +271,34 @@ $('erpUsersTable').addEventListener('click',async e=>{
  button.disabled=true;
  try{await call('/users/'+id,{method:'PUT',body:JSON.stringify(payload)});msg('erpUserCreateMsg','User '+id+' updated.');await loadErpUsers();}
  catch(err){msg('erpUserCreateMsg',err.message,false);button.disabled=false;}
+});
+
+
+// Read-only AI stock risk report. The backend enforces ERP staff authorization.
+$('aiStockRiskRefresh').addEventListener('click',async()=>{
+ const button=$('aiStockRiskRefresh'),status=$('aiStockRiskStatus');
+ button.disabled=true;status.textContent='Analyzing current stock…';
+ $('aiStockRiskSummary').replaceChildren();$('aiStockRiskTable').replaceChildren();
+ try{
+  const report=await call('/ai/stock-risk');
+  const moneyless=[
+   ['Materials analyzed',report.item_count??0],
+   ['Below reorder level',report.low_stock_count??0]
+  ];
+  $('aiStockRiskSummary').innerHTML=moneyless.map(([label,value])=>'<article><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></article>').join('');
+  const rows=(report.results||[]).map(item=>({
+   sku:item.sku,name:item.name,stock:item.current_stock+' '+item.unit,
+   reorder:item.reorder_level+' '+item.unit,
+   status:item.stock_status,
+   suggested:item.suggested_reorder_qty+' '+item.unit
+  }));
+  $('aiStockRiskTable').innerHTML=table(rows,[
+   ['SKU',x=>x.sku],['Material',x=>x.name],['Current stock',x=>x.stock],
+   ['Reorder level',x=>x.reorder],['Risk',x=>x.status],
+   ['Suggested reorder',x=>x.suggested]
+  ]);
+  status.textContent=report.note||'Analysis complete. Review suggestions before taking action.';
+ }catch(error){
+  status.textContent='Stock risk analysis unavailable: '+error.message;
+ }finally{button.disabled=false;}
 });
