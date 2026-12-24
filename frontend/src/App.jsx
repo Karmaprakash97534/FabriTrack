@@ -97,6 +97,13 @@ function EnquiryForm({ partner = false }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // The backend forwards /demo to this SPA entry point. Render the existing
+  // isolated sample-workflow preview instead of the public landing page.
+  if (window.location.pathname.replace(/\\/+$/, '') === '/demo') {
+    return <ProductDemo />;
+  }
+
   async function copyLink() {
     try { await navigator.clipboard.writeText(window.location.origin); setCopied(true); }
     catch { setCopied(false); window.prompt('Copy the FabriTrack website link:', window.location.origin); }
