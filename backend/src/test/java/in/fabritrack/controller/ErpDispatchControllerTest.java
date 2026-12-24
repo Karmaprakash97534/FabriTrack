@@ -48,4 +48,28 @@ class ErpDispatchControllerTest {
   var r=new ErpDispatchController.DispatchRequest(); r.productCode="TABLE-01"; r.quantity=new BigDecimal("3.000");
   r.customerName="Test Customer"; r.transporter="Local Transport"; r.dispatchDate=LocalDate.now(); return r;
  }
+ @Test void preventsDispatchingMoreThanRemainingAfterEarlierDispatches(){
+  when(orders.findById(4L)).thenReturn(Optional.of(order()));
+  ErpFinishedGoodsMovement receipt=new ErpFinishedGoodsMovement(); receipt.productCode="TABLE-01";
+  receipt.movementType="RECEIPT"; receipt.quantityDelta=new BigDecimal("10.000");
+  when(goods.findByProductionOrderIdOrderByCreatedAtDesc(4L)).thenReturn(List.of(receipt));
+  ErpDispatch earlier=new ErpDispatch(); earlier.productCode="TABLE-01"; earlier.quantity=new BigDecimal("8.000");
+  when(dispatches.findByProductionOrderIdOrderByDispatchDateDesc(4L)).thenReturn(List.of(earlier));
+  var req=request(); req.quantity=new BigDecimal("3.000");
+  assertThrows(ResponseStatusException.class,()->controller.create(4L,req));
+  verify(dispatches,never()).save(any()); verify(goods,never()).save(any());
+ }
+ @Test void rejectsDispatchForProductWithoutFinishedGoodsReceipt(){
+  when(orders.findById(4L)).thenReturn(Optional.of(order()));
+  when(goods.findByProductionOrderIdOrderByCreatedAtDesc(4L)).thenReturn(List.of());
+  when(dispatches.findByProductionOrderIdOrderByDispatchDateDesc(4L)).thenReturn(List.of());
+  assertThrows(ResponseStatusException.class,()->controller.create(4L,request()));
+  verify(dispatches,never()).save(any()); verify(goods,never()).save(any());
+ }
+ @Test void rejectsFutureDispatchDate(){
+  when(orders.findById(4L)).thenReturn(Optional.of(order()));
+  var req=request(); req.dispatchDate=LocalDate.now().plusDays(1);
+  assertThrows(ResponseStatusException.class,()->controller.create(4L,req));
+  verify(dispatches,never()).save(any()); verify(goods,never()).save(any());
+ }
 }
