@@ -214,6 +214,21 @@ class CustomerDocumentControllerTest {
     }
 
     @Test
+    void downloadRejectsExpiredDocument() {
+        ProjectDocument doc = pendingDocument();
+        doc.verified = true;
+        doc.scanStatus = DocumentScanStatus.EXPIRED;
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L))
+                .thenReturn(Optional.of(doc));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createDownloadUrl(9L, 7L, session));
+
+        assertEquals(404, error.getStatusCode().value());
+        verifyNoInteractions(presigner);
+    }
+
+    @Test
     void downloadRejectsInfectedAndFailedScanResults() {
         for (DocumentScanStatus status : new DocumentScanStatus[] {
                 DocumentScanStatus.INFECTED, DocumentScanStatus.SCAN_FAILED }) {
