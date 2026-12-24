@@ -140,7 +140,7 @@ let dispatchRows=[],invoiceRows=[],expenseRows=[];
 function refreshFinanceSelectors(){
  fillSelect('dispatchOrder',orders.filter(x=>x.status==='COMPLETED'),x=>x.orderNumber+' · '+x.productName);
  fillSelect('invoiceDispatch',dispatchRows,x=>x.reference+' · '+x.customerName+' · '+x.quantity+' '+x.unit);
- fillSelect('paymentInvoice',invoiceRows.filter(x=>Number(x.paidAmount)<Number(x.totalAmount)),x=>x.invoiceNumber+' · Due ₹'+(Number(x.totalAmount)-Number(x.paidAmount)).toFixed(2));
+ fillSelect('paymentInvoice',invoiceRows.filter(x=>Number(x.paidAmount)<Number(x.totalAmount)),x=>x.invoiceNumber+' · Due ₹'+(Number(x.totalAmount)-Number(x.paidAmount)).toFixed(2));\n fillSelect('printInvoiceSelect',invoiceRows,x=>x.invoiceNumber+' · '+x.customerName);
  fillSelect('expenseSelect',expenseRows.filter(x=>Number(x.paidAmount)<Number(x.amount)),x=>x.description+' · Due ₹'+(Number(x.amount)-Number(x.paidAmount)).toFixed(2));
  fillSelect('ledgerSupplier',suppliers,x=>x.name);
 }
@@ -214,3 +214,22 @@ async function refreshManagementReport(){
  }catch(err){$('managementReportDetails').textContent='Unable to load management report: '+err.message}
 }
 $('managementReportRefresh').addEventListener('click',refreshManagementReport);
+
+function csvCell(value){const s=String(value??'');return '"'+s.replace(/"/g,'""')+'"'}
+function downloadCsv(filename,rows,columns){
+ const content=[columns.map(x=>csvCell(x[0])).join(','),...rows.map(row=>columns.map(x=>csvCell(x[1](row))).join(','))].join('\\r\\n');
+ const blob=new Blob(['\\uFEFF'+content],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+$('printInvoiceButton').addEventListener('click',()=>{
+ const invoice=invoiceRows.find(x=>String(x.id)===$('printInvoiceSelect').value);
+ if(!invoice){msg('invoiceMsg','Please select an invoice to print.',false);return}
+ const popup=window.open('','_blank','width=900,height=720');
+ if(!popup){msg('invoiceMsg','Allow pop-ups to print the invoice.',false);return}
+ const amount=(v)=>Number(v||0).toFixed(2);
+ const fields=[['Invoice number',invoice.invoiceNumber],['Invoice date',invoice.invoiceDate],['Customer',invoice.customerName],['Product',invoice.productName],['Product code',invoice.productCode],['Quantity',invoice.quantity+' '+invoice.unit],['Unit price', '₹'+amount(invoice.unitPrice)],['Taxable amount','₹'+amount(invoice.taxableAmount)],['GST rate',amount(invoice.gstRate)+'%'],['CGST','₹'+amount(invoice.cgstAmount)],['SGST','₹'+amount(invoice.sgstAmount)],['IGST','₹'+amount(invoice.igstAmount)],['Invoice total','₹'+amount(invoice.totalAmount)],['Paid','₹'+amount(invoice.paidAmount)],['Balance','₹'+amount(Number(invoice.totalAmount)-Number(invoice.paidAmount))],['Payment status',invoice.paymentStatus]];
+ popup.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Invoice '+esc(invoice.invoiceNumber)+'</title><style>body{font:14px Arial,sans-serif;color:#182230;margin:36px}h1{margin-bottom:4px}.muted{color:#667085}table{width:100%;border-collapse:collapse;margin-top:24px}td{padding:10px;border-bottom:1px solid #ddd}td:first-child{font-weight:bold;width:38%}.total{font-size:18px;font-weight:bold}@media print{button{display:none}}</style></head><body><h1>Tax Invoice</h1><p class="muted">FabriTrack invoice record · Seller identity and statutory fields must be completed by the business before legal issue.</p><table>'+fields.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table><p class="muted">'+esc(invoice.notes||'')+'</p><button onclick="window.print()">Print / Save as PDF</button></body></html>');
+ popup.document.close();popup.focus();
+});
+$('exportProductionCsv').addEventListener('click',()=>downloadCsv('fabritrack-production-report.csv',orders,[['Order number',x=>x.orderNumber],['Product',x=>x.productName],['Customer',x=>x.customerName],['Business unit',x=>x.businessUnit],['Quantity',x=>x.quantity],['Unit',x=>x.unit],['Target date',x=>x.targetDate],['Status',x=>x.status]]));
+$('exportInvoicesCsv').addEventListener('click',()=>downloadCsv('fabritrack-invoices-report.csv',invoiceRows,[['Invoice number',x=>x.invoiceNumber],['Date',x=>x.invoiceDate],['Customer',x=>x.customerName],['Product',x=>x.productName],['Taxable amount',x=>x.taxableAmount],['GST rate',x=>x.gstRate],['CGST',x=>x.cgstAmount],['SGST',x=>x.sgstAmount],['IGST',x=>x.igstAmount],['Total',x=>x.totalAmount],['Paid',x=>x.paidAmount],['Status',x=>x.paymentStatus]]));
