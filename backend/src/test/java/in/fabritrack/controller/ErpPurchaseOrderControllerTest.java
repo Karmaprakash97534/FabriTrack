@@ -40,7 +40,7 @@ class ErpPurchaseOrderControllerTest {
         ErpMaterial material=new ErpMaterial(); material.id=2L;
         when(orders.findByIdForUpdate(9L)).thenReturn(Optional.of(order));
         when(lines.findById(4L)).thenReturn(Optional.of(line));
-        when(materials.findById(2L)).thenReturn(Optional.of(material));
+        when(materials.findByIdForUpdate(2L)).thenReturn(Optional.of(material));
         when(lines.findByPurchaseOrderIdOrderByIdAsc(9L)).thenReturn(List.of(line));
         when(orders.save(any())).thenAnswer(i->i.getArgument(0));
         when(lines.save(any())).thenAnswer(i->i.getArgument(0));

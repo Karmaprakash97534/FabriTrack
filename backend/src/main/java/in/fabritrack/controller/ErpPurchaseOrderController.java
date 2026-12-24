@@ -61,7 +61,7 @@ public class ErpPurchaseOrderController {
  }
  @PostMapping("/{id}/payments") @Transactional
  public Map<String,Object> paySupplier(@PathVariable Long id,@RequestBody SupplierPayment request){
-  ErpPurchaseOrder order=requireOrder(id);
+  ErpPurchaseOrder order=requireOrderForUpdate(id);
   if("CANCELLED".equals(order.status))throw conflict("Cancelled purchase order cannot be paid");
   if(request.amount==null||request.amount.signum()<=0||request.amount.scale()>2||request.amount.precision()>14)throw bad("Payment must be positive with at most 2 decimal places");
   BigDecimal alreadyPaid=order.paidAmount==null?BigDecimal.ZERO:order.paidAmount;
@@ -80,7 +80,7 @@ public class ErpPurchaseOrderController {
  }
  @PostMapping("/{id}/cancel") @Transactional
  public Map<String,Object> cancel(@PathVariable Long id){
-  ErpPurchaseOrder order=requireOrder(id);
+  ErpPurchaseOrder order=requireOrderForUpdate(id);
   if(lines.findByPurchaseOrderIdOrderByIdAsc(id).stream().anyMatch(x->x.receivedQuantity.signum()>0))throw conflict("A purchase order with received goods cannot be cancelled");
   if(order.paidAmount!=null&&order.paidAmount.signum()>0)throw conflict("A purchase order with supplier payments cannot be cancelled; record a refund or settlement first");
   if("RECEIVED".equals(order.status))throw conflict("Received order cannot be cancelled");
