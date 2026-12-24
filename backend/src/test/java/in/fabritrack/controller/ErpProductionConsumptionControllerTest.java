@@ -30,9 +30,9 @@ class ErpProductionConsumptionControllerTest {
         line.quantityPerUnit=new BigDecimal("3.000");
         ErpMaterial material=new ErpMaterial(); material.id=9L; material.sku="WOOD-01";
         material.name="Wood"; material.active=true; material.openingStock=new BigDecimal("10.000");
-        when(orders.findById(4L)).thenReturn(Optional.of(order));
+        when(orders.findByIdForUpdate(4L)).thenReturn(Optional.of(order));
         when(bom.findByProductCodeIgnoreCaseOrderByIdAsc("TABLE-01")).thenReturn(List.of(line));
-        when(materials.findById(9L)).thenReturn(Optional.of(material));
+        when(materials.findByIdForUpdate(9L)).thenReturn(Optional.of(material));
         when(movements.findByMaterialIdOrderByCreatedAtDesc(9L)).thenReturn(List.of());
 
         var request=new ErpProductionConsumptionController.IssueRequest();

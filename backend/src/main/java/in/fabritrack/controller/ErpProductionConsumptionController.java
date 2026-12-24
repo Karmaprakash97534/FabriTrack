@@ -28,7 +28,7 @@ public class ErpProductionConsumptionController {
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
     public Map<String,Object> issue(@PathVariable Long orderId, @RequestBody IssueRequest request) {
-        ErpProductionOrder order=orders.findById(orderId)
+        ErpProductionOrder order=orders.findByIdForUpdate(orderId)
                 .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Production order not found"));
         if (!Set.of("PLANNED","IN_PROGRESS").contains(order.status))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Materials can only be issued to planned or in-progress orders");
@@ -41,7 +41,7 @@ public class ErpProductionConsumptionController {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Product code does not match this production order BOM");
         ErpBomLine component=bom.stream().filter(line->line.materialId.equals(request.materialId)).findFirst()
                 .orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Material is not part of this product BOM"));
-        ErpMaterial material=materials.findById(request.materialId)
+        ErpMaterial material=materials.findByIdForUpdate(request.materialId)
                 .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Material not found"));
         if (!material.active) throw new ResponseStatusException(HttpStatus.CONFLICT,"Inactive material cannot be issued");
 
