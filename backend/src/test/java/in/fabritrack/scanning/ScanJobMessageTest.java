@@ -48,9 +48,39 @@ class ScanJobMessageTest {
     }
 
     @Test
+    void rejectsAbsoluteObjectKey() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ScanJobMessage(1, eventId, 42L, "/docs/file.pdf", "version-1", createdAt));
+    }
+
+    @Test
+    void rejectsTraversalObjectKey() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ScanJobMessage(1, eventId, 42L, "docs/../private/file.pdf", "version-1", createdAt));
+    }
+
+    @Test
+    void rejectsEmptyObjectKeySegment() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ScanJobMessage(1, eventId, 42L, "docs//file.pdf", "version-1", createdAt));
+    }
+
+    @Test
+    void rejectsObjectKeyWithControlCharacters() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ScanJobMessage(1, eventId, 42L, "docs/\nfile.pdf", "version-1", createdAt));
+    }
+
+    @Test
     void rejectsMissingS3VersionId() {
         assertThrows(IllegalArgumentException.class, () ->
                 new ScanJobMessage(1, eventId, 42L, "docs/file.pdf", " ", createdAt));
+    }
+
+    @Test
+    void rejectsVersionIdWithControlCharacters() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ScanJobMessage(1, eventId, 42L, "docs/file.pdf", "version\n1", createdAt));
     }
 
     @Test
