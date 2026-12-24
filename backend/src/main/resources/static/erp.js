@@ -309,7 +309,7 @@ $('aiStockRiskRefresh').addEventListener('click',async()=>{
 $('aiCutRun').addEventListener('click',async()=>{
  const button=$('aiCutRun'),status=$('aiCutStatus');
  const stockLength=Number($('aiCutStockLength').value),kerf=Number($('aiCutKerf').value);
- const lines=$('aiCutDemand').value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+ const lines=$('aiCutDemand').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  try{
   if(!Number.isFinite(stockLength)||stockLength<=0||!Number.isFinite(kerf)||kerf<0)throw Error('Enter a positive stock length and non-negative kerf.');
   const cuts=lines.map((line,index)=>{
