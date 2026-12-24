@@ -37,6 +37,19 @@ class ClamAvInstreamScannerTest {
     }
 
     @Test
+    void rejectsResponseWithoutNullTerminator() throws Exception {
+        assertThrows(IOException.class, () -> scanWithRawReply("stream: OK".getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void rejectsOversizedEngineResponse() throws Exception {
+        byte[] response = new byte[4097];
+        java.util.Arrays.fill(response, (byte) 'A');
+        response[response.length - 1] = 0;
+        assertThrows(IOException.class, () -> scanWithRawReply(response));
+    }
+
+    @Test
     void rejectsDeclaredSizeAboveLimitBeforeConnecting() {
         ClamAvInstreamScanner scanner = new ClamAvInstreamScanner("127.0.0.1", 3310, 100, 100, 4);
         assertThrows(IOException.class, () -> scanner.scan(new ByteArrayInputStream(new byte[5]), 5));
@@ -83,6 +96,33 @@ class ClamAvInstreamScannerTest {
                 () -> new ClamAvInstreamScanner("127.0.0.1", 0, 100, 100, 100));
         assertThrows(IllegalArgumentException.class,
                 () -> new ClamAvInstreamScanner("127.0.0.1", 3310, 0, 100, 100));
+    }
+
+    private ScanVerdict scanWithRawReply(byte[] response) throws Exception {
+        try (ServerSocket server = new ServerSocket(0)) {
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            Future<?> peer = executor.submit(() -> {
+                try (Socket socket = server.accept()) {
+                    DataInputStream input = new DataInputStream(socket.getInputStream());
+                    input.readNBytes(10);
+                    int size = input.readInt();
+                    input.readNBytes(size);
+                    input.readInt();
+                    socket.getOutputStream().write(response);
+                    socket.getOutputStream().flush();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+            ClamAvInstreamScanner scanner = new ClamAvInstreamScanner(
+                    "127.0.0.1", server.getLocalPort(), 1000, 1000, 100);
+            try {
+                return scanner.scan(new ByteArrayInputStream(new byte[] {1, 2, 3}), 3);
+            } finally {
+                peer.get();
+                executor.shutdownNow();
+            }
+        }
     }
 
     private ScanVerdict scanWithReply(String response) throws Exception {
