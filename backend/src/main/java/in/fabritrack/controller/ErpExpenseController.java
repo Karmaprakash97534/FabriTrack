@@ -3,6 +3,7 @@ import in.fabritrack.model.ErpExpense;
 import in.fabritrack.model.ErpInvoice;
 import in.fabritrack.repo.ErpExpenseRepository;
 import in.fabritrack.repo.ErpInvoiceRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -17,7 +18,9 @@ public class ErpExpenseController {
  private static final Set<String> CATEGORIES=Set.of("MATERIAL","LABOUR","TRANSPORT","UTILITIES","RENT","MAINTENANCE","OTHER");
  private final ErpExpenseRepository expenses;
  private final ErpInvoiceRepository invoices;
+ private ErpCashTransactionRepository cashTransactions;
  public ErpExpenseController(ErpExpenseRepository expenses,ErpInvoiceRepository invoices){this.expenses=expenses;this.invoices=invoices;}
+ @Autowired public void setCashTransactions(ErpCashTransactionRepository repo){this.cashTransactions=repo;}
 
  @PostMapping("/expenses") @ResponseStatus(HttpStatus.CREATED)
  public ErpExpense create(@RequestBody ExpenseRequest request){
@@ -46,7 +49,14 @@ public class ErpExpenseController {
    throw conflict("Payment cannot exceed expense outstanding amount");
   expense.paidAmount=expense.paidAmount.add(request.amount).setScale(2,RoundingMode.HALF_UP);
   expense.paymentStatus=expense.paidAmount.compareTo(expense.amount)==0?"PAID":"PARTIALLY_PAID";
-  return expenses.save(expense);
+  ErpExpense saved=expenses.save(expense);
+  LocalDate date=request.paymentDate==null?LocalDate.now():request.paymentDate;
+  if(date.isAfter(LocalDate.now()))throw bad("Payment date cannot be in the future");
+  ErpCashTransaction tx=new ErpCashTransaction();tx.direction="OUT";tx.sourceType="EXPENSE";tx.sourceId=expense.id;
+  tx.counterparty=expense.payeeName==null?expense.category:expense.payeeName;tx.description="Expense payment: "+expense.description;
+  tx.amount=request.amount.setScale(2,RoundingMode.HALF_UP);tx.paymentMethod=paymentMethod(request.paymentMethod);
+  tx.transactionDate=date;tx.reference=trim(request.reference,80);cashTransactions.save(tx);
+  return saved;
  }
 
  @GetMapping("/expenses")
@@ -78,7 +88,9 @@ public class ErpExpenseController {
  }
 
  public static class ExpenseRequest {public String category; public String description; public String payeeName; public String reference; public BigDecimal amount; public LocalDate expenseDate; public String notes;}
- public static class PaymentRequest {public BigDecimal amount;}
+ public static class PaymentRequest {public BigDecimal amount;public String paymentMethod;public LocalDate paymentDate;public String reference;}
+ private String paymentMethod(String value){String m=value==null?"CASH":value.trim().toUpperCase(Locale.ROOT);if(!Set.of("CASH","BANK","UPI","CHEQUE","CARD").contains(m))throw bad("Payment method must be CASH, BANK, UPI, CHEQUE or CARD");return m;}
+ private String trim(String value,int max){if(value==null||value.isBlank())return null;if(value.trim().length()>max)throw bad("Reference is too long");return value.trim();}
  private void validateRange(LocalDate from,LocalDate to){if(from==null||to==null||from.isAfter(to))throw bad("Valid from and to dates are required");}
  private BigDecimal sumExpenses(List<ErpExpense> rows,java.util.function.Function<ErpExpense,BigDecimal> field){return rows.stream().map(field).reduce(BigDecimal.ZERO,BigDecimal::add);}
  private BigDecimal money(BigDecimal value){return value.setScale(2,RoundingMode.HALF_UP);}
