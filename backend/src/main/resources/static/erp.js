@@ -6,9 +6,9 @@ function hasRole(...names){return !!erpSession&&(erpSession.roles||[]).some(role
 function showForRoles(element,roles){if(element)element.hidden=!hasRole(...roles);}
 async function loadRoleContext(){try{erpSession=await call('/session');const roles=(erpSession.roles||[]).map(x=>x.replace(/^ROLE_/,''));const roleNames={ADMIN:'Administrator',STOREKEEPER:'Storekeeper',PRODUCTION_MANAGER:'Production Manager',ACCOUNTANT:'Accountant'};const label=roles.map(x=>roleNames[x]||x).join(', ')||'ERP user';$('erpRoleStatus').textContent=esc(erpSession.username)+' · '+label;$('erpRoleStatus').setAttribute('aria-label','Signed in as '+erpSession.username+', role '+label);document.body.dataset.erpRole=roles.join(' ');
  const admin=['ADMIN'],stock=['ADMIN','STOREKEEPER'],production=['ADMIN','PRODUCTION_MANAGER'],finance=['ADMIN','ACCOUNTANT'],ops=['ADMIN','STOREKEEPER','PRODUCTION_MANAGER'];
- showForRoles($('materialMaster'),ops);showForRoles($('supplierMaster'),ops);showForRoles($('productionModule'),production);showForRoles($('purchaseOrdersModule'),stock);showForRoles($('bomMrpModule'),production);showForRoles($('cuttingQcModule'),production);showForRoles($('workforceModule'),production);showForRoles($('finishedGoodsModule'),production);showForRoles($('managementReports'),admin);showForRoles($('accountsModule'),finance);
+ showForRoles($('materialMaster'),ops);showForRoles($('supplierMaster'),ops);showForRoles($('productionModule'),production);showForRoles($('purchaseOrdersModule'),stock);showForRoles($('bomMrpModule'),production);showForRoles($('cuttingQcModule'),production);showForRoles($('workforceModule'),admin);showForRoles($('finishedGoodsModule'),production);showForRoles($('managementReports'),admin);showForRoles($('accountsModule'),finance);
  showForRoles($('erpStats'),ops.concat(['ACCOUNTANT']));
- showForRoles($('movementForm')?.closest('.panel'),ops);showForRoles($('dispatchForm'),production);showForRoles($('dispatchTable'),['ADMIN','PRODUCTION_MANAGER','ACCOUNTANT']);
+ showForRoles($('movementForm')?.closest('.panel'),stock);showForRoles($('materialForm'),stock);showForRoles($('supplierForm'),admin);showForRoles($('supplierPaymentForm'),finance);showForRoles($('dispatchForm'),production);showForRoles($('dispatchTable'),['ADMIN','PRODUCTION_MANAGER','ACCOUNTANT']);
  showForRoles($('invoiceForm'),finance);showForRoles($('invoicePaymentForm'),finance);showForRoles($('invoiceTable'),finance);showForRoles($('printInvoiceSelect')?.closest('div'),finance);
  }catch(e){$('erpRoleStatus').textContent='Unable to verify ERP role';throw e;}}
 async function call(path,opts={}){const method=(opts.method||'GET').toUpperCase();if(!['GET','HEAD','OPTIONS'].includes(method)&&!csrf)await token();const headers={'Content-Type':'application/json',...(opts.headers||{})};if(!['GET','HEAD','OPTIONS'].includes(method))headers['X-XSRF-TOKEN']=csrf;const r=await fetch(api+path,{...opts,headers,credentials:'same-origin'});if(!r.ok){let m='Request failed ('+r.status+')';try{const d=await r.json();m=d.message||d.error||m}catch{}throw Error(m)}return r.status===204?null:r.json()}
@@ -102,8 +102,8 @@ function refreshProductionSelectors(){
 async function refreshManufacturingExtras(){
  if(!hasRole('ADMIN','PRODUCTION_MANAGER'))return;
  try{
-  const [fg,wr]=await Promise.all([call('/finished-goods'),fetch('/api/workers',{credentials:'same-origin'})]);
-  if(!wr.ok)throw Error('Unable to load workers ('+wr.status+')');workers=await wr.json();refreshProductionSelectors();
+  const fg=await call('/finished-goods');
+  if(hasRole('ADMIN')){const wr=await fetch('/api/workers',{credentials:'same-origin'});if(!wr.ok)throw Error('Unable to load workers ('+wr.status+')');workers=await wr.json();}else{workers=[];}refreshProductionSelectors();
   $('finishedGoodsTable').innerHTML=table(fg,[['Product code',x=>x.productCode],['Product',x=>x.productName],['Business unit',x=>x.businessUnit],['Available quantity',x=>x.quantity+' '+x.unit]]);
  }catch(e){console.error('Manufacturing extras refresh:',e)}
 }
@@ -150,7 +150,8 @@ let dispatchRows=[],invoiceRows=[],expenseRows=[];
 function refreshFinanceSelectors(){
  fillSelect('dispatchOrder',orders.filter(x=>x.status==='COMPLETED'),x=>x.orderNumber+' · '+x.productName);
  fillSelect('invoiceDispatch',dispatchRows,x=>x.reference+' · '+x.customerName+' · '+x.quantity+' '+x.unit);
- fillSelect('paymentInvoice',invoiceRows.filter(x=>Number(x.paidAmount)<Number(x.totalAmount)),x=>x.invoiceNumber+' · Due ₹'+(Number(x.totalAmount)-Number(x.paidAmount)).toFixed(2));\n fillSelect('printInvoiceSelect',invoiceRows,x=>x.invoiceNumber+' · '+x.customerName);
+ fillSelect('paymentInvoice',invoiceRows.filter(x=>Number(x.paidAmount)<Number(x.totalAmount)),x=>x.invoiceNumber+' · Due ₹'+(Number(x.totalAmount)-Number(x.paidAmount)).toFixed(2));
+ fillSelect('printInvoiceSelect',invoiceRows,x=>x.invoiceNumber+' · '+x.customerName);
  fillSelect('expenseSelect',expenseRows.filter(x=>Number(x.paidAmount)<Number(x.amount)),x=>x.description+' · Due ₹'+(Number(x.amount)-Number(x.paidAmount)).toFixed(2));
  fillSelect('ledgerSupplier',suppliers,x=>x.name);
 }
@@ -230,8 +231,8 @@ $('managementReportRefresh').addEventListener('click',refreshManagementReport);
 
 function csvCell(value){const s=String(value??'');return '"'+s.replace(/"/g,'""')+'"'}
 function downloadCsv(filename,rows,columns){
- const content=[columns.map(x=>csvCell(x[0])).join(','),...rows.map(row=>columns.map(x=>csvCell(x[1](row))).join(','))].join('\\r\\n');
- const blob=new Blob(['\\uFEFF'+content],{type:'text/csv;charset=utf-8;'});
+ const content=[columns.map(x=>csvCell(x[0])).join(','),...rows.map(row=>columns.map(x=>csvCell(x[1](row))).join(','))].join('\r\n');
+ const blob=new Blob(['\uFEFF'+content],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
 $('printInvoiceButton').addEventListener('click',()=>{
