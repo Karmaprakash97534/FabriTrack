@@ -20,6 +20,5 @@ submit('materialForm','/materials','Material saved.');
 submit('supplierForm','/suppliers','Supplier saved.');
 submit('orderForm','/production-orders','Production order created.');
 submit('jobForm','/job-cards','Job card created.');
-submit('movementForm','/materials/0/movements','Stock movement saved.');
 $('movementForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,x=data(f),id=x.materialId;delete x.materialId;try{await call('/materials/'+id+'/movements',{method:'POST',body:JSON.stringify(x)});f.reset();msg('movementMsg','Stock movement recorded.');await refresh()}catch(err){msg('movementMsg',err.message,false)}});
 $('erpRefresh').addEventListener('click',refresh);token().then(refresh);
