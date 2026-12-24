@@ -98,5 +98,36 @@
 <label>Product code<input name="productCode" required maxlength="50"></label><label>Received quantity<input name="quantity" type="number" min=".001" step=".001" required></label><label>Notes<input name="notes" maxlength="500"></label><button type="submit">Receive finished goods</button></form>
 <p id="finishedGoodsMsg" class="message"></p><div id="finishedGoodsTable"></div></section>
 <section class="panel erp-section"><h2>Production job cards</h2><form id="jobForm" class="erp-form"><label>Production order<select name="productionOrderId" id="jobOrder" required><option value="">Select order</option></select></label><label>Stage<input name="stage" required maxlength="60" placeholder="CUTTING / WELDING / ASSEMBLY"></label><label>Assigned worker ID (optional)<input name="assignedWorkerId" type="number" min="1"></label><label>Planned quantity<input name="plannedQuantity" type="number" min=".001" step=".001" required></label><label>Notes<input name="notes" maxlength="1000"></label><button type="submit">Create job card</button></form><p id="jobMsg" class="message"></p><div id="jobsTable"></div></section>
+<section class="panel erp-section" id="dispatchBillingModule"><h2>Dispatch, GST Invoices & Customer Payments</h2>
+<div class="erp-grid">
+<section class="panel"><h3>Dispatch finished goods</h3><form id="dispatchForm" class="erp-form">
+<label>Production order<select name="orderId" id="dispatchOrder" required><option value="">Select completed order</option></select></label>
+<label>Product code<input name="productCode" required maxlength="60"></label><label>Quantity<input name="quantity" type="number" min=".001" step=".001" required></label>
+<label>Customer<input name="customerName" required maxlength="140"></label><label>Transporter<input name="transporter" maxlength="120"></label><label>Tracking number<input name="trackingNumber" maxlength="100"></label>
+<label>Dispatch date<input name="dispatchDate" type="date" required></label><label>Notes<input name="notes" maxlength="500"></label><button type="submit">Create dispatch</button></form><p id="dispatchMsg" class="message"></p><div id="dispatchTable"></div></section>
+<section class="panel"><h3>Create GST invoice</h3><form id="invoiceForm" class="erp-form">
+<label>Dispatch<select name="dispatchId" id="invoiceDispatch" required><option value="">Select dispatch</option></select></label>
+<label>Invoice number<input name="invoiceNumber" required maxlength="40"></label><label>Invoice quantity<input name="quantity" type="number" min=".001" step=".001" required></label>
+<label>Unit price (₹)<input name="unitPrice" type="number" min="0" step=".01" required></label><label>GST rate<select name="gstRate"><option>0</option><option>5</option><option>12</option><option>18</option><option>28</option></select></label>
+<label>Tax type<select name="taxType"><option>INTRA_STATE</option><option>INTER_STATE</option></select></label><label>Invoice date<input name="invoiceDate" type="date" required></label><label>Notes<input name="notes" maxlength="500"></label>
+<button type="submit">Generate invoice record</button></form><p id="invoiceMsg" class="message"></p><div id="invoiceTable"></div></section>
+</div>
+<section class="panel erp-section"><h3>Record customer invoice payment</h3><form id="invoicePaymentForm" class="erp-form">
+<label>Invoice<select name="invoiceId" id="paymentInvoice" required><option value="">Select invoice</option></select></label><label>Amount (₹)<input name="amount" type="number" min=".01" step=".01" required></label>
+<label>Method<select name="paymentMethod"><option>CASH</option><option>BANK</option><option>UPI</option><option>CHEQUE</option><option>CARD</option></select></label>
+<label>Payment date<input name="paymentDate" type="date"></label><label>Reference<input name="reference" maxlength="80"></label><button type="submit">Record collection</button></form><p id="invoicePaymentMsg" class="message"></p></section></section>
+<section class="panel erp-section" id="accountsModule"><h2>Expenses, Ledgers & Cash Book</h2>
+<div class="erp-grid">
+<section class="panel"><h3>Record business expense</h3><form id="expenseForm" class="erp-form">
+<label>Category<select name="category"><option>MATERIAL</option><option>LABOUR</option><option>TRANSPORT</option><option>UTILITIES</option><option>RENT</option><option>MAINTENANCE</option><option>OTHER</option></select></label>
+<label>Description<input name="description" required maxlength="180"></label><label>Payee<input name="payeeName" maxlength="140"></label><label>Amount (₹)<input name="amount" type="number" min=".01" step=".01" required></label>
+<label>Expense date<input name="expenseDate" type="date" required></label><label>Reference<input name="reference" maxlength="60"></label><label>Notes<input name="notes" maxlength="500"></label><button type="submit">Save expense</button></form><p id="expenseMsg" class="message"></p><div id="expenseTable"></div></section>
+<section class="panel"><h3>Pay an expense</h3><form id="expensePaymentForm" class="erp-form"><label>Expense<select name="expenseId" id="expenseSelect" required><option value="">Select unpaid expense</option></select></label><label>Amount (₹)<input name="amount" type="number" min=".01" step=".01" required></label><label>Method<select name="paymentMethod"><option>CASH</option><option>BANK</option><option>UPI</option><option>CHEQUE</option><option>CARD</option></select></label><label>Payment date<input name="paymentDate" type="date"></label><label>Reference<input name="reference" maxlength="80"></label><button type="submit">Record expense payment</button></form><p id="expensePaymentMsg" class="message"></p></section>
+</div>
+<section class="panel erp-section"><h3>Accounts summary & Cash Book</h3><form id="accountsRangeForm" class="erp-form"><label>From<input name="from" type="date" required></label><label>To<input name="to" type="date" required></label><button type="submit">Load financial summary</button></form><div id="accountsSummary"></div><div id="cashBookTable"></div></section>
+<div class="erp-grid erp-section">
+<section class="panel"><h3>Customer ledger</h3><form id="customerLedgerForm" class="erp-form"><label>Customer name<input name="customer" required maxlength="140"></label><button type="submit">View customer ledger</button></form><div id="customerLedgerResult"></div></section>
+<section class="panel"><h3>Supplier ledger</h3><form id="supplierLedgerForm" class="erp-form"><label>Supplier<select name="supplierId" id="ledgerSupplier" required><option value="">Select supplier</option></select></label><button type="submit">View supplier ledger</button></form><div id="supplierLedgerResult"></div></section>
+</div></section>
 <p class="erp-note">Internal operations tool. This milestone is a foundation, not a complete accounting, payroll, GST invoicing or certified manufacturing ERP. Verify stock and production records before operational use.</p>
 </main><script src="/erp.js"></script></body></html>
