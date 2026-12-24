@@ -94,12 +94,7 @@ public class CustomerDocumentController {
         requireOwnProject(projectId, customerId);
         ProjectDocument document = documents.findByIdAndProjectIdAndCustomerId(documentId, projectId, customerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found"));
-        if (document.scanStatus == DocumentScanStatus.PENDING_SCAN
-                || document.scanStatus == DocumentScanStatus.SCANNING
-                || document.scanStatus == DocumentScanStatus.CLEAN
-                || document.scanStatus == DocumentScanStatus.INFECTED
-                || document.scanStatus == DocumentScanStatus.SCAN_FAILED
-                || document.scanStatus == DocumentScanStatus.EXPIRED) {
+        if (isCompletionAlreadyProcessed(document.scanStatus)) {
             return documentSummary(document);
         }
 
@@ -123,9 +118,23 @@ public class CustomerDocumentController {
         }
         // Signature validation is not malware scanning. Keep the document unavailable
         // until a trusted scanner explicitly transitions it to CLEAN.
-        document.scanStatus = DocumentScanStatus.PENDING_SCAN;
-        documents.save(document);
-        return documentSummary(document);
+        // Claim the transition atomically: concurrent completion requests may both
+        // validate S3, but only one may move this row out of PENDING_UPLOAD.
+        int claimed = documents.updateScanStatusIfCurrent(document.id,
+                DocumentScanStatus.PENDING_UPLOAD, DocumentScanStatus.PENDING_SCAN);
+        if (claimed == 1) {
+            document.scanStatus = DocumentScanStatus.PENDING_SCAN;
+            return documentSummary(document);
+        }
+
+        // Another request (or workflow) won the race. Return its current state
+        // only when completion has already advanced; never overwrite that state.
+        ProjectDocument current = documents.findByIdAndProjectIdAndCustomerId(documentId, projectId, customerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found"));
+        if (isCompletionAlreadyProcessed(current.scanStatus)) {
+            return documentSummary(current);
+        }
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "Upload completion state changed; retry safely");
     }
 
     @GetMapping
@@ -151,6 +160,15 @@ public class CustomerDocumentController {
         String url = presigner.presignGetObject(GetObjectPresignRequest.builder()
                 .signatureDuration(Duration.ofMinutes(5)).getObjectRequest(get).build()).url().toString();
         return Map.of("downloadUrl", url, "expiresInSeconds", 300);
+    }
+
+    private boolean isCompletionAlreadyProcessed(DocumentScanStatus status) {
+        return status == DocumentScanStatus.PENDING_SCAN
+                || status == DocumentScanStatus.SCANNING
+                || status == DocumentScanStatus.CLEAN
+                || status == DocumentScanStatus.INFECTED
+                || status == DocumentScanStatus.SCAN_FAILED
+                || status == DocumentScanStatus.EXPIRED;
     }
 
     private boolean hasValidFileSignature(ProjectDocument document) {
