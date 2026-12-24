@@ -74,6 +74,18 @@ class ClamAvInstreamScannerTest {
     }
 
     @Test
+    void connectionFailurePropagatesWithoutReturningCleanVerdict() throws Exception {
+        int unusedPort;
+        try (ServerSocket server = new ServerSocket(0)) {
+            unusedPort = server.getLocalPort();
+        }
+        ClamAvInstreamScanner scanner = new ClamAvInstreamScanner(
+                "127.0.0.1", unusedPort, 200, 200, 100);
+        assertThrows(IOException.class,
+                () -> scanner.scan(new ByteArrayInputStream(new byte[] {1}), 1));
+    }
+
+    @Test
     void rejectsScannerReadTimeoutWithoutReturningVerdict() throws Exception {
         try (ServerSocket server = new ServerSocket(0)) {
             ExecutorService executor = Executors.newSingleThreadExecutor();
