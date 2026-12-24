@@ -3,6 +3,7 @@ package in.fabritrack.scanning;
 import org.junit.jupiter.api.Test;
 
 import java.io.DataInputStream;
+import java.io.EOFException;
 import java.io.DataOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
