@@ -35,6 +35,7 @@ public class ErpDispatchController {
   BigDecimal sent=dispatches.findByProductionOrderIdOrderByDispatchDateDesc(orderId).stream()
    .filter(x->code.equalsIgnoreCase(x.productCode)).map(x->x.quantity).reduce(BigDecimal.ZERO,BigDecimal::add);
   if(received.subtract(sent).compareTo(request.quantity)<0) throw conflict("Dispatch quantity exceeds available finished goods");
+  if(request.customerName.trim().length()>120) throw bad("Customer name cannot exceed 120 characters");
   if(request.transporter!=null && request.transporter.trim().length()>120) throw bad("Transporter name is too long");
   if(request.trackingNumber!=null && request.trackingNumber.trim().length()>100) throw bad("Tracking number is too long");
   if(request.notes!=null && request.notes.trim().length()>500) throw bad("Notes cannot exceed 500 characters");
