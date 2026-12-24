@@ -52,4 +52,25 @@ class SecurityConfigRoleTest {
             "admin", "admin-secret", "admin", "store-secret", "", "", "", "", encoder
         ));
     }
+    @Test
+    void trimsStaffUsernamesBeforeCheckingForDuplicates() {
+        assertThrows(IllegalStateException.class, () -> config.userDetailsService(
+            "admin", "admin-secret", " admin ", "store-secret", "", "", "", "", encoder
+        ));
+    }
+
+    @Test
+    void rejectsBlankAdminUsername() {
+        assertThrows(IllegalStateException.class, () -> config.userDetailsService(
+            " ", "admin-secret", "", "", "", "", "", "", encoder
+        ));
+    }
+
+    @Test
+    void rejectsInternalWhitespaceInStaffUsername() {
+        assertThrows(IllegalStateException.class, () -> config.userDetailsService(
+            "admin", "admin-secret", "store keeper", "store-secret", "", "", "", "", encoder
+        ));
+    }
+
 }
