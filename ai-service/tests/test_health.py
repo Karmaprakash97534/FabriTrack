@@ -40,11 +40,13 @@ def test_stock_risk_returns_shortage_without_mutating_data(monkeypatch) -> None:
     assert response.status_code == 200
     data = response.json()
     assert data["item_count"] == 3
-    assert data["low_stock_count"] == 1
+    assert data["low_stock_count"] == 2
     assert data["results"][0]["stock_status"] == "LOW"
     assert data["results"][0]["suggested_reorder_qty"] == "5.000"
     assert data["results"][1]["stock_status"] == "OK"
     assert data["results"][1]["suggested_reorder_qty"] == "0.000"
+    assert data["results"][2]["stock_status"] == "LOW"  # ERP dashboard treats stock at reorder level as low
+    assert data["results"][2]["suggested_reorder_qty"] == "0.000"
     assert "before creating a purchase order" in data["note"]
 
 
@@ -61,3 +63,15 @@ def test_stock_risk_rejects_negative_or_empty_stock_data(monkeypatch) -> None:
     empty = {"items": []}
     assert client.post("/internal/stock-risk", json=negative, headers=headers).status_code == 422
     assert client.post("/internal/stock-risk", json=empty, headers=headers).status_code == 422
+
+
+def test_stock_at_reorder_level_is_flagged_consistently(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {"items": [{"sku": "PLY-18", "name": "Plywood", "unit": "sheet",
+                           "current_stock": "5", "reorder_level": "5"}]}
+    response = client.post("/internal/stock-risk", json=payload, headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["low_stock_count"] == 1
+    assert data["results"][0]["stock_status"] == "LOW"
+    assert data["results"][0]["suggested_reorder_qty"] == "0.000"

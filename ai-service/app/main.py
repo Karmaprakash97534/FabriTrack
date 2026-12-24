@@ -73,7 +73,7 @@ def analyze_stock_risk(payload: StockRiskRequest) -> StockRiskResponse:
                 unit=item.unit.strip(),
                 current_stock=item.current_stock,
                 reorder_level=item.reorder_level,
-                stock_status="LOW" if shortage > 0 else "OK",
+                stock_status="LOW" if item.current_stock <= item.reorder_level else "OK",
                 suggested_reorder_qty=suggested,
             )
         )
