@@ -16,6 +16,22 @@ The application currently has a document scan status model and a dedicated SQS q
 8. Add an authenticated result consumer that performs a conditional database transition. Only the matching document and object version in `SCANNING` may transition to `CLEAN`, `INFECTED`, or `SCAN_FAILED`. A duplicate or stale result must be harmless.
 9. Enable the workflow in staging, run integration and failure-injection tests, review logs/alerts and restore procedures, then seek explicit production approval.
 
+## Exact S3 object-version binding (required before worker code)
+
+The current document entity and upload-completion path do not yet persist an S3 `versionId`. Do not implement or enable a worker against only the object key: a later PUT to the same key could otherwise cause the worker to scan different bytes from those associated with the document record.
+
+Before enabling the worker, make these coordinated changes in a reviewed PostgreSQL migration and application release:
+
+- Enable and verify bucket versioning in the target environment; reject a missing or blank S3 version ID.
+- On upload completion, obtain the object's `versionId` from the S3 response and persist it with the document using a conditional state update. Do not treat ETag as a version identifier or a guaranteed content hash.
+- Add a non-null version binding for newly completed uploads (legacy rows remain untrusted and unscannable until explicitly re-uploaded or safely revalidated).
+- Include the persisted version ID in the outbox payload and SQS message. The worker must call `GetObject` with both the server-configured bucket, opaque key, and exact `versionId`.
+- Before accepting a result, compare document ID, object key, version ID, scan attempt/event ID, and expected `SCANNING` state. Persist the scan attempt identity so a delayed result from an older retry cannot classify a newer attempt.
+- Use a database compare-and-set update that includes the expected version and attempt identity, not only document ID and status.
+- Test overwrite-after-completion, missing version ID, duplicate delivery, delayed old result, and a newer upload/scan attempt before any staging enablement.
+
+A bucket versioning setting in Terraform is not proof that the deployed bucket has versioning enabled or that every stored object has a version ID. Verify the actual staging bucket configuration and object metadata through the approved operator workflow. Do not print or commit credentials.
+
 ## Proposed outbox record
 
 The eventual migration should create an outbox table with at least:
