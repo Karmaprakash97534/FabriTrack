@@ -74,6 +74,35 @@ class ClamAvInstreamScannerTest {
     }
 
     @Test
+    void rejectsStreamShorterThanDeclared() throws Exception {
+        try (ServerSocket server = new ServerSocket(0)) {
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            Future<?> peer = executor.submit(() -> {
+                try (Socket socket = server.accept()) {
+                    DataInputStream input = new DataInputStream(socket.getInputStream());
+                    assertEquals("zINSTREAM" + (char) 0,
+                            new String(input.readNBytes(10), StandardCharsets.US_ASCII));
+                    int chunkSize = input.readInt();
+                    assertEquals(2, chunkSize);
+                    assertEquals(2, input.readNBytes(chunkSize).length);
+                    assertThrows(EOFException.class, input::readInt);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+            ClamAvInstreamScanner scanner = new ClamAvInstreamScanner(
+                    "127.0.0.1", server.getLocalPort(), 1000, 1000, 100);
+            try {
+                assertThrows(EOFException.class,
+                        () -> scanner.scan(new ByteArrayInputStream(new byte[] {1, 2}), 3));
+                peer.get();
+            } finally {
+                executor.shutdownNow();
+            }
+        }
+    }
+
+    @Test
     void connectionFailurePropagatesWithoutReturningCleanVerdict() throws Exception {
         int unusedPort;
         try (ServerSocket server = new ServerSocket(0)) {
