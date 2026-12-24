@@ -63,7 +63,14 @@ public class ClamAvInstreamScanner implements DocumentVirusScanner {
             long total = 0;
             int read;
             while ((read = content.read(buffer)) != -1) {
-                if (read == 0) continue;
+                if (read == 0) {
+                    // Defend against non-conforming streams that repeatedly return zero
+                    // for a non-empty buffer; make progress with a single-byte read.
+                    int singleByte = content.read();
+                    if (singleByte == -1) break;
+                    buffer[0] = (byte) singleByte;
+                    read = 1;
+                }
                 total += read;
                 if (total > contentLength || total > maxFileBytes) {
                     throw new IOException("Stream exceeded declared or configured size");
