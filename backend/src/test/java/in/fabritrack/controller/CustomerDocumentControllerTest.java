@@ -15,6 +15,7 @@ import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import java.util.Optional;
+import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -42,6 +43,36 @@ class CustomerDocumentControllerTest {
         project.id = 9L;
         project.customerId = 41L;
         when(projects.findById(9L)).thenReturn(Optional.of(project));
+    }
+
+    @Test
+    void uploadUrlRejectsFilesLargerThanTenMegabytesBeforeCreatingUpload() {
+        Map<String,Object> request = Map.of(
+                "fileName", "large.pdf",
+                "contentType", "application/pdf",
+                "sizeBytes", 10L * 1024 * 1024 + 1);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createUploadUrl(9L, request, session));
+
+        assertEquals(400, error.getStatusCode().value());
+        verifyNoInteractions(presigner);
+        verify(documents, never()).save(any(ProjectDocument.class));
+    }
+
+    @Test
+    void uploadUrlRejectsZeroByteFilesBeforeCreatingUpload() {
+        Map<String,Object> request = Map.of(
+                "fileName", "empty.pdf",
+                "contentType", "application/pdf",
+                "sizeBytes", 0L);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createUploadUrl(9L, request, session));
+
+        assertEquals(400, error.getStatusCode().value());
+        verifyNoInteractions(presigner);
+        verify(documents, never()).save(any(ProjectDocument.class));
     }
 
     @Test
