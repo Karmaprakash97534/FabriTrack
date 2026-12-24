@@ -19,7 +19,7 @@
 <article class="erp-module-card"><b>09 · Dispatch & Delivery</b><span class="erp-chip erp-progress">Screen available</span><small>Dispatch records, transporter and delivery references.</small></article>
 <article class="erp-module-card"><b>10 · GST Invoices & Payments</b><span class="erp-chip erp-progress">Screen available</span><small>Invoice calculations, payment tracking and balances.</small></article>
 <article class="erp-module-card"><b>11 · Expenses & Ledgers</b><span class="erp-chip erp-progress">Screen available</span><small>Expenses, cash book, customer and supplier ledger summaries.</small></article>
-<article class="erp-module-card"><b>12 · Reports & Management</b><span class="erp-chip erp-progress">API ready · UI pending</span><small>Operational summaries and management reporting.</small></article>
+<article class="erp-module-card"><b>12 · Reports & Management</b><span class="erp-chip erp-ready">Screen available</span><small>Production pipeline, dispatch volume, finished stock and sales snapshot.</small></article>
 </div></section>
 <section class="stats" id="erpStats"><article><span>Materials</span><strong id="kMaterials">—</strong></article><article><span>Low stock items</span><strong id="kLowStock">—</strong></article><article><span>Suppliers</span><strong id="kSuppliers">—</strong></article><article><span>Open production orders</span><strong id="kOpenOrders">—</strong></article></section>
 <section class="panel erp-section" id="materialMaster"><h2>Material / Inventory Master</h2><form id="materialForm" class="erp-form">
@@ -116,6 +116,7 @@
 <label>Invoice<select name="invoiceId" id="paymentInvoice" required><option value="">Select invoice</option></select></label><label>Amount (₹)<input name="amount" type="number" min=".01" step=".01" required></label>
 <label>Method<select name="paymentMethod"><option>CASH</option><option>BANK</option><option>UPI</option><option>CHEQUE</option><option>CARD</option></select></label>
 <label>Payment date<input name="paymentDate" type="date"></label><label>Reference<input name="reference" maxlength="80"></label><button type="submit">Record collection</button></form><p id="invoicePaymentMsg" class="message"></p></section></section>
+<section class="panel erp-section" id="managementReports"><div class="erp-actions"><div><h2>Management Dashboard</h2><p class="erp-note">Live operational snapshot from current ERP records. Values refresh when you open this page or select Refresh report.</p></div><button id="managementReportRefresh" type="button">Refresh report</button></div><div id="managementReportStats" class="stats"><article><span>Production orders</span><strong>—</strong></article><article><span>Active orders</span><strong>—</strong></article><article><span>Dispatch quantity</span><strong>—</strong></article><article><span>Finished stock quantity</span><strong>—</strong></article><article><span>Invoice total (₹)</span><strong>—</strong></article></div><div id="managementReportDetails"></div></section>
 <section class="panel erp-section" id="accountsModule"><h2>Expenses, Ledgers & Cash Book</h2>
 <div class="erp-grid">
 <section class="panel"><h3>Record business expense</h3><form id="expenseForm" class="erp-form">
