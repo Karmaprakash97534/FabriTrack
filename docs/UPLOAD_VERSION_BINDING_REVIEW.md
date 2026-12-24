@@ -220,3 +220,42 @@ Release check: inspect the rendered Terraform plan and deployed bucket CORS
 configuration for each environment; confirm no wildcard or localhost origin is
 present in staging/production and that required browser flows still work.
 No bucket configuration was changed by this review.
+
+
+### 11. Abandoned uploads have no verified expiry/cleanup workflow
+
+The upload flow creates a `PENDING_UPLOAD` database row before returning a
+five-minute presigned PUT URL. Expiry of that URL only prevents future use of
+the URL; it does not expire the database row or remove an object that may
+already have been uploaded. The state machine permits
+`PENDING_UPLOAD -> EXPIRED`, but this review has not found a scheduled
+reconciliation/cleanup worker that performs that transition for abandoned
+uploads.
+
+Without a bounded cleanup workflow, abandoned rows can accumulate, and
+partially completed uploads or uploaded objects rejected during completion can
+remain in private storage indefinitely. Do not add a blind age-based S3 delete:
+a cleanup process must re-check ownership/state and must not delete an object
+that has advanced into scanning or another live state.
+
+Before release, implement a bounded reconciliation job with a documented
+grace period longer than the presigned URL lifetime. It should conditionally
+transition only stale `PENDING_UPLOAD` rows to `EXPIRED`, verify that no
+active scan/outbox event references the object, and delete only the exact
+unreferenced S3 object version once version binding and retention rules are
+approved. Record cleanup outcomes and retry transient failures safely.
+
+Regression gates:
+- An upload URL that expires without a PUT eventually moves its row from
+  `PENDING_UPLOAD` to `EXPIRED`.
+- A successful upload awaiting completion is not expired before the grace
+  period; completion racing with cleanup has exactly one conditional winner.
+- A row already in `PENDING_SCAN`, `SCANNING`, or `CLEAN` is never selected
+  for abandoned-upload cleanup.
+- Cleanup failure is observable and retryable; it never deletes a version
+  referenced by a live document.
+- Until exact-version cleanup is implemented and tested, do not automatically
+  delete S3 objects from this path.
+
+No scheduler, database migration, S3 deletion, or runtime behavior was changed
+by this review.
