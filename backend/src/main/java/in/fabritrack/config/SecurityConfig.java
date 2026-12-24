@@ -170,12 +170,14 @@ public class SecurityConfig {
                     .hasAnyRole("ADMIN", "PRODUCTION_MANAGER", "ACCOUNTANT")
                 // Accountant: invoicing, collections, expenses, supplier payments and financial reports.
                 .requestMatchers("/api/erp/invoices/**", "/api/erp/expenses/**", "/api/erp/accounts/**",
-                    "/api/erp/purchase-orders/*/payments").hasAnyRole("ADMIN", "ACCOUNTANT")
+                    "/api/erp/purchase-orders/*/payments", "/api/erp/dispatches/*/invoices")
+                    .hasAnyRole("ADMIN", "ACCOUNTANT")
                 // Production manager: BOM, production execution, attendance, QC, finished goods and dispatch.
                 .requestMatchers("/api/erp/bom/**", "/api/erp/material-requirements/**",
                     "/api/erp/production-orders/**", "/api/erp/job-cards/**", "/api/erp/attendance/**",
-                    "/api/erp/finished-goods", "/api/erp/dispatches",
-                    "/api/erp/dispatches/**").hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
+                    "/api/erp/finished-goods").hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
+                .requestMatchers(HttpMethod.POST, "/api/erp/production-orders/*/dispatches")
+                    .hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
                 .requestMatchers("/api/erp/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
