@@ -27,6 +27,7 @@ class ErpWorkerAttendanceControllerTest {
         Worker worker=new Worker(); worker.id=3L;
         when(workers.findById(3L)).thenReturn(Optional.of(worker));
         when(attendance.existsByWorkerIdAndAttendanceDate(eq(3L),any())).thenReturn(false);
+        when(attendance.save(any(ErpWorkerAttendance.class))).thenAnswer(invocation->invocation.getArgument(0));
         var request=new ErpWorkerAttendanceController.AttendanceRequest();
         request.workerId=3L; request.attendanceDate=LocalDate.now();
         request.status="PRESENT"; request.dailyWage=new BigDecimal("850.00");
