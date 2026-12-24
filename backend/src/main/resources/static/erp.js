@@ -92,8 +92,8 @@ function refreshProductionSelectors(){
 }
 async function refreshManufacturingExtras(){
  try{
-  const [fg,w]=await Promise.all([call('/finished-goods'),call('/workers')]);
-  workers=w;refreshProductionSelectors();
+  const [fg,wr]=await Promise.all([call('/finished-goods'),fetch('/api/workers',{credentials:'same-origin'})]);
+  if(!wr.ok)throw Error('Unable to load workers ('+wr.status+')');workers=await wr.json();refreshProductionSelectors();
   $('finishedGoodsTable').innerHTML=table(fg,[['Product code',x=>x.productCode],['Product',x=>x.productName],['Business unit',x=>x.businessUnit],['Available quantity',x=>x.quantity+' '+x.unit]]);
  }catch(e){console.error('Manufacturing extras refresh:',e)}
 }
