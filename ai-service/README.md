@@ -1,13 +1,18 @@
 # FabriTrack AI Service
 
-Private Python service foundation for future AI decision-support features.
+Private Python decision-support service. It receives only the structured facts explicitly sent by the Spring Boot backend and does not connect to the ERP database.
 
-## Current scope
+## Current endpoints
 
-- FastAPI liveness endpoint at `GET /internal/health`.
-- The endpoint requires the `X-Service-Token` header.
-- The expected token is read from `FABRITRACK_AI_SERVICE_TOKEN`; requests fail closed if it is unset.
-- No ERP database connection, model provider, customer data, or business mutation.
+- `GET /internal/health`: authenticated liveness check.
+- `POST /internal/stock-risk`: authenticated, deterministic low-stock analysis.
+  - Accepts 1–500 material rows with SKU, name, unit, current stock and reorder level.
+  - Marks an item LOW when current stock is below its reorder level.
+  - Suggests only the quantity needed to reach the configured reorder level.
+  - Does not create purchase orders, change stock, or persist submitted data.
+- Both endpoints require `X-Service-Token`. The expected value is read from `FABRITRACK_AI_SERVICE_TOKEN`; the service fails closed if it is unset.
+
+The stock-risk endpoint is a transparent rule-based baseline, not a trained AI/forecasting model. Suggestions must be reviewed by authorized staff before action.
 
 ## Local development
 
@@ -16,7 +21,7 @@ Requires Python 3.12+.
 ```bash
 cd ai-service
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 # Set FABRITRACK_AI_SERVICE_TOKEN in your local environment before starting.
@@ -25,10 +30,26 @@ uvicorn app.main:app --reload --port 8001
 
 Health check: `GET http://127.0.0.1:8001/internal/health` with `X-Service-Token`.
 
+Stock-risk request example:
+
+```json
+{
+  "items": [
+    {
+      "sku": "PLY-18",
+      "name": "18mm plywood",
+      "unit": "sheet",
+      "current_stock": "3",
+      "reorder_level": "8"
+    }
+  ]
+}
+```
+
 Run tests:
 
 ```bash
 python -m pytest -q
 ```
 
-This is a service foundation only; it does not yet implement an AI assistant, forecasting, or cutting optimization.
+The service has no ERP database connection and does not perform business transactions.
