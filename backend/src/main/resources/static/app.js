@@ -66,7 +66,7 @@ const partnerRequests=e.filter(x=>String(x.workType||'').toLowerCase()==='fabric
 renderList('partnerList',partnerRequests,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.phone)+' · '+esc(x.location||'Location not provided')+'<br>'+esc(x.notes||'Partner details not provided')+'<br><b>Status: '+esc(x.status||'NEW')+'</b>','No workshop partner requests yet.');
 renderList('workerList',w,'workers',x=>esc(x.fullName)+'<br>'+esc(x.trade)+' · '+(x.experienceYears||0)+' yrs · '+esc(x.phone),'No workers added yet.');
 renderList('projectList',p,'projects',x=>esc(x.projectName)+'<br>'+esc(x.customerName)+' · '+esc(x.location||'Location pending')+' · '+esc(x.status),'No projects created yet.');
-const updateProject=document.getElementById('updateProject');if(updateProject){const selected=updateProject.value;updateProject.replaceChildren(new Option('Select project',''));p.forEach(x=>updateProject.add(new Option(x.projectName+' (#'+x.id+')',String(x.id))));updateProject.value=selected;}
+const updateProject=document.getElementById('updateProject');if(updateProject){const selected=updateProject.value;updateProject.replaceChildren(new Option('Select project',''));p.forEach(x=>updateProject.add(new Option(x.projectName+' (#'+x.id+')',String(x.id))));updateProject.value=selected;}\nrefreshProjectDependencies(p);
 renderList('quoteList',q,'quotations',x=>esc(x.customerName)+'<br>'+esc(x.workDescription)+' · '+x.quantity+' × ₹'+x.unitRate+'<br><b>Total: ₹'+Number(x.totalAmount).toLocaleString('en-IN')+'</b>','No quotations yet.');
 }catch(e){console.error(e);if(e.message.includes('401')||e.message.includes('403'))location.href='/login.html'}}
 document.addEventListener('click',event=>{const button=event.target.closest('button[data-action]');if(!button)return;const type=button.dataset.type,id=Number(button.dataset.id);if(button.dataset.action==='edit')editRecord(type,id);if(button.dataset.action==='delete')deleteRecord(type,id)});
@@ -114,4 +114,69 @@ document.getElementById('workerMatchForm')?.addEventListener('submit',async even
   list.innerHTML=matches.length?matches.map(worker=>'<div class="item"><span><b>'+esc(worker.fullName)+'</b><br>'+esc(worker.trade)+' · '+esc(worker.availability||'UNKNOWN')+' · '+Number(worker.experienceYears||0)+' years experience<br><small>'+esc(worker.skillNotes||'No skill notes')+'</small></span><strong>'+worker.matchScore+'% match</strong></div>').join(''):'<p class="muted">No matching workers found. Add trade or skill notes in the Worker Directory.</p>';
   say('workerMatchMsg',matches.length+' matching worker(s) found.');
  }catch(error){say('workerMatchMsg',error.message,false);list.innerHTML=''}
+});
+
+
+async function refreshProjectDependencies(projects){
+ const projectSelect=document.getElementById('dependencyProject');
+ const prerequisiteSelect=document.getElementById('dependencyPrerequisite');
+ if(!projectSelect||!prerequisiteSelect)return;
+ const selectedProject=projectSelect.value,selectedPrerequisite=prerequisiteSelect.value;
+ projectSelect.replaceChildren(new Option('Select project',''));
+ prerequisiteSelect.replaceChildren(new Option('Select prerequisite',''));
+ projects.forEach(project=>{
+  const label=project.projectName+' (#'+project.id+')';
+  projectSelect.add(new Option(label,String(project.id)));
+  prerequisiteSelect.add(new Option(label,String(project.id)));
+ });
+ projectSelect.value=selectedProject;
+ prerequisiteSelect.value=selectedPrerequisite;
+ if(selectedProject)await loadDependenciesForProject(selectedProject);
+}
+
+async function loadDependenciesForProject(projectId){
+ const root=document.getElementById('dependencyList');
+ if(!root)return;
+ try{
+  const result=await request('/projects/'+encodeURIComponent(projectId)+'/dependencies');
+  root.innerHTML=result.dependencies.length?result.dependencies.map(edge=>
+   '<div class="item"><span><b>'+esc(edge.dependsOnProjectName)+'</b> must finish before project #'+esc(edge.projectId)+'</span>'+
+   '<button type="button" class="small-btn danger" data-action="remove-dependency" data-project-id="'+esc(edge.projectId)+'" data-prerequisite-id="'+esc(edge.dependsOnProjectId)+'">Remove</button></div>'
+  ).join(''):'<p class="muted">No prerequisites configured for this project.</p>';
+ }catch(error){root.textContent=error.message}
+}
+
+document.getElementById('dependencyProject')?.addEventListener('change',event=>{
+ loadDependenciesForProject(event.target.value);
+});
+document.getElementById('dependencyForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const data=Object.fromEntries(new FormData(form).entries());
+ const projectId=Number(data.projectId),dependsOnProjectId=Number(data.dependsOnProjectId);
+ try{
+  await request('/projects/'+projectId+'/dependencies',{method:'POST',body:JSON.stringify({dependsOnProjectId})});
+  say('dependencyMsg','Dependency saved. Prerequisite must be completed first.');
+  await loadDependenciesForProject(projectId);
+ }catch(error){say('dependencyMsg',error.message,false)}
+});
+document.getElementById('loadDependencyOrder')?.addEventListener('click',async()=>{
+ const root=document.getElementById('dependencyOrder');
+ try{
+  const result=await request('/projects/dependency-order');
+  root.innerHTML='<h3>Valid project execution order</h3>'+result.executionOrder.map((project,index)=>
+   '<div class="item"><span><b>'+(index+1)+'. '+esc(project.projectName)+'</b><br><small>'+esc(project.status||'PLANNING')+'</small></span></div>'
+  ).join('')||'<p class="muted">No projects available.</p>';
+  say('dependencyMsg',result.projectCount+' projects ordered using topological sort.');
+ }catch(error){root.textContent=error.message;say('dependencyMsg',error.message,false)}
+});
+document.addEventListener('click',async event=>{
+ const button=event.target.closest('button[data-action="remove-dependency"]');
+ if(!button)return;
+ const projectId=button.dataset.projectId,prerequisiteId=button.dataset.prerequisiteId;
+ try{
+  await request('/projects/'+projectId+'/dependencies/'+prerequisiteId,{method:'DELETE'});
+  await loadDependenciesForProject(projectId);
+  say('dependencyMsg','Dependency removed.');
+ }catch(error){say('dependencyMsg',error.message,false)}
 });
