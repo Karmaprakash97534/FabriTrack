@@ -190,4 +190,27 @@ $('supplierLedgerForm').addEventListener('submit',async e=>{
 });
 
 const previousRefresh=refresh;refresh=async function(){await previousRefresh();await refreshFinance()};
-token().then(refreshAll);
+token().then(refreshAll).then(refreshManagementReport);
+async function refreshManagementReport(){
+ try{
+  const [production,dispatches,finished,invoices,summary]=await Promise.all([
+   call('/production-orders'),call('/dispatches'),call('/finished-goods'),call('/invoices'),call('/summary')
+  ]);
+  const active=production.filter(x=>!['COMPLETED','CANCELLED'].includes(x.status));
+  const dispatched=dispatches.reduce((n,x)=>n+Number(x.quantity||0),0);
+  const finishedQty=finished.reduce((n,x)=>n+Number(x.quantity||0),0);
+  const invoiceTotal=invoices.reduce((n,x)=>n+Number(x.totalAmount||0),0);
+  const cards=[
+   ['Production orders',production.length],
+   ['Active orders',active.length],
+   ['Dispatch quantity',dispatched.toFixed(3)],
+   ['Finished stock quantity',finishedQty.toFixed(3)],
+   ['Invoice total (₹)',invoiceTotal.toFixed(2)]
+  ];
+  $('managementReportStats').innerHTML=cards.map(x=>'<article><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></article>').join('');
+  const byStatus={};production.forEach(x=>byStatus[x.status]=(byStatus[x.status]||0)+1);
+  const statusRows=Object.entries(byStatus).map(([status,count])=>({status,count}));
+  $('managementReportDetails').innerHTML='<p>Low-stock materials: <b>'+esc(summary.lowStockItems)+'</b> · Materials tracked: <b>'+esc(summary.materials)+'</b> · Suppliers: <b>'+esc(summary.suppliers)+'</b></p><h3>Production orders by status</h3>'+table(statusRows,[['Status',x=>x.status],['Orders',x=>x.count]])+'<p class="erp-note">Dispatch quantity and finished stock are cumulative/current values from recorded movements; invoice total is the sum of saved invoice totals, not collections.</p>';
+ }catch(err){$('managementReportDetails').textContent='Unable to load management report: '+err.message}
+}
+$('managementReportRefresh').addEventListener('click',refreshManagementReport);
