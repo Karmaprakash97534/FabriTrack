@@ -18,6 +18,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     "ADMIN_PASSWORD=test-admin-password",
     "spring.security.oauth2.client.registration.google.client-id=test-client",
     "spring.security.oauth2.client.registration.google.client-secret=test-secret"
+    @Test
+    @WithMockUser(username = "production-manager", roles = "PRODUCTION_MANAGER")
+    void productionManagerCannotReadPurchaseOrders() throws Exception {
+        mvc.perform(get("/api/erp/purchase-orders"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "storekeeper", roles = "STOREKEEPER")
+    void storekeeperCannotReadBillOfMaterials() throws Exception {
+        mvc.perform(get("/api/erp/bom"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "accountant", roles = "ACCOUNTANT")
+    void accountantCanReadDispatchRecords() throws Exception {
+        mvc.perform(get("/api/erp/dispatches"))
+            .andExpect(status().isOk());
+    }
+
 })
 @AutoConfigureMockMvc
 class SecurityAuthorizationIntegrationTest {
