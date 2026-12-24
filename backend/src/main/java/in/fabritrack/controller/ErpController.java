@@ -2,6 +2,7 @@ package in.fabritrack.controller;
 import in.fabritrack.model.*;
 import in.fabritrack.repo.*;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -20,6 +21,12 @@ public class ErpController {
  private final WorkerRepository workers;
  public ErpController(ErpMaterialRepository m,ErpStockMovementRepository sm,ErpSupplierRepository s,ErpProductionOrderRepository o,ErpJobCardRepository j,WorkerRepository w){materials=m;movements=sm;suppliers=s;orders=o;jobCards=j;workers=w;}
 
+ @GetMapping("/session") public Map<String,Object> session(Authentication authentication){
+  Map<String,Object> result=new LinkedHashMap<>();
+  result.put("username",authentication.getName());
+  result.put("roles",authentication.getAuthorities().stream().map(a->a.getAuthority()).sorted().toList());
+  return result;
+ }
  @GetMapping("/summary") public Map<String,Object> summary(){
   List<ErpMaterial> ms=materials.findAll(); List<ErpProductionOrder> os=orders.findAll();
   Map<String,Object> r=new LinkedHashMap<>(); r.put("materials",ms.size());
