@@ -1,7 +1,8 @@
-const api='/api/erp';let csrf='';
+const api='/api/erp';let csrf='';let erpSession=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function token(){const r=await fetch('/csrf',{credentials:'same-origin'});if(r.ok)csrf=(await r.json()).token||''}
+async function loadRoleContext(){try{erpSession=await call('/session');const roles=(erpSession.roles||[]).map(x=>x.replace(/^ROLE_/,''));const roleNames={ADMIN:'Administrator',STOREKEEPER:'Storekeeper',PRODUCTION_MANAGER:'Production Manager',ACCOUNTANT:'Accountant'};const label=roles.map(x=>roleNames[x]||x).join(', ')||'ERP user';$('erpRoleStatus').textContent=esc(erpSession.username)+' · '+label;$('erpRoleStatus').setAttribute('aria-label','Signed in as '+erpSession.username+', role '+label);document.body.dataset.erpRole=roles.join(' ');}catch(e){$('erpRoleStatus').textContent='Unable to verify ERP role';throw e;}}
 async function call(path,opts={}){const method=(opts.method||'GET').toUpperCase();if(!['GET','HEAD','OPTIONS'].includes(method)&&!csrf)await token();const headers={'Content-Type':'application/json',...(opts.headers||{})};if(!['GET','HEAD','OPTIONS'].includes(method))headers['X-XSRF-TOKEN']=csrf;const r=await fetch(api+path,{...opts,headers,credentials:'same-origin'});if(!r.ok){let m='Request failed ('+r.status+')';try{const d=await r.json();m=d.message||d.error||m}catch{}throw Error(m)}return r.status===204?null:r.json()}
 function msg(id,text,ok=true){$(id).textContent=text;$(id).style.color=ok?'#16825c':'#c43d3d'}
 function data(form){const x=Object.fromEntries(new FormData(form));for(const k of ['openingStock','reorderLevel','unitCost','quantity','estimatedCost','plannedQuantity','assignedWorkerId','productionOrderId'])if(x[k]!==undefined&&x[k]!=='')x[k]=Number(x[k]);if(x.assignedWorkerId==='')delete x.assignedWorkerId;return x}
@@ -190,7 +191,7 @@ $('supplierLedgerForm').addEventListener('submit',async e=>{
 });
 
 const previousRefresh=refresh;refresh=async function(){await previousRefresh();await refreshFinance()};
-token().then(refreshAll).then(refreshManagementReport);
+token().then(loadRoleContext).then(refreshAll).then(refreshManagementReport).catch(error=>{console.error('ERP initialization failed:',error);if(error.message.includes('401')||error.message.includes('403'))location.href='/login.html';});
 async function refreshManagementReport(){
  try{
   const [production,dispatches,finished,invoices,summary]=await Promise.all([
