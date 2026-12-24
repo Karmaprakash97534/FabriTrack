@@ -72,4 +72,10 @@ class ErpDispatchControllerTest {
   assertThrows(ResponseStatusException.class,()->controller.create(4L,req));
   verify(dispatches,never()).save(any()); verify(goods,never()).save(any());
  }
+ @Test void rejectsCustomerNameLongerThanDatabaseColumnLimit(){
+  when(orders.findById(4L)).thenReturn(Optional.of(order()));
+  var req=request(); req.customerName="C".repeat(121);
+  assertThrows(ResponseStatusException.class,()->controller.create(4L,req));
+  verify(dispatches,never()).save(any()); verify(goods,never()).save(any());
+ }
 }
