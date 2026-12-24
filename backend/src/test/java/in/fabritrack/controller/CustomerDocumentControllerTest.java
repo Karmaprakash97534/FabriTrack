@@ -323,6 +323,22 @@ class CustomerDocumentControllerTest {
         verify(documents, never()).save(any(ProjectDocument.class));
     }
 
+    @Test
+    void documentListingFetchesOnlyCleanScanResults() {
+        ProjectDocument clean = pendingDocument();
+        clean.scanStatus = DocumentScanStatus.CLEAN;
+        when(documents.findByProjectIdAndCustomerIdAndScanStatusOrderByCreatedAtDesc(
+                9L, 41L, DocumentScanStatus.CLEAN)).thenReturn(java.util.List.of(clean));
+
+        var result = controller.listDocuments(9L, session);
+
+        assertEquals(1, result.size());
+        assertEquals("CLEAN", result.get(0).get("scanStatus"));
+        assertEquals(true, result.get(0).get("verified"));
+        verify(documents).findByProjectIdAndCustomerIdAndScanStatusOrderByCreatedAtDesc(
+                9L, 41L, DocumentScanStatus.CLEAN);
+    }
+
     private ProjectDocument pendingDocument() {
         ProjectDocument doc = new ProjectDocument();
         doc.id = 7L;
