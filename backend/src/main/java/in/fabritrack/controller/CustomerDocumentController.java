@@ -2,6 +2,7 @@ package in.fabritrack.controller;
 
 import in.fabritrack.model.Project;
 import in.fabritrack.model.ProjectDocument;
+import in.fabritrack.model.DocumentScanStatus;
 import in.fabritrack.repo.CustomerRepository;
 import in.fabritrack.repo.ProjectDocumentRepository;
 import in.fabritrack.repo.ProjectRepository;
@@ -19,6 +20,7 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -62,10 +64,9 @@ public class CustomerDocumentController {
         if (extension == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only PDF, PNG and JPEG files are allowed");
 
-        Object sizeValue = body.get("sizeBytes");
-        if (!(sizeValue instanceof Number) || ((Number) sizeValue).longValue() < 1
-                || ((Number) sizeValue).longValue() > MAX_FILE_BYTES)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File size must be between 1 byte and 10 MB");
+        Long sizeBytes = parseSizeBytes(body.get("sizeBytes"));
+        if (sizeBytes == null || sizeBytes < 1 || sizeBytes > MAX_FILE_BYTES)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File size must be a whole number between 1 byte and 10 MB");
 
         String originalName = safeFileName(String.valueOf(body.getOrDefault("fileName", "document." + extension)));
         String key = "customers/" + customerId + "/projects/" + projectId + "/" + UUID.randomUUID() + "." + extension;
@@ -75,7 +76,8 @@ public class CustomerDocumentController {
         document.objectKey = key;
         document.originalFileName = originalName;
         document.contentType = contentType;
-        document.expectedSizeBytes = ((Number) sizeValue).longValue();
+        document.expectedSizeBytes = sizeBytes;
+        document.scanStatus = DocumentScanStatus.PENDING_UPLOAD;
         documents.save(document);
 
         PutObjectRequest put = PutObjectRequest.builder().bucket(bucket).key(key).contentType(contentType).build();
@@ -92,7 +94,9 @@ public class CustomerDocumentController {
         requireOwnProject(projectId, customerId);
         ProjectDocument document = documents.findByIdAndProjectIdAndCustomerId(documentId, projectId, customerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found"));
-        if (document.verified) return documentSummary(document);
+        if (isCompletionAlreadyProcessed(document.scanStatus)) {
+            return documentSummary(document);
+        }
 
         HeadObjectResponse head;
         try {
@@ -112,17 +116,33 @@ public class CustomerDocumentController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "The uploaded file content does not match its declared file type");
         }
-        document.verified = true;
-        document.verifiedAt = LocalDateTime.now();
-        documents.save(document);
-        return documentSummary(document);
+        // Signature validation is not malware scanning. Keep the document unavailable
+        // until a trusted scanner explicitly transitions it to CLEAN.
+        // Claim the transition atomically: concurrent completion requests may both
+        // validate S3, but only one may move this row out of PENDING_UPLOAD.
+        int claimed = documents.updateScanStatusIfCurrent(document.id,
+                DocumentScanStatus.PENDING_UPLOAD, DocumentScanStatus.PENDING_SCAN);
+        if (claimed == 1) {
+            document.scanStatus = DocumentScanStatus.PENDING_SCAN;
+            return documentSummary(document);
+        }
+
+        // Another request (or workflow) won the race. Return its current state
+        // only when completion has already advanced; never overwrite that state.
+        ProjectDocument current = documents.findByIdAndProjectIdAndCustomerId(documentId, projectId, customerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found"));
+        if (isCompletionAlreadyProcessed(current.scanStatus)) {
+            return documentSummary(current);
+        }
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "Upload completion state changed; retry safely");
     }
 
     @GetMapping
     public List<Map<String,Object>> listDocuments(@PathVariable Long projectId, HttpSession session) {
         Long customerId = currentCustomerId(session);
         requireOwnProject(projectId, customerId);
-        return documents.findByProjectIdAndCustomerIdAndVerifiedTrueOrderByCreatedAtDesc(projectId, customerId)
+        return documents.findByProjectIdAndCustomerIdAndScanStatusOrderByCreatedAtDesc(
+                        projectId, customerId, DocumentScanStatus.CLEAN)
                 .stream().map(this::documentSummary).toList();
     }
 
@@ -132,7 +152,7 @@ public class CustomerDocumentController {
         Long customerId = currentCustomerId(session);
         requireOwnProject(projectId, customerId);
         ProjectDocument document = documents.findByIdAndProjectIdAndCustomerId(documentId, projectId, customerId)
-                .filter(d -> d.verified)
+                .filter(d -> d.scanStatus == DocumentScanStatus.CLEAN)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found"));
         GetObjectRequest get = GetObjectRequest.builder().bucket(bucket).key(document.objectKey)
                 .responseContentDisposition("attachment; filename=\"" + document.originalFileName + "\"")
@@ -140,6 +160,24 @@ public class CustomerDocumentController {
         String url = presigner.presignGetObject(GetObjectPresignRequest.builder()
                 .signatureDuration(Duration.ofMinutes(5)).getObjectRequest(get).build()).url().toString();
         return Map.of("downloadUrl", url, "expiresInSeconds", 300);
+    }
+
+    private Long parseSizeBytes(Object value) {
+        if (!(value instanceof Number number)) return null;
+        try {
+            return new BigDecimal(number.toString()).longValueExact();
+        } catch (NumberFormatException | ArithmeticException ex) {
+            return null;
+        }
+    }
+
+    private boolean isCompletionAlreadyProcessed(DocumentScanStatus status) {
+        return status == DocumentScanStatus.PENDING_SCAN
+                || status == DocumentScanStatus.SCANNING
+                || status == DocumentScanStatus.CLEAN
+                || status == DocumentScanStatus.INFECTED
+                || status == DocumentScanStatus.SCAN_FAILED
+                || status == DocumentScanStatus.EXPIRED;
     }
 
     private boolean hasValidFileSignature(ProjectDocument document) {
@@ -165,7 +203,9 @@ public class CustomerDocumentController {
     private Map<String,Object> documentSummary(ProjectDocument document) {
         return Map.of("documentId", document.id, "fileName", document.originalFileName,
                 "contentType", document.contentType, "sizeBytes", document.expectedSizeBytes,
-                "verified", document.verified, "createdAt", document.createdAt.toString());
+                "verified", document.scanStatus == DocumentScanStatus.CLEAN,
+                "scanStatus", document.scanStatus == null ? "UNCLASSIFIED" : document.scanStatus.name(),
+                "createdAt", document.createdAt.toString());
     }
 
     private String safeFileName(String value) {

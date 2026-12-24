@@ -31,6 +31,16 @@ public class ProjectDocument {
     @Column(nullable = false)
     public long expectedSizeBytes;
 
+    /**
+     * Nullable during the compatibility rollout. Legacy rows remain untrusted
+     * until a reviewed migration and malware scan classify them.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 24)
+    public DocumentScanStatus scanStatus;
+
+    /** @deprecated Retained temporarily for compatibility with existing rows/API. */
+    @Deprecated
     @Column(nullable = false)
     public boolean verified = false;
 

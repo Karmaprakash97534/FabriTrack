@@ -112,6 +112,29 @@ resource "aws_sqs_queue" "notifications" {
   tags = local.common_tags
 }
 
+
+# Customer document malware scanning has its own queue and DLQ.
+# This is intentionally separate from notification processing.
+resource "aws_sqs_queue" "document_scan_dlq" {
+  name                      = "${local.name_prefix}-document-scan-dlq"
+  message_retention_seconds = 1209600
+  sqs_managed_sse_enabled   = true
+  tags                      = local.common_tags
+}
+
+resource "aws_sqs_queue" "document_scan" {
+  name                       = "${local.name_prefix}-document-scan"
+  visibility_timeout_seconds = 300
+  message_retention_seconds  = 345600
+  receive_wait_time_seconds  = 20
+  sqs_managed_sse_enabled    = true
+  redrive_policy = jsonencode({
+    deadLetterTargetArn = aws_sqs_queue.document_scan_dlq.arn
+    maxReceiveCount     = 5
+  })
+  tags = local.common_tags
+}
+
 resource "aws_ses_domain_identity" "sender" {
   count  = var.ses_domain == "" ? 0 : 1
   domain = var.ses_domain
@@ -120,6 +143,55 @@ resource "aws_ses_domain_identity" "sender" {
 resource "aws_ses_domain_dkim" "sender" {
   count  = var.ses_domain == "" ? 0 : 1
   domain = aws_ses_domain_identity.sender[0].domain
+}
+
+
+# The API producer can enqueue scan requests but cannot consume them.
+data "aws_iam_policy_document" "document_scan_producer" {
+  statement {
+    sid       = "EnqueueDocumentScans"
+    effect    = "Allow"
+    actions   = ["sqs:SendMessage"]
+    resources = [aws_sqs_queue.document_scan.arn]
+  }
+}
+
+resource "aws_iam_policy" "document_scan_producer" {
+  name        = "${local.name_prefix}-document-scan-producer"
+  description = "Send-only permission for the FabriTrack document scan queue."
+  policy      = data.aws_iam_policy_document.document_scan_producer.json
+  tags        = local.common_tags
+}
+
+# Scanner worker is read-only on S3 and cannot delete or overwrite source objects.
+data "aws_iam_policy_document" "document_scan_worker" {
+  statement {
+    sid    = "ConsumeDocumentScanJobs"
+    effect = "Allow"
+    actions = [
+      "sqs:ReceiveMessage",
+      "sqs:DeleteMessage",
+      "sqs:ChangeMessageVisibility",
+      "sqs:GetQueueAttributes"
+    ]
+    # The worker consumes only the active scan queue. DLQ inspection/redrive
+    # belongs to a separately authorized operator role.
+    resources = [aws_sqs_queue.document_scan.arn]
+  }
+
+  statement {
+    sid       = "ReadExactDocumentVersions"
+    effect    = "Allow"
+    actions   = ["s3:GetObjectVersion"]
+    resources = ["${aws_s3_bucket.documents.arn}/*"]
+  }
+}
+
+resource "aws_iam_policy" "document_scan_worker" {
+  name        = "${local.name_prefix}-document-scan-worker"
+  description = "Read-only S3 and queue-consumer permissions for the malware scanner."
+  policy      = data.aws_iam_policy_document.document_scan_worker.json
+  tags        = local.common_tags
 }
 
 data "aws_iam_policy_document" "runtime" {
