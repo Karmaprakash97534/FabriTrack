@@ -24,6 +24,22 @@ This document is an operational checklist. It does not mean production deploymen
 - Keep admin credentials in Render environment variables; never commit secrets.
 - Retain CSRF protection for browser-based state-changing requests.
 
+## ERP staff roles (feature branch)
+The application supports optional in-memory staff accounts configured through Render environment variables. The admin account remains mandatory.
+
+| Role | Environment variables | Intended permissions |
+|---|---|---|
+| Storekeeper | `STOREKEEPER_USERNAME`, `STOREKEEPER_PASSWORD` | Material and supplier reads, stock movements, purchase orders and goods receiving/cancellation. No supplier payments or financial ledgers. |
+| Production Manager | `PRODUCTION_MANAGER_USERNAME`, `PRODUCTION_MANAGER_PASSWORD` | BOM/MRP, production orders, material issues, cutting, attendance, QC, finished goods and dispatch. |
+| Accountant | `ACCOUNTANT_USERNAME`, `ACCOUNTANT_PASSWORD` | Invoices, invoice payments, expenses, expense payments, ledgers, cash book, supplier payments, and read-only dispatch/finished-goods reconciliation. |
+
+- Each optional role must be configured with both username and password, or neither; usernames must be unique.
+- Credentials are encoded with BCrypt in the in-memory user store and must be supplied as deployment secrets/environment variables, never committed.
+- `/erp.html` and `/erp.js` are accessible to configured staff roles; the separate admin pages remain admin-only.
+- Unmatched ERP endpoints remain admin-only by default.
+- These roles are coarse endpoint-level access controls, not a complete per-record/branch permission system. Accounts are in-memory and will need a persistent user/role store, audit trail, account lifecycle controls, and dedicated authorization tests before broad commercial rollout.
+- Do not add these environment variables to the live Render service until the release is approved and each role's access is tested.
+
 ## Release verification
 - Run backend unit/integration tests and frontend production build.
 - Test login/logout, CSRF rejection, and unauthenticated/unauthorized API responses.
