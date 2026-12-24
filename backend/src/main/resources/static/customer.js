@@ -36,7 +36,62 @@ async function loadPayments(){
  }catch(e){box.textContent=e.message;}
 }
 
-async function loadQuotations(){const box=document.getElementById('myQuotations');try{const items=await api('/api/customer/quotations');box.replaceChildren();if(!items.length){box.textContent='No quotations linked to your account yet.';return;}items.forEach(item=>{const article=document.createElement('article');const title=document.createElement('strong');title.textContent='Quotation #'+item.id+' · '+item.workDescription;const status=document.createElement('span');status.className='customer-status';status.textContent=item.status||'DRAFT';const details=document.createElement('p');details.textContent='Qty '+item.quantity+' · Rate ₹'+item.unitRate+' · Total ₹'+item.totalAmount;const pdf=document.createElement('a');pdf.href='/api/customer/quotations/'+item.id+'/pdf';pdf.textContent='Download PDF';pdf.className='small-btn';article.append(title,status,details,pdf);box.append(article);});}catch(e){box.textContent=e.message;}}
+async function decideQuotation(quotationId,decision,button,article){
+ const actionLabel=decision==='APPROVED'?'approve':'reject';
+ if(!window.confirm('Are you sure you want to '+actionLabel+' quotation #'+quotationId+'?'))return;
+ const actions=article.querySelectorAll('button[data-quotation-action]');
+ actions.forEach(action=>{action.disabled=true;});
+ let feedback=article.querySelector('.quotation-decision-message');
+ if(!feedback){feedback=document.createElement('p');feedback.className='quotation-decision-message';feedback.setAttribute('role','status');article.append(feedback);}
+ feedback.textContent='Submitting your decision…';
+ try{
+  await api('/api/customer/quotations/'+quotationId+'/decision',{method:'POST',body:JSON.stringify({decision})});
+  feedback.textContent='Quotation '+decision.toLowerCase()+' successfully.';
+  await loadQuotations();
+ }catch(error){
+  feedback.textContent=error.message||'Your decision could not be saved. Please refresh and try again.';
+  feedback.classList.add('customer-error');
+  actions.forEach(action=>{action.disabled=false;});
+ }
+}
+async function loadQuotations(){
+ const box=document.getElementById('myQuotations');
+ try{
+  const items=await api('/api/customer/quotations');
+  box.replaceChildren();
+  if(!items.length){box.textContent='No quotations linked to your account yet.';return;}
+  items.forEach(item=>{
+   const article=document.createElement('article');
+   const title=document.createElement('strong');
+   title.textContent='Quotation #'+item.id+' · '+(item.workDescription||'Fabrication work');
+   const status=document.createElement('span');
+   status.className='customer-status';
+   status.textContent=item.status||'DRAFT';
+   const details=document.createElement('p');
+   details.textContent='Qty '+item.quantity+' · Rate ₹'+item.unitRate+' · Total ₹'+item.totalAmount;
+   const pdf=document.createElement('a');
+   pdf.href='/api/customer/quotations/'+encodeURIComponent(item.id)+'/pdf';
+   pdf.textContent='Download PDF';
+   pdf.className='small-btn';
+   article.append(title,status,details,pdf);
+   if(String(item.status||'').toUpperCase()==='SENT'){
+    const actions=document.createElement('div');
+    actions.className='quotation-actions';
+    const approve=document.createElement('button');
+    approve.type='button';approve.textContent='Approve quotation';
+    approve.dataset.quotationAction='approve';
+    const reject=document.createElement('button');
+    reject.type='button';reject.textContent='Reject quotation';
+    reject.dataset.quotationAction='reject';
+    approve.addEventListener('click',()=>decideQuotation(item.id,'APPROVED',approve,article));
+    reject.addEventListener('click',()=>decideQuotation(item.id,'REJECTED',reject,article));
+    actions.append(approve,reject);
+    article.append(actions);
+   }
+   box.append(article);
+  });
+ }catch(error){box.textContent=error.message||'Quotations could not be loaded. Please refresh the page.';}
+}
 document.getElementById('feedbackForm').addEventListener('submit',async e=>{e.preventDefault();const target=document.getElementById('feedbackMessage');try{const data=formData(e.currentTarget);data.projectId=Number(data.projectId);data.rating=Number(data.rating);await api('/api/customer/feedback',{method:'POST',body:JSON.stringify(data)});message(target,'Thank you. Your feedback was submitted.');e.currentTarget.reset();}catch(err){message(target,err.message,true);}});
 document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/customer/login',{method:'POST',body:JSON.stringify(formData(e.currentTarget))});await loadPortal();}catch(err){message(authMessage,err.message,true);}});
 document.getElementById('registerForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/customer/register',{method:'POST',body:JSON.stringify(formData(e.currentTarget))});await loadPortal();}catch(err){message(authMessage,err.message,true);}});
