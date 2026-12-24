@@ -157,3 +157,30 @@ Regression gate: create two versions of a synthetic object, bind a test document
 to the first version, overwrite the key, and verify that the first version
 remains readable for the entire supported document-retention period. Also verify
 that cleanup cannot remove a version still referenced by a live CLEAN document.
+### 8. Runtime IAM must authorize exact-version API operations
+
+The current runtime IAM policy grants `s3:GetObject` and `s3:PutObject`, while
+the separate scanner-worker policy grants `s3:GetObjectVersion`. When the API
+is changed to validate uploads against a captured VersionId and create
+VersionId-pinned download URLs, those version-specific operations must be
+authorized for the API runtime role as well.
+
+For S3 version-specific reads, including `GetObject` requests that include a
+`versionId` and version-specific `HeadObject`, the required object permission
+is `s3:GetObjectVersion`. The current runtime policy does not include it.
+Without an approved policy update, version-pinned signature validation or
+download URL access may fail with AccessDenied even if the scanner worker can
+read the version.
+
+Keep permissions separated by responsibility: grant the API runtime role only
+the version-specific read access it needs, retain the worker's read-only
+version access, and do not grant either role object deletion. Confirm the
+actual role attachments and bucket policy in staging before rollout; this
+repository's policy document alone does not prove which role is attached to
+the deployed service.
+
+Regression gate: use the staging runtime identity to perform a version-specific
+HeadObject/GetObject against a synthetic object and generate a version-pinned
+presigned download URL. Verify the exact version can be fetched and that an
+unversioned fallback is not used. Do not apply IAM changes to AWS as part of
+this code review.
