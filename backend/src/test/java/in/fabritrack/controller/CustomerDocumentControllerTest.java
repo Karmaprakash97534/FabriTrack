@@ -339,6 +339,50 @@ class CustomerDocumentControllerTest {
                 9L, 41L, DocumentScanStatus.CLEAN);
     }
 
+    @Test
+    void completionRejectsUploadMissingFromStorageWithoutAdvancingState() {
+        ProjectDocument doc = pendingDocument();
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
+                .thenThrow(software.amazon.awssdk.services.s3.model.S3Exception.builder()
+                        .statusCode(404).message("Not Found").build());
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.completeUpload(9L, 7L, session));
+
+        assertEquals(409, error.getStatusCode().value());
+        assertEquals(DocumentScanStatus.PENDING_UPLOAD, doc.scanStatus);
+        verify(documents, never()).updateScanStatusIfCurrent(any(), any(), any());
+    }
+
+    @Test
+    void completionRejectsStoredContentTypeMismatchWithoutAdvancingState() {
+        ProjectDocument doc = pendingDocument();
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+        when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
+                .thenReturn(HeadObjectResponse.builder().contentLength(2048L).contentType("image/png").build());
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.completeUpload(9L, 7L, session));
+
+        assertEquals(400, error.getStatusCode().value());
+        assertEquals(DocumentScanStatus.PENDING_UPLOAD, doc.scanStatus);
+        verify(s3, never()).getObjectAsBytes(any(
+                software.amazon.awssdk.services.s3.model.GetObjectRequest.class));
+        verify(documents, never()).updateScanStatusIfCurrent(any(), any(), any());
+    }
+
+    @Test
+    void unauthenticatedCustomerCannotListDocuments() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(null);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.listDocuments(9L, session));
+
+        assertEquals(401, error.getStatusCode().value());
+        verifyNoInteractions(projects, documents);
+    }
+
     private ProjectDocument pendingDocument() {
         ProjectDocument doc = new ProjectDocument();
         doc.id = 7L;
