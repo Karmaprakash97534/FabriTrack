@@ -1,6 +1,7 @@
 package in.fabritrack.controller;
 
 import in.fabritrack.model.ErpMaterial;
+import in.fabritrack.model.ErpProductionOrder;
 import in.fabritrack.repo.ErpJobCardRepository;
 import in.fabritrack.repo.ErpMaterialRepository;
 import in.fabritrack.repo.ErpProductionOrderRepository;
@@ -114,4 +115,61 @@ class ErpControllerTest {
                         && movement.quantityDelta.compareTo(new BigDecimal("4.500")) == 0
                         && movement.movementType.equals("RECEIPT")));
     }
+
+    @Test
+    void productionOrderCanMoveFromPlannedToInProgress() {
+        ErpProductionOrder order = new ErpProductionOrder();
+        order.id = 15L;
+        order.status = "PLANNED";
+        when(orders.findById(15L)).thenReturn(Optional.of(order));
+        when(orders.save(any(ErpProductionOrder.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ErpProductionOrder updated = controller.updateOrderStatus(15L, Map.of("status", "IN_PROGRESS"));
+
+        assertEquals("IN_PROGRESS", updated.status);
+        verify(orders).save(order);
+    }
+
+    @Test
+    void productionOrderCannotBeCompletedDirectlyFromPlanned() {
+        ErpProductionOrder order = new ErpProductionOrder();
+        order.id = 16L;
+        order.status = "PLANNED";
+        when(orders.findById(16L)).thenReturn(Optional.of(order));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.updateOrderStatus(16L, Map.of("status", "COMPLETED")));
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        verify(orders, never()).save(any());
+    }
+
+    @Test
+    void completedProductionOrderCannotBeReopened() {
+        ErpProductionOrder order = new ErpProductionOrder();
+        order.id = 17L;
+        order.status = "COMPLETED";
+        when(orders.findById(17L)).thenReturn(Optional.of(order));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.updateOrderStatus(17L, Map.of("status", "IN_PROGRESS")));
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        verify(orders, never()).save(any());
+    }
+
+    @Test
+    void productionOrderCanBeCancelledOnlyBeforeWorkStarts() {
+        ErpProductionOrder order = new ErpProductionOrder();
+        order.id = 18L;
+        order.status = "IN_PROGRESS";
+        when(orders.findById(18L)).thenReturn(Optional.of(order));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.updateOrderStatus(18L, Map.of("status", "CANCELLED")));
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        verify(orders, never()).save(any());
+    }
+
 }
