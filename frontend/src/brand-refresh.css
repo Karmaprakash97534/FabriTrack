@@ -1,0 +1,113 @@
+/* FabriTrack premium brand refinement — additive, preserving existing page structure. */
+:root {
+  color-scheme: light;
+  --ft-ink: #12233b;
+  --ft-ink-soft: #263b56;
+  --ft-gold: #e9a83e;
+  --ft-teal: #3f8f83;
+  --ft-line: #e5eaf0;
+  --ft-muted: #718096;
+  --ft-shadow: 0 22px 60px rgba(16, 29, 51, .10);
+  scroll-padding-top: 88px;
+}
+html { scroll-behavior: smooth; }
+body { color: var(--ft-ink); -webkit-font-smoothing: antialiased; }
+::selection { background: rgba(233, 168, 62, .28); color: var(--ft-ink); }
+a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid rgba(233, 168, 62, .75);
+  outline-offset: 3px;
+}
+.header {
+  min-height: 78px;
+  backdrop-filter: saturate(160%) blur(14px);
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 5px 22px rgba(18,35,59,.035);
+}
+.brand { gap: 12px; color: var(--ft-ink); }
+.brand-mark {
+  position: relative;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #ffd17d, var(--ft-gold) 60%, #d98e25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 5px 14px rgba(233,168,62,.2);
+}
+.nav a:not(.button) { transition: color .2s ease; }
+.nav a:not(.button):hover { color: var(--ft-teal); }
+.button {
+  min-height: 44px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(18,35,59,.06);
+  transition: transform .24s ease, box-shadow .24s ease, background-color .24s ease;
+}
+.button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(18,35,59,.14); }
+.button-gold { background: linear-gradient(135deg, #ffd17d, #e9a83e 70%, #d9912e); }
+.hero {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 78% 18%, rgba(63,143,131,.20), transparent 34%),
+    radial-gradient(ellipse at 12% 90%, rgba(233,168,62,.10), transparent 35%),
+    #101d33;
+}
+.hero-copy { animation: ft-rise-in .75s cubic-bezier(.2,.7,.2,1) both; }
+.hero-art { border-radius: 4px; box-shadow: var(--ft-shadow); animation: ft-art-in .9s .12s cubic-bezier(.2,.7,.2,1) both; }
+.art-card { border-radius: 3px; box-shadow: 0 20px 55px rgba(0,0,0,.28); }
+.service-card, .benefit-card, .quality-highlights article, .cloud-card {
+  border-radius: 8px;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.service-card:hover, .benefit-card:hover, .cloud-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 42px rgba(18,35,59,.10);
+}
+.service-card>a, .benefit-card>a { transition: color .2s ease; }
+.service-card>a:hover, .benefit-card>a:hover { color: var(--ft-teal); }
+.service-image, .about-art { border-radius: 5px; overflow: hidden; }
+.section-heading h2, .benefits-heading h2, .quality-intro h2, .cloud-heading h2 {
+  text-wrap: balance;
+}
+.estimate-form, .estimate-result, .enquiry-panel, .partner-form-panel {
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(18,35,59,.07);
+}
+.estimate-result { border-radius: 10px; }
+.lead-form input, .lead-form select, .lead-form textarea, .estimate-form input {
+  border-radius: 7px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.lead-form input:focus, .lead-form select:focus, .lead-form textarea:focus,
+.estimate-form input:focus {
+  border-color: var(--ft-teal);
+  box-shadow: 0 0 0 3px rgba(63,143,131,.13);
+  outline: none;
+}
+.workflow { background: linear-gradient(125deg, #101d33, #172c47); }
+.steps article { transition: border-color .2s ease, transform .2s ease; }
+.steps article:hover { border-color: var(--ft-gold); transform: translateY(-3px); }
+.quality-status { border-radius: 8px; }
+.cloud-tags span { border-radius: 999px; }
+.footer { background: #fbfcfe; }
+@keyframes ft-rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ft-art-in {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 700px) {
+  :root { scroll-padding-top: 76px; }
+  .header { backdrop-filter: none; }
+  .hero-copy, .hero-art { animation-duration: .55s; }
+  .hero-art { border-radius: 6px; }
+  .button { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
