@@ -11,34 +11,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
     "ADMIN_PASSWORD=test-admin-password",
     "spring.security.oauth2.client.registration.google.client-id=test-client",
     "spring.security.oauth2.client.registration.google.client-secret=test-secret"
-    @Test
-    @WithMockUser(username = "production-manager", roles = "PRODUCTION_MANAGER")
-    void productionManagerCannotReadPurchaseOrders() throws Exception {
-        mvc.perform(get("/api/erp/purchase-orders"))
-            .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(username = "storekeeper", roles = "STOREKEEPER")
-    void storekeeperCannotReadBillOfMaterials() throws Exception {
-        mvc.perform(get("/api/erp/bom"))
-            .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(username = "accountant", roles = "ACCOUNTANT")
-    void accountantCanReadDispatchRecords() throws Exception {
-        mvc.perform(get("/api/erp/dispatches"))
-            .andExpect(status().isOk());
-    }
-
 })
 @AutoConfigureMockMvc
 class SecurityAuthorizationIntegrationTest {
@@ -51,8 +31,8 @@ class SecurityAuthorizationIntegrationTest {
     void authenticatedErpUserCanReadOwnRoleContext() throws Exception {
         mvc.perform(get("/api/erp/session"))
             .andExpect(status().isOk())
-            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.username").value("accountant"))
-            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.roles[0]").value("ROLE_ACCOUNTANT"));
+            .andExpect(jsonPath("$.username").value("accountant"))
+            .andExpect(jsonPath("$.roles[0]").value("ROLE_ACCOUNTANT"));
     }
 
     @Test
@@ -99,5 +79,54 @@ class SecurityAuthorizationIntegrationTest {
         mvc.perform(post("/api/erp/purchase-orders/1/payments")
                 .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
             .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "production-manager", roles = "PRODUCTION_MANAGER")
+    void productionManagerCannotReadPurchaseOrders() throws Exception {
+        mvc.perform(get("/api/erp/purchase-orders"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "storekeeper", roles = "STOREKEEPER")
+    void storekeeperCannotReadBillOfMaterials() throws Exception {
+        mvc.perform(get("/api/erp/bom"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "accountant", roles = "ACCOUNTANT")
+    void accountantCanReadDispatchRecords() throws Exception {
+        mvc.perform(get("/api/erp/dispatches"))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(username = "accountant", roles = "ACCOUNTANT")
+    void accountantCannotReadInventoryMaterials() throws Exception {
+        mvc.perform(get("/api/erp/materials"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "storekeeper", roles = "STOREKEEPER")
+    void storekeeperCanReadInventoryMaterials() throws Exception {
+        mvc.perform(get("/api/erp/materials"))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(username = "accountant", roles = "ACCOUNTANT")
+    void accountantCannotReadProductionOrders() throws Exception {
+        mvc.perform(get("/api/erp/production-orders"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "production-manager", roles = "PRODUCTION_MANAGER")
+    void productionManagerCanReadProductionOrders() throws Exception {
+        mvc.perform(get("/api/erp/production-orders"))
+            .andExpect(status().isOk());
     }
 }
