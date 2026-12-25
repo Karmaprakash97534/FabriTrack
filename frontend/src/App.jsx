@@ -220,6 +220,23 @@ function App() {
         <p className="benefits-note">Please note: quotations, project statuses and delivery updates appear in the portal only when shared by the relevant team. FabriTrack currently focuses on making enquiries and coordination easier.</p>
       </section>
 
+
+      <section className="customer-value-section" id="customer-value">
+        <div className="customer-value-heading">
+          <p className="eyebrow">A BETTER CUSTOMER EXPERIENCE</p>
+          <h2>Spend less time<br /><em>chasing project details.</em></h2>
+          <p>FabriTrack helps customers share requirements clearly and gives the team a structured starting point for follow-up.</p>
+        </div>
+        <div className="customer-value-grid">
+          <article><span>01</span><h3>Reduce repeat conversations</h3><p>Share work type, material, quantity, dimensions and location together in one enquiry.</p></article>
+          <article><span>02</span><h3>Make estimates easier to discuss</h3><p>Use the indicative estimator as a starting point, then confirm the final scope and price with the team.</p></article>
+          <article><span>03</span><h3>Keep follow-ups organised</h3><p>Use enquiry records and available account updates to keep important project conversations together.</p></article>
+          <article><span>04</span><h3>Know what happens next</h3><p>Move from enquiry to review and coordination with clearer project information at each discussion.</p></article>
+        </div>
+        <div className="customer-value-footer"><strong>Clear information helps everyone work better.</strong><a className="button button-dark" href="#enquiry">Start a project enquiry <span>↗</span></a></div>
+        <p className="customer-value-note">Savings depend on each project's scope and workflow. The estimator provides an indicative estimate, not a binding quotation or guaranteed savings.</p>
+      </section>
+
       <section className="quality-section" id="quality">
         <div className="quality-intro">
           <p className="eyebrow">BUILT WITH QUALITY IN MIND</p>
