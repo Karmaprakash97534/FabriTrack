@@ -190,10 +190,20 @@ public class ApiController {
  @PutMapping("/enquiries/{id}")
  public Enquiry updateEnquiry(@PathVariable Long id,@RequestBody Enquiry input) {
   Enquiry e=enquiries.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Enquiry not found"));
-  if(blank(input.customerName)||blank(input.phone)||blank(input.workType)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
-  e.customerName=input.customerName; e.phone=input.phone; e.workType=input.workType; e.material=input.material;
-  e.dimensions=input.dimensions; e.quantity=(input.quantity==null||input.quantity<1)?1:input.quantity;
-  e.location=input.location; e.installationRequired=input.installationRequired; e.notes=input.notes;
+  if(blank(input.customerName)||blank(input.phone)||blank(input.workType))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
+  if(overLimit(input.customerName,120)||overLimit(input.phone,25)||overLimit(input.workType,100)
+      ||overLimit(input.material,80)||overLimit(input.dimensions,120)||overLimit(input.location,180)||overLimit(input.notes,2000))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"One or more enquiry fields exceed the allowed length");
+  if(input.quantity!=null && (input.quantity<1 || input.quantity>10000))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be between 1 and 10000");
+  e.customerName=input.customerName.trim(); e.phone=input.phone.trim(); e.workType=input.workType.trim();
+  e.material=blank(input.material)?null:input.material.trim();
+  e.dimensions=blank(input.dimensions)?null:input.dimensions.trim();
+  e.quantity=input.quantity==null?1:input.quantity;
+  e.location=blank(input.location)?null:input.location.trim();
+  e.installationRequired=input.installationRequired;
+  e.notes=blank(input.notes)?null:input.notes.trim();
   if(input.status!=null) e.status=input.status;
   return enquiries.save(e);
  }
