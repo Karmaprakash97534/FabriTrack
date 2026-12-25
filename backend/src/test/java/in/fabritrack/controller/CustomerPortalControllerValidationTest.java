@@ -16,6 +16,7 @@ import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -147,6 +148,24 @@ class CustomerPortalControllerValidationTest {
                 org.mockito.ArgumentCaptor.forClass(CustomerFeedback.class);
         verify(feedback).save(captor.capture());
         assertEquals("", captor.getValue().comments);
+    }
+
+    @Test
+    void concurrentDuplicateRegistrationReturnsConflict() {
+        Map<String, String> body = Map.of(
+                "fullName", "Test Customer",
+                "email", "customer@example.com",
+                "phone", "9876543210",
+                "password", "StrongPass123");
+        when(customers.existsByEmailIgnoreCase("customer@example.com")).thenReturn(false, true);
+        when(passwordEncoder.encode("StrongPass123")).thenReturn("encoded");
+        when(customers.save(any())).thenThrow(new DataIntegrityViolationException("unique email"));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.register(body, session, request));
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        verify(request, never()).changeSessionId();
     }
 
 }
