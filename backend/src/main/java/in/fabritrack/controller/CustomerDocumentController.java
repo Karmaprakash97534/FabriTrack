@@ -55,6 +55,9 @@ public class CustomerDocumentController {
     @PostMapping("/upload-url")
     public Map<String,Object> createUploadUrl(@PathVariable Long projectId,
             @RequestBody Map<String,Object> body, HttpSession session) {
+        if (body == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Request body is required");
+        }
         Long customerId = currentCustomerId(session);
         requireOwnProject(projectId, customerId);
         String contentType = String.valueOf(body.getOrDefault("contentType", "")).toLowerCase(Locale.ROOT);
