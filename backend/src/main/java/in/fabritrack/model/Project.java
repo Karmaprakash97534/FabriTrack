@@ -4,6 +4,8 @@ import java.time.LocalDate;
 @Entity
 public class Project {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) public Long id;
+ @Column(unique = true)
+ public Long quotationId;
  public Long customerId;
  public String projectName;
  public String customerName;
