@@ -334,7 +334,7 @@ $('erpUsersTable').addEventListener('click',async e=>{
 
 
 // Capacity-aware production planning. Only selected order IDs and user-entered estimates are sent.
-$('aiPlanDate').value=new Date().toISOString().slice(0,10);
+$('aiPlanDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 let aiPlanOrders=[];
 $('aiPlanLoadOrders').addEventListener('click',async()=>{
  const button=$('aiPlanLoadOrders'),status=$('aiPlanStatus');
@@ -345,7 +345,7 @@ $('aiPlanLoadOrders').addEventListener('click',async()=>{
   aiPlanOrders=rows.filter(x=>!['COMPLETED','CANCELLED'].includes(String(x.status||'').toUpperCase())&&x.targetDate);
   if(!aiPlanOrders.length){status.textContent='No open orders with a target date were found. Add target dates to production orders first.';return;}
   $('aiPlanOrders').innerHTML='<div style="overflow:auto"><table class="erp-table"><thead><tr><th>Select</th><th>Order</th><th>Product</th><th>Target date</th><th>Status</th><th>Estimated hours</th><th>Priority (1–5)</th></tr></thead><tbody>'+
-   aiPlanOrders.map((x,i)=>'<tr><td><input type="checkbox" data-plan-select="'+i+'" checked aria-label="Select '+esc(x.orderNumber)+'"></td><td>'+esc(x.orderNumber)+'</td><td>'+esc(x.productName)+'</td><td>'+esc(x.targetDate)+'</td><td>'+esc(x.status)+'</td><td><input type="number" min="0.01" max="10000" step="0.25" value="'+Math.max(0.25,Number(x.quantity||1))+'" data-plan-hours="'+i+'" aria-label="Estimated hours for '+esc(x.orderNumber)+'"></td><td><select data-plan-priority="'+i+'" aria-label="Priority for '+esc(x.orderNumber)+'">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?'selected':'')+'>'+n+'</option>').join('')+'</select></td></tr>').join('')+
+   aiPlanOrders.map((x,i)=>'<tr><td><input type="checkbox" data-plan-select="'+i+'" checked aria-label="Select '+esc(x.orderNumber)+'"></td><td>'+esc(x.orderNumber)+'</td><td>'+esc(x.productName)+'</td><td>'+esc(x.targetDate)+'</td><td>'+esc(x.status)+'</td><td><input type="number" min="0.01" max="10000" step="0.25" placeholder="Enter hours" data-plan-hours="'+i+'" aria-label="Estimated hours for '+esc(x.orderNumber)+'"></td><td><select data-plan-priority="'+i+'" aria-label="Priority for '+esc(x.orderNumber)+'">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?'selected':'')+'>'+n+'</option>').join('')+'</select></td></tr>').join('')+
    '</tbody></table></div>';
   $('aiPlanRun').disabled=false;status.textContent=aiPlanOrders.length+' eligible open order(s) loaded. Review estimated hours before generating.';
  }catch(error){status.textContent='Unable to load orders: '+error.message;}
@@ -369,8 +369,8 @@ $('aiPlanRun').addEventListener('click',async()=>{
   const report=await call('/ai/production-plan',{method:'POST',body:JSON.stringify({planningDate,dailyCapacityHours:capacity,orders})});
   const stats=[['Orders scheduled',report.order_count],['Days required',report.days_required],['Daily capacity',report.daily_capacity_hours+' hours']];
   $('aiPlanSummary').innerHTML=stats.map(([label,value])=>'<article><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></article>').join('');
-  const rows=(report.schedule||[]).map(x=>({order:x.order_number,product:x.product_name,due:x.due_date,start:'Day '+x.start_day,finish:x.planned_finish_date,hours:x.estimated_hours,priority:x.priority,status:x.schedule_status,late:x.late_by_days}));
-  $('aiPlanResult').innerHTML=table(rows,[['Order',x=>x.order],['Product',x=>x.product],['Due date',x=>x.due],['Start',x=>x.start],['Planned finish',x=>x.finish],['Hours',x=>x.hours],['Priority',x=>x.priority],['Schedule',x=>x.status],['Late days',x=>x.late]]);
+  const rows=(report.schedule||[]).map(x=>({order:x.order_number,product:x.product_name,due:x.due_date,start:'Day '+x.start_day,startDate:x.planned_start_date,finish:x.planned_finish_date,hours:x.estimated_hours,priority:x.priority,status:x.schedule_status,late:x.late_by_days}));
+  $('aiPlanResult').innerHTML=table(rows,[['Order',x=>x.order],['Product',x=>x.product],['Due date',x=>x.due],['Start date',x=>x.startDate],['Planned finish',x=>x.finish],['Hours',x=>x.hours],['Priority',x=>x.priority],['Schedule',x=>x.status],['Late days',x=>x.late]]);
   status.textContent=(report.note||'Schedule generated. Verify capacity and resources before production.')+' Daily utilization: '+(report.daily_utilization_pct||[]).map((x,i)=>'Day '+(i+1)+' '+x+'%').join(' · ');
  }catch(error){status.textContent='Unable to generate schedule: '+error.message;}
  finally{button.disabled=false;}

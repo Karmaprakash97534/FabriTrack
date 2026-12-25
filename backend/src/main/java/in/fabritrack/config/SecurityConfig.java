@@ -111,7 +111,7 @@ public class SecurityConfig {
                 .requestMatchers("/admin.html", "/app.js").hasRole("ADMIN")
                 .requestMatchers("/erp.html", "/erp.js").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")
                 // AI service health bridge is restricted to authenticated ERP staff.
-                .requestMatchers(HttpMethod.POST, "/api/erp/ai/cutting-plan")
+                .requestMatchers(HttpMethod.POST, "/api/erp/ai/cutting-plan", "/api/erp/ai/production-plan")
                     .hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
                 .requestMatchers("/api/erp/ai/**")
                     .hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")

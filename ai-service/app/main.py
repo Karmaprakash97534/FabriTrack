@@ -303,6 +303,7 @@ def create_production_plan(payload: ProductionPlanRequest) -> dict:
             "estimated_hours": str(order.estimated_hours),
             "start_day": start_day,
             "finish_day": finish_day,
+            "planned_start_date": payload.planning_date.fromordinal(payload.planning_date.toordinal() + start_day - 1).isoformat(),
             "planned_finish_date": finish_date.isoformat(),
             "schedule_status": "AT_RISK" if late_days > 0 else "ON_TRACK",
             "late_by_days": late_days,
