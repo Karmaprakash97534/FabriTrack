@@ -182,7 +182,7 @@ public class ApiController {
   q.customerName=customer.fullName;
   q.unitRate=q.unitRate.setScale(2,java.math.RoundingMode.HALF_UP);
   q.totalAmount=q.unitRate.multiply(BigDecimal.valueOf(q.quantity)).setScale(2,java.math.RoundingMode.HALF_UP);
-  q.status=normalizeQuotationStatus(q.status==null?"DRAFT":q.status);
+  q.status=normalizeAdminQuotationStatus(q.status==null?"DRAFT":q.status);
   q.createdAt=java.time.LocalDateTime.now();
   return quotations.save(q);
  }
@@ -244,6 +244,8 @@ public class ApiController {
  @PutMapping("/quotations/{id}")
  public Quotation updateQuotation(@PathVariable Long id,@RequestBody Quotation input) {
   Quotation q=quotations.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
+  if("APPROVED".equalsIgnoreCase(q.status)||"REJECTED".equalsIgnoreCase(q.status))
+   throw new ResponseStatusException(HttpStatus.CONFLICT,"A customer-decided quotation is locked and cannot be edited");
   validateQuotation(input);
   Customer customer=customers.findById(input.customerId)
    .orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
@@ -255,7 +257,7 @@ public class ApiController {
   q.customerId=customer.id; q.customerName=customer.fullName;
   q.workDescription=input.workDescription.trim(); q.material=blank(input.material)?null:input.material.trim();
   q.quantity=input.quantity; q.unitRate=revisedRate; q.totalAmount=revisedTotal;
-  if(input.status!=null) q.status=normalizeQuotationStatus(input.status);
+  if(input.status!=null) q.status=normalizeAdminQuotationStatus(input.status);
   return quotations.save(q);
  }
 
@@ -275,10 +277,10 @@ public class ApiController {
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid enquiry status");
   return normalized;
  }
- private String normalizeQuotationStatus(String status) {
+ private String normalizeAdminQuotationStatus(String status) {
   String normalized=status.trim().toUpperCase(Locale.ROOT);
-  if(!Set.of("DRAFT","SENT","APPROVED","REJECTED").contains(normalized))
-   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quotation status must be DRAFT, SENT, APPROVED or REJECTED");
+  if(!Set.of("DRAFT","SENT").contains(normalized))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Admin can set only DRAFT or SENT; customer approval or rejection must come from the customer portal");
   return normalized;
  }
  @DeleteMapping("/quotations/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
