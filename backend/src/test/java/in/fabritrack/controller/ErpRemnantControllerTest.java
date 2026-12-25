@@ -29,7 +29,7 @@ class ErpRemnantControllerTest {
         movements=mock(ErpRemnantMovementRepository.class); orders=mock(ErpProductionOrderRepository.class);
         controller=new ErpRemnantController(remnants,materials,movements,orders);
         material=new ErpMaterial();material.id=12L;material.sku="ALU-40";material.name="Aluminium section";
-        material.unit="MM";material.active=true;
+        material.unit="MM";material.businessUnit="ALUMINIUM";material.active=true;
         when(materials.findById(12L)).thenReturn(Optional.of(material));
         when(remnants.save(any(ErpRemnant.class))).thenAnswer(invocation->invocation.getArgument(0));
     }

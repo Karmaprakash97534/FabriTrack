@@ -112,8 +112,16 @@ async function refreshManufacturingExtras(){
 }
 async function refreshRemnants(){
  if(!hasRole('ADMIN','STOREKEEPER','PRODUCTION_MANAGER'))return;
- try{const rows=await call('/remnants');$('remnantsTable').innerHTML=table(rows,[['Material',x=>x.materialSku+' · '+x.materialName],['Remaining',x=>x.quantity+' '+x.unit],['Location',x=>x.location||'—'],['Source',x=>x.sourceReference||'—'],['Status',x=>x.status],['Registered',x=>x.createdAt]]);}
- catch(err){$('remnantsTable').textContent='Unable to load remnant register: '+err.message;}
+ try{
+  const rows=await call('/remnants');
+  $('remnantsTable').innerHTML=table(rows,[['Reference',x=>x.reference],['Material',x=>x.materialSku+' · '+x.materialName],['Remaining',x=>x.quantity+' '+x.unit],['Location',x=>x.location||'—'],['Status',x=>x.status],['Registered',x=>x.createdAt]]);
+  const rem=$('consumeRemnant'),old=rem.value;rem.replaceChildren(new Option('Select remnant',''));
+  rows.filter(x=>x.status==='AVAILABLE'&&Number(x.quantity)>0).forEach(x=>rem.add(new Option(x.reference+' · '+x.materialSku+' · '+x.quantity+' '+x.unit,x.id)));
+  rem.value=old;
+  const ord=$('consumeOrder'),oldOrder=ord.value;ord.replaceChildren(new Option('Select order',''));
+  orders.filter(x=>['PLANNED','IN_PROGRESS'].includes(x.status)).forEach(x=>ord.add(new Option(x.orderNumber+' · '+x.productName,x.id)));
+  ord.value=oldOrder;
+ }catch(err){$('remnantsTable').textContent='Unable to load remnant register: '+err.message;}
 }
 $('remnantMaterial').addEventListener('change',e=>{
  const m=materials.find(x=>String(x.id)===e.target.value);$('remnantUnit').value=m?m.unit:'';
@@ -123,6 +131,15 @@ $('remnantForm').addEventListener('submit',async e=>{
  x.materialId=Number(x.materialId);x.quantity=Number(x.quantity);
  try{await call('/remnants',{method:'POST',body:JSON.stringify(x)});f.reset();$('remnantUnit').value='';msg('remnantMsg','Remnant registered for reuse. Stock quantity was not changed.');await refreshRemnants();}
  catch(err){msg('remnantMsg',err.message,false);}
+});
+$('consumeRemnant').addEventListener('change',async e=>{
+ const id=e.target.value;if(!id){$('remnantMovements').innerHTML='';return;}
+ try{const rows=await call('/remnants/'+id+'/movements');$('remnantMovements').innerHTML=table(rows,[['Production order',x=>x.productionOrderNumber],['Used quantity',x=>x.quantity],['Balance after',x=>x.balanceAfter],['Reason',x=>x.reason||'—'],['Date',x=>x.createdAt]]);}catch(err){$('remnantMovements').textContent=err.message;}
+});
+$('remnantConsumeForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f)),id=x.remnantId;delete x.remnantId;
+ x.productionOrderId=Number(x.productionOrderId);x.quantity=Number(x.quantity);
+ try{await call('/remnants/'+id+'/consume',{method:'POST',body:JSON.stringify(x)});f.reset();msg('remnantConsumeMsg','Consumption recorded. Remnant balance updated; raw material stock was not deducted again.');await refresh();await refreshRemnants();}catch(err){msg('remnantConsumeMsg',err.message,false);}
 });
 $('cuttingForm').addEventListener('submit',async e=>{
  e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f)),id=x.orderId;delete x.orderId;
