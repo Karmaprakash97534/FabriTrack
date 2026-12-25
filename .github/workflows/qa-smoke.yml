@@ -1,0 +1,66 @@
+name: FabriTrack QA Smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "qa/playwright/**"
+      - ".github/workflows/qa-smoke.yml"
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Approved test environment base URL"
+        required: false
+        default: "https://fabritrack-c0kv.onrender.com"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  playwright-smoke:
+    name: Playwright public smoke tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: qa/playwright/package.json
+      - name: Install test dependencies
+        working-directory: qa/playwright
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        working-directory: qa/playwright
+        run: npx playwright install --with-deps chromium
+      - name: Wait for public app readiness
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://fabritrack-c0kv.onrender.com' }}
+        run: |
+          for attempt in $(seq 1 18); do
+            if curl --silent --show-error --fail --max-time 8 "$BASE_URL/" --output /dev/null; then
+              echo "Application returned HTTP success; starting Playwright tests."
+              exit 0
+            fi
+            echo "Application is not ready yet (attempt $attempt/18); retrying in 8 seconds."
+            sleep 8
+          done
+          echo "Application did not become ready within the readiness window."
+          exit 1
+      - name: Run smoke tests
+        working-directory: qa/playwright
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://fabritrack-c0kv.onrender.com' }}
+        run: npm test
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabritrack-playwright-report
+          path: qa/playwright/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
