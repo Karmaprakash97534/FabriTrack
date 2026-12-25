@@ -57,17 +57,34 @@ public class CustomerDocumentController {
             @RequestBody Map<String,Object> body, HttpSession session) {
         Long customerId = currentCustomerId(session);
         requireOwnProject(projectId, customerId);
-        String contentType = String.valueOf(body.getOrDefault("contentType", "")).toLowerCase(Locale.ROOT);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Document details are required");
+
+        Object contentTypeValue = body.get("contentType");
+        if (!(contentTypeValue instanceof String requestedContentType))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A supported content type is required");
+        String contentType = requestedContentType.trim().toLowerCase(Locale.ROOT);
         String extension = ALLOWED_TYPES.get(contentType);
         if (extension == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only PDF, PNG and JPEG files are allowed");
 
         Object sizeValue = body.get("sizeBytes");
-        if (!(sizeValue instanceof Number) || ((Number) sizeValue).longValue() < 1
-                || ((Number) sizeValue).longValue() > MAX_FILE_BYTES)
+        long sizeBytes;
+        try {
+            if (!(sizeValue instanceof Number))
+                throw new NumberFormatException("sizeBytes is not numeric");
+            sizeBytes = new java.math.BigDecimal(sizeValue.toString()).longValueExact();
+        } catch (NumberFormatException | ArithmeticException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "File size must be a whole number between 1 byte and 10 MB");
+        }
+        if (sizeBytes < 1 || sizeBytes > MAX_FILE_BYTES)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File size must be between 1 byte and 10 MB");
 
-        String originalName = safeFileName(String.valueOf(body.getOrDefault("fileName", "document." + extension)));
+        Object fileNameValue = body.get("fileName");
+        if (fileNameValue != null && !(fileNameValue instanceof String))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File name must be text");
+        String originalName = safeFileName(fileNameValue == null ? "document." + extension : (String) fileNameValue);
         String key = "customers/" + customerId + "/projects/" + projectId + "/" + UUID.randomUUID() + "." + extension;
         ProjectDocument document = new ProjectDocument();
         document.customerId = customerId;
@@ -75,7 +92,7 @@ public class CustomerDocumentController {
         document.objectKey = key;
         document.originalFileName = originalName;
         document.contentType = contentType;
-        document.expectedSizeBytes = ((Number) sizeValue).longValue();
+        document.expectedSizeBytes = sizeBytes;
         documents.save(document);
 
         PutObjectRequest put = PutObjectRequest.builder().bucket(bucket).key(key).contentType(contentType).build();
