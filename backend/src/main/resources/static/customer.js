@@ -96,5 +96,18 @@ document.getElementById('feedbackForm').addEventListener('submit',async e=>{e.pr
 document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/customer/login',{method:'POST',body:JSON.stringify(formData(e.currentTarget))});await loadPortal();}catch(err){message(authMessage,err.message,true);}});
 document.getElementById('registerForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/customer/register',{method:'POST',body:JSON.stringify(formData(e.currentTarget))});await loadPortal();}catch(err){message(authMessage,err.message,true);}});
 document.getElementById('customerEnquiryForm').addEventListener('submit',async e=>{e.preventDefault();const target=document.getElementById('enquiryMessage');try{const data=formData(e.currentTarget);data.quantity=Number(data.quantity);data.installationRequired=data.installationRequired==='true';await api('/api/customer/enquiries',{method:'POST',body:JSON.stringify(data)});e.currentTarget.reset();message(target,'Enquiry submitted successfully.');await loadEnquiries();}catch(err){message(target,err.message,true);}});
-document.getElementById('logoutButton').addEventListener('click',async()=>{try{await api('/api/customer/logout',{method:'POST'});}finally{portal.classList.add('customer-hidden');authCard.classList.remove('customer-hidden');}});
+document.getElementById('logoutButton').addEventListener('click',async()=>{
+ const button=document.getElementById('logoutButton');
+ button.disabled=true;
+ try{
+  await api('/api/customer/logout',{method:'POST'});
+  portal.classList.add('customer-hidden');
+  authCard.classList.remove('customer-hidden');
+  authMode(false);
+ }catch(error){
+  window.alert(error.message||'Sign out failed. Please check your connection and try again.');
+ }finally{
+  button.disabled=false;
+ }
+});
 loadPortal().catch(()=>{authCard.classList.remove('customer-hidden');portal.classList.add('customer-hidden');});
