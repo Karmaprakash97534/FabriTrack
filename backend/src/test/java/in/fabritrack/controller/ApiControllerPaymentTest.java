@@ -40,4 +40,33 @@ class ApiControllerPaymentTest {
   assertEquals("Customer",saved.customerName);
   verify(payments).save(any(Payment.class));
  }
+
+ @Test void rejectsNullPaymentBodyBeforeRepositoryLookup() {
+  QuotationRepository quotations=mock(QuotationRepository.class);
+  PaymentRepository payments=mock(PaymentRepository.class);
+  ApiController controller=new ApiController(mock(EnquiryRepository.class),mock(WorkerRepository.class),
+   mock(ProjectRepository.class),quotations,mock(CustomerRepository.class),mock(ProjectUpdateRepository.class),payments);
+
+  var error=assertThrows(org.springframework.web.server.ResponseStatusException.class,
+   ()->controller.recordPayment(null));
+
+  assertEquals(400,error.getStatusCode().value());
+  verify(quotations,never()).findById(any());
+  verify(payments,never()).findByQuotationId(any());
+  verify(payments,never()).save(any(Payment.class));
+ }
+ @Test void rejectsInvalidPaymentFieldsBeforeQuotationLookup() {
+  QuotationRepository quotations=mock(QuotationRepository.class);
+  PaymentRepository payments=mock(PaymentRepository.class);
+  ApiController controller=new ApiController(mock(EnquiryRepository.class),mock(WorkerRepository.class),
+   mock(ProjectRepository.class),quotations,mock(CustomerRepository.class),mock(ProjectUpdateRepository.class),payments);
+  Payment input=new Payment(); input.quotationId=9L; input.amount=new BigDecimal("0.00"); input.method="UPI";
+
+  var error=assertThrows(org.springframework.web.server.ResponseStatusException.class,
+   ()->controller.recordPayment(input));
+
+  assertEquals(400,error.getStatusCode().value());
+  verify(quotations,never()).findById(any());
+  verify(payments,never()).save(any(Payment.class));
+ }
 }
