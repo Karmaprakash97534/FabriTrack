@@ -51,6 +51,24 @@ public class ErpProductionConsumptionController {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"BOM unit does not match the material master unit");
 
         String reference="PROD:"+order.orderNumber+":"+material.id;
+        String idempotencyKey=request.requestId==null || request.requestId.isBlank() ? null
+                : java.util.UUID.nameUUIDFromBytes((reference+":"+request.requestId).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+        if (idempotencyKey!=null) {
+            Optional<ErpStockMovement> previousRequest=movements.findByIdempotencyKey(idempotencyKey);
+            if (previousRequest.isPresent()) {
+                ErpStockMovement previous=previousRequest.get();
+                if (!reference.equals(previous.reference) || !material.id.equals(previous.materialId)
+                        || !"PRODUCTION_ISSUE".equals(previous.movementType)
+                        || previous.quantityDelta.compareTo(request.quantity.negate())!=0)
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,"Idempotency key was already used for a different request");
+                Map<String,Object> replay=new LinkedHashMap<>();
+                replay.put("productionOrderId",order.id); replay.put("orderNumber",order.orderNumber);
+                replay.put("materialId",material.id); replay.put("sku",material.sku);
+                replay.put("issuedQuantity",request.quantity); replay.put("movementId",previous.id);
+                replay.put("idempotentReplay",true);
+                return replay;
+            }
+        }
         BigDecimal alreadyIssued=movements.findByMaterialIdOrderByCreatedAtDesc(material.id).stream()
                 .filter(m->"PRODUCTION_ISSUE".equals(m.movementType) && reference.equals(m.reference))
                 .map(m->m.quantityDelta.abs()).reduce(BigDecimal.ZERO,BigDecimal::add);
@@ -68,7 +86,7 @@ public class ErpProductionConsumptionController {
         movement.materialId=material.id; movement.quantityDelta=request.quantity.negate();
         movement.movementType="PRODUCTION_ISSUE";
         movement.reason="Material issued to production order "+order.orderNumber;
-        movement.reference=reference;
+        movement.reference=reference; movement.idempotencyKey=idempotencyKey;
         movements.save(movement);
 
         Map<String,Object> result=new LinkedHashMap<>();
@@ -82,6 +100,7 @@ public class ErpProductionConsumptionController {
     }
 
     public static class IssueRequest {
+        public String requestId;
         public String productCode;
         public Long materialId;
         public BigDecimal quantity;
