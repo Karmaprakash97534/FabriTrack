@@ -144,4 +144,41 @@ class CustomerPortalControllerValidationTest {
         verify(feedback, never()).save(any());
     }
 
+
+    @Test
+    void feedbackRejectsFractionalRating() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("projectId", 10);
+        body.put("rating", 4.5);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(body, session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(projects, never()).findById(anyLong());
+        verify(feedback, never()).save(any());
+    }
+
+    @Test
+    void feedbackRejectsFractionalProjectId() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("projectId", 10.5);
+        body.put("rating", 5);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(body, session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(projects, never()).findById(anyLong());
+        verify(feedback, never()).save(any());
+    }
+
 }
