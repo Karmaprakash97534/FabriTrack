@@ -65,7 +65,7 @@ class CustomerQuotationDecisionTest {
         quotation.id = 22L;
         quotation.customerId = 7L;
         quotation.status = "SENT";
-        when(quotations.findById(22L)).thenReturn(Optional.of(quotation));
+        when(quotations.findByIdForUpdate(22L)).thenReturn(Optional.of(quotation));
         when(quotations.save(any(Quotation.class))).thenAnswer(call -> call.getArgument(0));
         when(projects.findFirstByQuotationId(22L)).thenReturn(Optional.of(new in.fabritrack.model.Project()));
 
@@ -80,7 +80,7 @@ class CustomerQuotationDecisionTest {
         quotation.id = 22L;
         quotation.customerId = 7L;
         quotation.status = "SENT";
-        when(quotations.findById(22L)).thenReturn(Optional.of(quotation));
+        when(quotations.findByIdForUpdate(22L)).thenReturn(Optional.of(quotation));
         when(quotations.save(any(Quotation.class))).thenAnswer(call -> call.getArgument(0));
 
         controller.decideOnQuotation(22L, Map.of("decision", "REJECTED"), session);
@@ -94,7 +94,7 @@ class CustomerQuotationDecisionTest {
         quotation.id = 22L;
         quotation.customerId = 99L;
         quotation.status = "SENT";
-        when(quotations.findById(22L)).thenReturn(Optional.of(quotation));
+        when(quotations.findByIdForUpdate(22L)).thenReturn(Optional.of(quotation));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
             () -> controller.decideOnQuotation(22L, Map.of("decision", "APPROVED"), session));
@@ -109,7 +109,7 @@ class CustomerQuotationDecisionTest {
         quotation.id = 22L;
         quotation.customerId = 7L;
         quotation.status = "DRAFT";
-        when(quotations.findById(22L)).thenReturn(Optional.of(quotation));
+        when(quotations.findByIdForUpdate(22L)).thenReturn(Optional.of(quotation));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
             () -> controller.decideOnQuotation(22L, Map.of("decision", "APPROVED"), session));
@@ -124,7 +124,7 @@ class CustomerQuotationDecisionTest {
         quotation.id = 22L;
         quotation.customerId = 7L;
         quotation.status = "SENT";
-        when(quotations.findById(22L)).thenReturn(Optional.of(quotation));
+        when(quotations.findByIdForUpdate(22L)).thenReturn(Optional.of(quotation));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
             () -> controller.decideOnQuotation(22L, Map.of("decision", "PAID"), session));
@@ -139,7 +139,7 @@ class CustomerQuotationDecisionTest {
         quotation.id = 22L;
         quotation.customerId = 7L;
         quotation.status = "SENT";
-        when(quotations.findById(22L)).thenReturn(Optional.of(quotation));
+        when(quotations.findByIdForUpdate(22L)).thenReturn(Optional.of(quotation));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
             () -> controller.decideOnQuotation(22L, Map.of(), session));
@@ -154,7 +154,7 @@ class CustomerQuotationDecisionTest {
         quotation.id = 22L;
         quotation.customerId = 7L;
         quotation.status = "APPROVED";
-        when(quotations.findById(22L)).thenReturn(Optional.of(quotation));
+        when(quotations.findByIdForUpdate(22L)).thenReturn(Optional.of(quotation));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
             () -> controller.decideOnQuotation(22L, Map.of("decision", "REJECTED"), session));
@@ -165,7 +165,7 @@ class CustomerQuotationDecisionTest {
 
     @Test
     void missingQuotationReturnsNotFound() {
-        when(quotations.findById(22L)).thenReturn(Optional.empty());
+        when(quotations.findByIdForUpdate(22L)).thenReturn(Optional.empty());
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
             () -> controller.decideOnQuotation(22L, Map.of("decision", "APPROVED"), session));
