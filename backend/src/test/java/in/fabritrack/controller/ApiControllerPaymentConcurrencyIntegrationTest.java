@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import in.fabritrack.model.Customer;
 import in.fabritrack.model.Payment;
 import in.fabritrack.model.Quotation;
+import in.fabritrack.repo.CustomerRepository;
 import in.fabritrack.repo.PaymentRepository;
 import in.fabritrack.repo.QuotationRepository;
 import java.math.BigDecimal;
@@ -43,6 +45,9 @@ class ApiControllerPaymentConcurrencyIntegrationTest {
 
     @Autowired
     private PaymentRepository payments;
+
+    @Autowired
+    private CustomerRepository customers;
 
     @Autowired
     private PlatformTransactionManager transactionManager;
@@ -104,6 +109,92 @@ class ApiControllerPaymentConcurrencyIntegrationTest {
             assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS),
                 "Payment concurrency test executor should shut down");
         }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void concurrentQuotationUpdateAndPaymentPreserveOutstandingBalance() throws Exception {
+        Long quotationId = transactions.execute(status -> {
+            Customer customer = new Customer();
+            customer.fullName = "Quotation Race Customer";
+            customer.email = "quotation-race@example.test";
+            customer.phone = "1234567890";
+            customer.passwordHash = "test-password-hash";
+            customer = customers.saveAndFlush(customer);
+
+            Quotation quotation = new Quotation();
+            quotation.customerId = customer.id;
+            quotation.customerName = customer.fullName;
+            quotation.workDescription = "Quotation update race test";
+            quotation.quantity = 1;
+            quotation.unitRate = new BigDecimal("100.00");
+            quotation.totalAmount = new BigDecimal("100.00");
+            return quotations.saveAndFlush(quotation).id;
+        });
+
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+
+        try {
+            Future<OperationAttempt> update = executor.submit(() -> attemptQuotationUpdate(quotationId, ready, start));
+            Future<PaymentAttempt> payment = executor.submit(() -> attemptPayment(quotationId, ready, start));
+
+            assertTrue(ready.await(5, TimeUnit.SECONDS), "Both operations should be ready");
+            start.countDown();
+
+            OperationAttempt updateResult = update.get(10, TimeUnit.SECONDS);
+            PaymentAttempt paymentResult = payment.get(10, TimeUnit.SECONDS);
+
+            assertEquals(1, (updateResult.succeeded() ? 1 : 0) + (paymentResult.payment() != null ? 1 : 0),
+                "Exactly one conflicting operation should succeed");
+            assertEquals(1, (updateResult.statusCode() == 409 ? 1 : 0) + (paymentResult.statusCode() == 409 ? 1 : 0),
+                "The operation that would violate the balance must be rejected");
+
+            Quotation persisted = quotations.findById(quotationId).orElseThrow();
+            BigDecimal totalPaid = payments.findByQuotationId(quotationId).stream()
+                .map(item -> item.amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            assertTrue(totalPaid.compareTo(persisted.totalAmount) <= 0,
+                "Recorded payments must never exceed the persisted quotation total");
+            if (updateResult.succeeded()) {
+                assertEquals(new BigDecimal("50.00"), persisted.totalAmount);
+                assertEquals(BigDecimal.ZERO.setScale(2), totalPaid);
+            } else {
+                assertEquals(new BigDecimal("100.00"), persisted.totalAmount);
+                assertEquals(new BigDecimal("60.00"), totalPaid);
+            }
+        } finally {
+            start.countDown();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS),
+                "Quotation race test executor should shut down");
+        }
+    }
+
+    private OperationAttempt attemptQuotationUpdate(Long quotationId, CountDownLatch ready, CountDownLatch start) {
+        ready.countDown();
+        try {
+            if (!start.await(5, TimeUnit.SECONDS)) {
+                throw new AssertionError("Timed out waiting to start quotation update");
+            }
+            Quotation input = new Quotation();
+            input.customerId = customers.findByEmailIgnoreCase("quotation-race@example.test")
+                .orElseThrow().id;
+            input.customerName = "Quotation Race Customer";
+            input.workDescription = "Reduced quotation total";
+            input.quantity = 1;
+            input.unitRate = new BigDecimal("50.00");
+            return new OperationAttempt(apiController.updateQuotation(quotationId, input) != null, 0);
+        } catch (ResponseStatusException exception) {
+            return new OperationAttempt(false, exception.getStatusCode().value());
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError("Interrupted while starting quotation update", exception);
+        }
+    }
+
+    private record OperationAttempt(boolean succeeded, int statusCode) {
     }
 
     private PaymentAttempt attemptPayment(Long quotationId, CountDownLatch ready, CountDownLatch start) {
