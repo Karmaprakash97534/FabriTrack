@@ -426,7 +426,7 @@ $('aiCutRun').addEventListener('click',async()=>{
   if(!cuts.length)throw Error('Enter at least one cut requirement.');
   button.disabled=true;status.textContent='Generating cutting plan…';
   $('aiCutSummary').replaceChildren();$('aiCutPatterns').replaceChildren();
-  const result=await call('/ai/cutting-plan',{method:'POST',body:JSON.stringify({unit,stock_length:stockLength,kerf,cuts})});
+  const result=await call('/ai/cutting-plan',{method:'POST',body:JSON.stringify({unit,stockLength,kerf,cuts})});
   const stats=[
    ['Stock bars required',result.bars_used],
    ['Pieces requested',result.pieces_requested],
