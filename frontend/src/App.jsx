@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import EstimateCalculator from './EstimateCalculator';
 import ProductDemo from './ProductDemo';
+import { downloadClientPresentation } from './clientPresentation';
 
 const API = '/api/enquiries';
 const services = [
@@ -97,6 +98,14 @@ function EnquiryForm({ partner = false }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [pptBusy, setPptBusy] = useState(false);
+  const [pptMessage, setPptMessage] = useState('');
+  async function handlePresentationDownload() {
+    setPptBusy(true); setPptMessage('Preparing your PowerPoint…');
+    try { await downloadClientPresentation(); setPptMessage('Your PowerPoint download has started.'); }
+    catch (error) { console.error(error); setPptMessage('Could not generate the PowerPoint. Please try again.'); }
+    finally { setPptBusy(false); }
+  }
   async function copyLink() {
     try { await navigator.clipboard.writeText(window.location.origin); setCopied(true); }
     catch { setCopied(false); window.prompt('Copy the FabriTrack website link:', window.location.origin); }
@@ -107,7 +116,7 @@ function App() {
       <a className="brand" href="/" aria-label="FabriTrack home"><span className="brand-mark">F</span>FabriTrack</a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle navigation">☰</button>
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
-        <a href="#services" onClick={() => setMenuOpen(false)}>Services</a><a href="#estimator" onClick={() => setMenuOpen(false)}>Smart estimate</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="/demo">Live demo</a><a href="#partners" onClick={() => setMenuOpen(false)}>For workshops</a><a href="/customer.html">Customer login</a><a className="button button-dark nav-cta" href="#enquiry" onClick={() => setMenuOpen(false)}>Get a quote <span>↗</span></a>
+        <a href="#services" onClick={() => setMenuOpen(false)}>Services</a><a href="#estimator" onClick={() => setMenuOpen(false)}>Smart estimate</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="/demo">Live demo</a><a href="#client-presentation">Client PPT</a><a href="#partners" onClick={() => setMenuOpen(false)}>For workshops</a><a href="/customer.html">Customer login</a><a className="button button-dark nav-cta" href="#enquiry" onClick={() => setMenuOpen(false)}>Get a quote <span>↗</span></a>
       </nav>
     </header>
     <main>
@@ -254,6 +263,20 @@ function App() {
       </section>
       <section className="enquiry-section" id="enquiry"><div className="enquiry-copy"><p className="eyebrow eyebrow-light">LET'S DISCUSS YOUR REQUIREMENT</p><h2>Have a project<br />in mind?</h2><p>Share a few details. Your enquiry will be sent to the FabriTrack workspace for follow-up.</p><div className="contact-note"><span>↳</span><div><strong>Give us the project basics</strong><small>Work type, material, quantity and location help describe your requirement.</small></div></div></div><div className="enquiry-panel"><div className="form-heading"><h3>Request a callback</h3><span>PROJECT ENQUIRY</span></div><EnquiryForm /></div></section>
       <section className="share-section"><div><p className="eyebrow">HELP MORE PEOPLE DISCOVER US</p><h2>Know someone planning<br />a fabrication project?</h2><p>Share FabriTrack with customers, contractors and workshop owners across Madhya Pradesh.</p></div><div className="share-actions"><a className="button button-gold" href={'https://wa.me/?text=' + encodeURIComponent('Need fabrication work? Send your requirement to FabriTrack: ' + window.location.origin)} target="_blank" rel="noreferrer">Share on WhatsApp ↗</a><a className="button button-outline" href={'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.origin)} target="_blank" rel="noreferrer">Facebook ↗</a><a className="button button-outline" href={'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(window.location.origin)} target="_blank" rel="noreferrer">LinkedIn ↗</a><button className="button button-outline" onClick={copyLink}>Copy website link</button><small role="status">{copied ? 'Website link copied.' : 'Instagram profile link can be added when the official account is ready.'}</small><a className="instagram-link" href="https://www.instagram.com/" target="_blank" rel="noreferrer">Open Instagram ↗</a></div></section>
+      <section className="client-presentation-section" id="client-presentation">
+        <div className="client-presentation-copy">
+          <p className="eyebrow">CLIENT PRESENTATION</p>
+          <h2>Present FabriTrack<br /><em>with clarity.</em></h2>
+          <p>Download a professional 12-slide overview covering the product, workflow, capabilities, technology, readiness and proposed rollout.</p>
+          <small>The presentation clearly distinguishes live features from production-readiness items still to be completed.</small>
+        </div>
+        <div className="client-presentation-download">
+          <div className="presentation-file-mark">PPT</div>
+          <div><strong>FabriTrack Client Presentation</strong><span>12 slides · Editable PowerPoint · .pptx</span></div>
+          <button className="button button-gold" type="button" onClick={handlePresentationDownload} disabled={pptBusy}>{pptBusy ? 'Preparing…' : 'Download PowerPoint ↓'}</button>
+          <p role="status" aria-live="polite">{pptMessage || 'Ready to download for your client meeting.'}</p>
+        </div>
+      </section>
     </main>
     <footer className="footer"><a className="brand" href="/"><span className="brand-mark">F</span>FabriTrack</a><p>Fabrication work, organised from enquiry to delivery.</p><div><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms & conditions</a><a href="/customer.html">Customer portal</a></div><small>© {new Date().getFullYear()} FabriTrack. All rights reserved.</small></footer>
   </>;
