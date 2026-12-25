@@ -101,6 +101,33 @@ class CustomerPortalControllerValidationTest {
         verify(customers, never()).findByEmailIgnoreCase(anyString());
     }
 
+
+    @Test
+    void successfulLoginRotatesSessionIdAndStoresCustomerIdentity() {
+        Customer customer = new Customer();
+        customer.id = 21L;
+        customer.fullName = "Test Customer";
+        customer.email = "customer@example.com";
+        customer.phone = "9876543210";
+        customer.passwordHash = "encoded";
+        when(customers.findByEmailIgnoreCase("customer@example.com"))
+                .thenReturn(java.util.Optional.of(customer));
+        when(passwordEncoder.matches("StrongPass123", "encoded")).thenReturn(true);
+
+        controller.login(Map.of("email", "customer@example.com", "password", "StrongPass123"),
+                session, request);
+
+        verify(request).changeSessionId();
+        verify(session).setAttribute("FABRITRACK_CUSTOMER_ID", 21L);
+    }
+
+    @Test
+    void logoutInvalidatesCustomerSession() {
+        controller.logout(session);
+
+        verify(session).invalidate();
+    }
+
     @Test
     void registrationRejectsFieldsLongerThanDatabaseColumns() {
         Map<String, String> body = Map.of(
