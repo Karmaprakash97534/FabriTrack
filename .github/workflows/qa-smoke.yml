@@ -1,6 +1,11 @@
 name: FabriTrack QA Smoke
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "qa/playwright/**"
+      - ".github/workflows/qa-smoke.yml"
   workflow_dispatch:
     inputs:
       base_url:
@@ -35,7 +40,7 @@ jobs:
       - name: Run smoke tests
         working-directory: qa/playwright
         env:
-          BASE_URL: ${{ inputs.base_url }}
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://fabritrack-c0kv.onrender.com' }}
         run: npm test
       - name: Upload Playwright report
         if: always()
