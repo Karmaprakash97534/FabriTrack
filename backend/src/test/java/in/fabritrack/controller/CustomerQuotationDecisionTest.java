@@ -127,6 +127,21 @@ class CustomerQuotationDecisionTest {
     }
 
     @Test
+    void nullDecisionBodyIsRejectedAsBadRequest() {
+        Quotation quotation = new Quotation();
+        quotation.id = 22L;
+        quotation.customerId = 7L;
+        quotation.status = "SENT";
+        when(quotations.findByIdForUpdate(22L)).thenReturn(Optional.of(quotation));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+            () -> controller.decideOnQuotation(22L, null, session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(quotations, never()).save(any(Quotation.class));
+    }
+
+    @Test
     void missingQuotationReturnsNotFound() {
         when(quotations.findById(22L)).thenReturn(Optional.empty());
 
