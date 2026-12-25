@@ -28,10 +28,6 @@ public class ErpProductionConsumptionController {
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
     public Map<String,Object> issue(@PathVariable Long orderId, @RequestBody IssueRequest request) {
-        ErpProductionOrder order=orders.findByIdForUpdate(orderId)
-                .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Production order not found"));
-        if (!Set.of("PLANNED","IN_PROGRESS").contains(order.status))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Materials can only be issued to planned or in-progress orders");
         if (request.productCode==null || request.productCode.isBlank() || request.materialId==null
                 || request.quantity==null || request.quantity.signum()<=0
                 || request.quantity.scale()>3 || request.quantity.precision()>14
@@ -39,6 +35,10 @@ public class ErpProductionConsumptionController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Product code, material, positive quantity and a request ID of at most 100 characters are required");
         if (request.requestId!=null) request.requestId=request.requestId.trim();
         if (request.requestId!=null && request.requestId.isEmpty()) request.requestId=null;
+        ErpProductionOrder order=orders.findByIdForUpdate(orderId)
+                .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Production order not found"));
+        if (!Set.of("PLANNED","IN_PROGRESS").contains(order.status))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Materials can only be issued to planned or in-progress orders");
         List<ErpBomLine> bom=bomLines.findByProductCodeIgnoreCaseOrderByIdAsc(request.productCode.trim());
         if (bom.isEmpty() || !bom.get(0).productName.equalsIgnoreCase(order.productName))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Product code does not match this production order BOM");
