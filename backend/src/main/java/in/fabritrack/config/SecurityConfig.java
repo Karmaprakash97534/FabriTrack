@@ -133,6 +133,8 @@ public class SecurityConfig {
                     .hasAnyRole("ADMIN", "ACCOUNTANT")
                 .requestMatchers(HttpMethod.POST, "/api/erp/purchase-orders/*/payments",
                     "/api/erp/dispatches/*/invoices").hasAnyRole("ADMIN", "ACCOUNTANT")
+                // Remnant register is shared by inventory and production staff; registration is a traceability record only.
+                .requestMatchers("/api/erp/remnants/**").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER")
                 // Production manager: BOM, production execution, attendance, QC, finished goods and dispatch.
                 .requestMatchers("/api/erp/bom/**", "/api/erp/material-requirements/**",
                     "/api/erp/production-orders/**", "/api/erp/job-cards/**", "/api/erp/attendance/**",

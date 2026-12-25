@@ -102,6 +102,17 @@
 <label>Defect notes<input name="defectNotes" maxlength="1200"></label>
 <label>Corrective action<input name="correctiveAction" maxlength="1200"></label>
 <button type="submit">Record inspection</button></form><p id="qualityMsg" class="message"></p><div id="qualityTable"></div></section></div></section>
+<section class="panel erp-section" id="remnantModule"><h2>Reusable Remnant Register</h2>
+<p class="erp-note">Record verified leftover pieces for future reuse. Registering a remnant does not change material stock; stock issue/receipt must be recorded separately after an authorized transaction.</p>
+<form id="remnantForm" class="erp-form">
+<label>Material<select name="materialId" id="remnantMaterial" required><option value="">Select material</option></select></label>
+<label>Remaining quantity / length<input name="quantity" type="number" min=".001" step=".001" required></label>
+<label>Unit<input name="unit" id="remnantUnit" maxlength="20" required placeholder="Select material first" readonly></label>
+<label>Storage location<input name="location" maxlength="100" placeholder="Rack A / Bay 2"></label>
+<label>Source cutting reference<input name="sourceReference" maxlength="80" placeholder="Optional cutting record reference"></label>
+<label>Notes<input name="notes" maxlength="300"></label>
+<button type="submit">Register reusable remnant</button></form>
+<p id="remnantMsg" class="message" role="status" aria-live="polite"></p><div id="remnantsTable"></div></section>
 <section class="panel erp-section" id="workforceModule"><h2>Workforce Attendance & Payroll Summary</h2>
 <form id="attendanceForm" class="erp-form">
 <label>Worker<select name="workerId" id="attendanceWorker" required><option value="">Select worker</option></select></label>

@@ -100,6 +100,7 @@ function refreshProductionSelectors(){
  });
  fillSelect('attendanceWorker',workers,x=>x.fullName+' · '+(x.trade||'Worker'));
  fillSelect('cuttingMaterial',materials,x=>x.sku+' · '+x.name);
+  fillSelect('remnantMaterial',materials,x=>x.sku+' · '+x.name);
 }
 async function refreshManufacturingExtras(){
  if(!hasRole('ADMIN','PRODUCTION_MANAGER'))return;
@@ -107,8 +108,23 @@ async function refreshManufacturingExtras(){
   const fg=await call('/finished-goods');
   if(hasRole('ADMIN')){const wr=await fetch('/api/workers',{credentials:'same-origin'});if(!wr.ok)throw Error('Unable to load workers ('+wr.status+')');workers=await wr.json();}else{workers=[];}refreshProductionSelectors();
   $('finishedGoodsTable').innerHTML=table(fg,[['Product code',x=>x.productCode],['Product',x=>x.productName],['Business unit',x=>x.businessUnit],['Available quantity',x=>x.quantity+' '+x.unit]]);
+  await refreshRemnants();
  }catch(e){console.error('Manufacturing extras refresh:',e)}
 }
+async function refreshRemnants(){
+ if(!hasRole('ADMIN','STOREKEEPER','PRODUCTION_MANAGER'))return;
+ try{const rows=await call('/remnants');$('remnantsTable').innerHTML=table(rows,[['Material',x=>x.materialSku+' · '+x.materialName],['Remaining',x=>x.quantity+' '+x.unit],['Location',x=>x.location||'—'],['Source',x=>x.sourceReference||'—'],['Status',x=>x.status],['Registered',x=>x.createdAt]]);}
+ catch(err){$('remnantsTable').textContent='Unable to load remnant register: '+err.message;}
+}
+$('remnantMaterial').addEventListener('change',e=>{
+ const m=materials.find(x=>String(x.id)===e.target.value);$('remnantUnit').value=m?m.unit:'';
+});
+$('remnantForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f));
+ x.materialId=Number(x.materialId);x.quantity=Number(x.quantity);
+ try{await call('/remnants',{method:'POST',body:JSON.stringify(x)});f.reset();$('remnantUnit').value='';msg('remnantMsg','Remnant registered for reuse. Stock quantity was not changed.');await refreshRemnants();}
+ catch(err){msg('remnantMsg',err.message,false);}
+});
 $('cuttingForm').addEventListener('submit',async e=>{
  e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f)),id=x.orderId;delete x.orderId;
  x.materialId=Number(x.materialId);x.inputQuantity=Number(x.inputQuantity);x.usableQuantity=Number(x.usableQuantity);
