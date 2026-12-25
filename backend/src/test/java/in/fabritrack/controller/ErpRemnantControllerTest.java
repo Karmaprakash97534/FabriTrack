@@ -82,4 +82,31 @@ class ErpRemnantControllerTest {
         verify(movements,never()).save(any());
     }
 
+
+    @Test void fullyConsumesRemnantAndMarksItConsumed() {
+        ErpRemnant row=new ErpRemnant(); row.id=4L; row.materialId=12L; row.quantity=new BigDecimal("500.000"); row.status="AVAILABLE";
+        ErpProductionOrder order=new ErpProductionOrder(); order.id=23L; order.orderNumber="FT-23"; order.businessUnit="ALUMINIUM"; order.status="PLANNED";
+        when(remnants.findByIdForUpdate(4L)).thenReturn(Optional.of(row));
+        when(orders.findByIdForUpdate(23L)).thenReturn(Optional.of(order));
+        when(remnants.save(any(ErpRemnant.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(movements.save(any(ErpRemnantMovement.class))).thenAnswer(inv -> inv.getArgument(0));
+        var req=new ErpRemnantController.ConsumeRequest(); req.productionOrderId=23L; req.quantity=new BigDecimal("500.000");
+        ErpRemnantMovement result=controller.consume(4L,req);
+        assertEquals(BigDecimal.ZERO.setScale(3),row.quantity);
+        assertEquals("CONSUMED",row.status);
+        assertEquals(BigDecimal.ZERO.setScale(3),result.balanceAfter);
+        verify(movements).save(any(ErpRemnantMovement.class));
+    }
+
+    @Test void rejectsConsumptionForDifferentBusinessUnit() {
+        ErpRemnant row=new ErpRemnant(); row.id=5L; row.materialId=12L; row.quantity=new BigDecimal("100.000"); row.status="AVAILABLE";
+        ErpProductionOrder order=new ErpProductionOrder(); order.id=24L; order.orderNumber="FT-24"; order.businessUnit="FURNITURE"; order.status="IN_PROGRESS";
+        when(remnants.findByIdForUpdate(5L)).thenReturn(Optional.of(row));
+        when(orders.findByIdForUpdate(24L)).thenReturn(Optional.of(order));
+        var req=new ErpRemnantController.ConsumeRequest(); req.productionOrderId=24L; req.quantity=new BigDecimal("10.000");
+        assertThrows(ResponseStatusException.class,() -> controller.consume(5L,req));
+        assertEquals(new BigDecimal("100.000"),row.quantity);
+        verify(remnants,never()).save(any());
+        verify(movements,never()).save(any());
+    }
 }
