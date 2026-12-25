@@ -42,7 +42,9 @@ test('private customer API endpoints reject anonymous requests', async ({ reques
     '/api/customer/projects',
     '/api/customer/quotations',
     '/api/customer/payments',
-    '/api/customer/feedback'
+    '/api/customer/feedback',
+    '/api/customer/projects/0/updates',
+    '/api/customer/quotations/0/pdf'
   ];
 
   for (const endpoint of privateEndpoints) {
