@@ -292,7 +292,8 @@ public class CustomerPortalController {
         if(!"COMPLETED".equalsIgnoreCase(project.status)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is available after project completion");
         if(feedback.existsByCustomerIdAndProjectId(customer.id,projectId))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Feedback already submitted for this project");
-        String comments=String.valueOf(body.getOrDefault("comments","")).trim();
+        Object commentsValue = body.get("comments");
+        String comments = commentsValue == null ? "" : commentsValue.toString().trim();
         if(comments.length()>1500) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is too long");
         CustomerFeedback item=new CustomerFeedback(); item.customerId=customer.id; item.projectId=projectId;
         item.rating=rating; item.comments=comments;
