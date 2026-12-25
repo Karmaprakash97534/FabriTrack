@@ -46,8 +46,11 @@ async function decideQuotation(quotationId,decision,button,article){
  feedback.textContent='Submitting your decision…';
  try{
   await api('/api/customer/quotations/'+quotationId+'/decision',{method:'POST',body:JSON.stringify({decision})});
-  feedback.textContent='Quotation '+decision.toLowerCase()+' successfully.';
+  feedback.textContent=decision==='APPROVED'
+   ? 'Quotation approved. Your project has been added to My projects.'
+   : 'Quotation rejected successfully.';
   await loadQuotations();
+  if(decision==='APPROVED') await loadProjects();
  }catch(error){
   feedback.textContent=error.message||'Your decision could not be saved. Please refresh and try again.';
   feedback.classList.add('customer-error');
