@@ -181,4 +181,28 @@ class CustomerPortalControllerValidationTest {
         verify(feedback, never()).save(any());
     }
 
+    @Test
+    void feedbackTreatsNullCommentsAsEmptyText() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        in.fabritrack.model.Project project = new in.fabritrack.model.Project();
+        project.id = 10L;
+        project.customerId = 7L;
+        project.status = "COMPLETED";
+        when(projects.findById(10L)).thenReturn(java.util.Optional.of(project));
+        when(feedback.existsByCustomerIdAndProjectId(7L, 10L)).thenReturn(false);
+        when(feedback.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("projectId", 10);
+        body.put("rating", 5);
+        body.put("comments", null);
+
+        in.fabritrack.model.CustomerFeedback saved = controller.submitFeedback(body, session);
+
+        assertEquals("", saved.comments);
+        verify(feedback).save(any());
+    }
+
 }
