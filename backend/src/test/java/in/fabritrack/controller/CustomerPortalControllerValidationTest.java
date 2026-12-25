@@ -133,6 +133,24 @@ class CustomerPortalControllerValidationTest {
     }
 
     @Test
+    void enquiryCreationTrimsWorkTypeBeforeSaving() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        customer.fullName = "Test Customer";
+        customer.phone = "9876543210";
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        when(enquiries.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        in.fabritrack.model.Enquiry input = new in.fabritrack.model.Enquiry();
+        input.workType = "  Fabrication  ";
+        in.fabritrack.model.Enquiry saved = controller.createEnquiry(input, session);
+
+        assertEquals("Fabrication", saved.workType);
+        verify(enquiries).save(any());
+    }
+
+    @Test
     void feedbackSubmissionRejectsNullBodyAsBadRequest() {
         when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
         in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
