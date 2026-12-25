@@ -120,7 +120,7 @@ class CustomerPortalControllerValidationTest {
                 () -> controller.submitFeedback(Map.of("projectId", 12, "rating", 4.8), session));
 
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
-        verify(projects, never()).findById(any());
+        verify(projects, never()).findByIdForUpdate(any());
         verify(feedback, never()).save(any());
     }
 
@@ -134,7 +134,7 @@ class CustomerPortalControllerValidationTest {
         project.status = "COMPLETED";
         when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
         when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
-        when(projects.findById(12L)).thenReturn(java.util.Optional.of(project));
+        when(projects.findByIdForUpdate(12L)).thenReturn(java.util.Optional.of(project));
         when(feedback.existsByCustomerIdAndProjectId(7L, 12L)).thenReturn(false);
 
         controller.submitFeedback(new java.util.HashMap<>() {{
