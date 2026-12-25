@@ -1,5 +1,6 @@
 import hmac
 import os
+from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -241,4 +242,83 @@ def analyze_quality_risk(payload: QualityRiskRequest) -> dict:
         "risk_level": risk_level,
         "recommended_actions": actions,
         "note": "Rule-based quality decision support only; verify defects physically. No QC or inventory records are changed.",
+    }
+
+
+class ProductionPlanOrder(BaseModel):
+    order_id: int = Field(ge=1)
+    order_number: str = Field(min_length=1, max_length=40)
+    product_name: str = Field(min_length=1, max_length=160)
+    due_date: date
+    estimated_hours: Decimal = Field(gt=0, le=Decimal("10000"), max_digits=8, decimal_places=2)
+    priority: int = Field(ge=1, le=5, default=3)
+
+
+class ProductionPlanRequest(BaseModel):
+    planning_date: date
+    daily_capacity_hours: Decimal = Field(gt=0, le=Decimal("24"), max_digits=5, decimal_places=2)
+    orders: list[ProductionPlanOrder] = Field(min_length=1, max_length=200)
+
+
+@app.post(
+    "/internal/production-plan",
+    tags=["decision-support"],
+    dependencies=[Depends(verify_service_token)],
+)
+def create_production_plan(payload: ProductionPlanRequest) -> dict:
+    """Create a deterministic capacity-aware schedule; never changes ERP orders."""
+    ids = [order.order_id for order in payload.orders]
+    if len(ids) != len(set(ids)):
+        raise HTTPException(status_code=422, detail="Production order IDs must be unique")
+
+    # Earliest due date first; priority breaks ties, then shorter jobs.
+    ordered = sorted(
+        payload.orders,
+        key=lambda order: (order.due_date, -order.priority, order.estimated_hours, order.order_id),
+    )
+    capacity = payload.daily_capacity_hours
+    daily_loads: list[Decimal] = []
+    results = []
+
+    for order in ordered:
+        remaining = order.estimated_hours
+        start_day = len(daily_loads) + 1 if not daily_loads or daily_loads[-1] >= capacity else len(daily_loads)
+        while remaining > 0:
+            if not daily_loads or daily_loads[-1] >= capacity:
+                daily_loads.append(Decimal("0"))
+            available = capacity - daily_loads[-1]
+            allocated = min(remaining, available)
+            daily_loads[-1] += allocated
+            remaining -= allocated
+        finish_day = len(daily_loads)
+        finish_date = payload.planning_date.fromordinal(payload.planning_date.toordinal() + finish_day - 1)
+        days_until_due = (order.due_date - payload.planning_date).days
+        late_days = max(0, finish_day - 1 - days_until_due)
+        results.append({
+            "order_id": order.order_id,
+            "order_number": order.order_number.strip(),
+            "product_name": order.product_name.strip(),
+            "due_date": order.due_date.isoformat(),
+            "priority": order.priority,
+            "estimated_hours": str(order.estimated_hours),
+            "start_day": start_day,
+            "finish_day": finish_day,
+            "planned_finish_date": finish_date.isoformat(),
+            "schedule_status": "AT_RISK" if late_days > 0 else "ON_TRACK",
+            "late_by_days": late_days,
+        })
+
+    utilization = [
+        str((load / capacity * Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        for load in daily_loads
+    ]
+    return {
+        "algorithm": "earliest-due-date-priority-capacity",
+        "order_count": len(results),
+        "planning_date": payload.planning_date.isoformat(),
+        "daily_capacity_hours": str(capacity),
+        "days_required": len(daily_loads),
+        "daily_utilization_pct": utilization,
+        "schedule": results,
+        "note": "Rule-based planning suggestion only. Confirm machine, material, labour and shift availability before releasing jobs. No ERP orders are changed.",
     }

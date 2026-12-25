@@ -195,3 +195,56 @@ def test_quality_risk_handles_zero_defects_without_mutation(monkeypatch) -> None
     assert data["risk_score"] == "0.00"
     assert data["trend"] == "INSUFFICIENT_HISTORY"
     assert data["rejected_quantity"] == "0"
+
+
+def test_production_plan_orders_by_due_date_and_respects_daily_capacity(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {
+        "planning_date": "2026-12-25",
+        "daily_capacity_hours": "8",
+        "orders": [
+            {"order_id": 11, "order_number": "PO-11", "product_name": "Cabinet",
+             "due_date": "2026-12-28", "estimated_hours": "6", "priority": 5},
+            {"order_id": 12, "order_number": "PO-12", "product_name": "Steel frame",
+             "due_date": "2026-12-26", "estimated_hours": "10", "priority": 3}
+        ]
+    }
+    response = client.post("/internal/production-plan", json=payload, headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["algorithm"] == "earliest-due-date-priority-capacity"
+    assert data["schedule"][0]["order_id"] == 12
+    assert data["schedule"][0]["finish_day"] == 2
+    assert data["schedule"][0]["schedule_status"] == "ON_TRACK"
+    assert data["schedule"][1]["order_id"] == 11
+    assert data["days_required"] == 2
+    assert data["daily_utilization_pct"] == ["100.00", "100.00"]
+    assert "No ERP orders are changed" in data["note"]
+
+
+def test_production_plan_marks_late_orders_and_rejects_duplicate_ids(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {
+        "planning_date": "2026-12-25",
+        "daily_capacity_hours": "4",
+        "orders": [
+            {"order_id": 1, "order_number": "P-1", "product_name": "Desk",
+             "due_date": "2026-12-25", "estimated_hours": "8", "priority": 3}
+        ]
+    }
+    response = client.post("/internal/production-plan", json=payload, headers=headers)
+    assert response.status_code == 200
+    assert response.json()["schedule"][0]["schedule_status"] == "AT_RISK"
+    assert response.json()["schedule"][0]["late_by_days"] == 1
+    payload["orders"].append(payload["orders"][0])
+    assert client.post("/internal/production-plan", json=payload, headers=headers).status_code == 422
+
+
+def test_production_plan_requires_auth_and_valid_capacity(monkeypatch) -> None:
+    auth(monkeypatch)
+    payload = {"planning_date": "2026-12-25", "daily_capacity_hours": "0",
+               "orders": [{"order_id": 1, "order_number": "P-1", "product_name": "Desk",
+                           "due_date": "2026-12-26", "estimated_hours": "2"}]}
+    assert client.post("/internal/production-plan", json=payload).status_code == 401
+    assert client.post("/internal/production-plan", json=payload,
+                       headers={"X-Service-Token": "test-secret"}).status_code == 422
