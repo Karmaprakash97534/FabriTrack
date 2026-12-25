@@ -1,25 +1,33 @@
 package in.fabritrack.security;
 
 import java.util.List;
+import java.util.UUID;
+
+import in.fabritrack.model.Customer;
+import in.fabritrack.model.Project;
+import in.fabritrack.model.Quotation;
+import in.fabritrack.repo.CustomerRepository;
+import in.fabritrack.repo.ProjectRepository;
+import in.fabritrack.repo.QuotationRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Exercises the real Spring Security filter chain using an isolated in-memory
- * H2 database. No production credentials or customer records are used.
- */
+/** Real filter-chain and customer ownership checks with synthetic H2 fixtures. */
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.MOCK,
     properties = {
@@ -35,8 +43,47 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class SecurityAuthorizationIntegrationTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
+    @Autowired private CustomerRepository customers;
+    @Autowired private QuotationRepository quotations;
+    @Autowired private ProjectRepository projects;
+
+    private Customer customerA;
+    private Quotation customerBQuotation;
+    private Project customerBProject;
+
+    @BeforeEach
+    void createSyntheticCustomerFixtures() {
+        String unique = UUID.randomUUID().toString();
+        customerA = new Customer();
+        customerA.fullName = "QA Customer A";
+        customerA.email = "qa-a-" + unique + "@example.test";
+        customerA.phone = "9000000001";
+        customerA.passwordHash = "not-used-in-session-test";
+        customerA = customers.save(customerA);
+
+        Customer customerB = new Customer();
+        customerB.fullName = "QA Customer B";
+        customerB.email = "qa-b-" + unique + "@example.test";
+        customerB.phone = "9000000002";
+        customerB.passwordHash = "not-used-in-session-test";
+        customerB = customers.save(customerB);
+
+        customerBQuotation = new Quotation();
+        customerBQuotation.customerId = customerB.id;
+        customerBQuotation.customerName = customerB.fullName;
+        customerBQuotation.workDescription = "Synthetic QA quotation";
+        customerBQuotation.status = "SENT";
+        customerBQuotation = quotations.save(customerBQuotation);
+
+        customerBProject = new Project();
+        customerBProject.customerId = customerB.id;
+        customerBProject.projectName = "Synthetic QA project";
+        customerBProject.customerName = customerB.fullName;
+        customerBProject.workType = "QA fixture";
+        customerBProject.status = "PLANNING";
+        customerBProject = projects.save(customerBProject);
+    }
 
     @Test
     void anonymousVisitorIsRedirectedFromAdminApiToLoginPage() throws Exception {
@@ -77,5 +124,29 @@ class SecurityAuthorizationIntegrationTest {
     void stateChangingCustomerRequestRequiresCsrfToken() throws Exception {
         mockMvc.perform(post("/api/customer/logout"))
             .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void customerCannotDecideAnotherCustomersQuotation() throws Exception {
+        mockMvc.perform(post("/api/customer/quotations/" + customerBQuotation.id + "/decision")
+                .sessionAttr("FABRITRACK_CUSTOMER_ID", customerA.id)
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"decision\":\"APPROVED\"}"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void customerCannotDownloadAnotherCustomersQuotationPdf() throws Exception {
+        mockMvc.perform(get("/api/customer/quotations/" + customerBQuotation.id + "/pdf")
+                .sessionAttr("FABRITRACK_CUSTOMER_ID", customerA.id))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void customerCannotReadAnotherCustomersProjectUpdates() throws Exception {
+        mockMvc.perform(get("/api/customer/projects/" + customerBProject.id + "/updates")
+                .sessionAttr("FABRITRACK_CUSTOMER_ID", customerA.id))
+            .andExpect(status().isNotFound());
     }
 }
