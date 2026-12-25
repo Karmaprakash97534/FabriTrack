@@ -240,4 +240,37 @@ class SecurityAuthorizationIntegrationTest {
         finally { users.delete(disabled); }
     }
 
+
+    @Test
+    @WithMockUser(username = "production-manager", roles = "PRODUCTION_MANAGER")
+    void productionManagerCanReachAiProductionPlannerEndpoint() throws Exception {
+        mvc.perform(post("/api/erp/ai/production-plan")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void adminCanReachAiProductionPlannerEndpoint() throws Exception {
+        mvc.perform(post("/api/erp/ai/production-plan")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(username = "accountant", roles = "ACCOUNTANT")
+    void accountantCannotRunAiProductionPlanner() throws Exception {
+        mvc.perform(post("/api/erp/ai/production-plan")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "storekeeper", roles = "STOREKEEPER")
+    void storekeeperCannotRunAiProductionPlanner() throws Exception {
+        mvc.perform(post("/api/erp/ai/production-plan")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isForbidden());
+    }
+
 }
