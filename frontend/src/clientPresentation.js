@@ -37,8 +37,8 @@ export async function downloadClientPresentation() {
   s.background = { color: C.navy };
   s.addShape('rect', { x: 8.7, y: 0, w: 4.63, h: 7.5, fill: { color: C.ink }, line: { color: C.ink } });
   s.addText('FABRITRACK', { x: 0.8, y: 0.75, w: 3.2, h: 0.4, fontSize: 15, bold: true, color: C.gold, margin: 0 });
-  s.addText('Fabrication work,\\norganised from enquiry\\nto delivery.', { x: 0.8, y: 1.8, w: 7.4, h: 2.25, fontFace: 'Aptos Display', fontSize: 34, bold: true, color: C.white, margin: 0 });
-  s.addText('A connected digital workspace for customer enquiries,\\nquotations, project coordination and workshop partnerships.', { x: 0.85, y: 4.45, w: 7.1, h: 0.9, fontSize: 15, color: 'CDD7E4', margin: 0 });
+  s.addText('Fabrication work,\norganised from enquiry\nto delivery.', { x: 0.8, y: 1.8, w: 7.4, h: 2.25, fontFace: 'Aptos Display', fontSize: 34, bold: true, color: C.white, margin: 0 });
+  s.addText('A connected digital workspace for customer enquiries,\nquotations, project coordination and workshop partnerships.', { x: 0.85, y: 4.45, w: 7.1, h: 0.9, fontSize: 15, color: 'CDD7E4', margin: 0 });
   s.addText('CLIENT OVERVIEW  |  DECEMBER 2026', { x: 0.85, y: 6.75, w: 5.4, h: 0.3, fontSize: 9, bold: true, color: C.gold, margin: 0 });
   [['01','ENQUIRY'],['02','ESTIMATE'],['03','PROJECT'],['04','DELIVERY']].forEach(([n,t],i) => {
     const y=1.45+i*1.22; s.addShape('ellipse',{x:9.25,y,w:0.62,h:0.62,fill:{color:C.gold},line:{color:C.gold}});
@@ -112,8 +112,8 @@ export async function downloadClientPresentation() {
 
   s=pptx.addSlide();s.background={color:C.navy};
   s.addText('LET’S BUILD A CLEARER WORKFLOW',{x:.85,y:.9,w:6.5,h:.35,fontSize:11,bold:true,color:C.gold,margin:0});
-  s.addText('Bring your fabrication\\noperations together.',{x:.85,y:1.65,w:8.3,h:1.55,fontFace:'Aptos Display',fontSize:34,bold:true,color:C.white,margin:0});
-  s.addText('Next step: a guided product demo and a discovery discussion\\nbased on your workshop’s real process.',{x:.9,y:3.75,w:8.4,h:.85,fontSize:15,color:'CDD7E4',margin:0});
+  s.addText('Bring your fabrication\noperations together.',{x:.85,y:1.65,w:8.3,h:1.55,fontFace:'Aptos Display',fontSize:34,bold:true,color:C.white,margin:0});
+  s.addText('Next step: a guided product demo and a discovery discussion\nbased on your workshop’s real process.',{x:.9,y:3.75,w:8.4,h:.85,fontSize:15,color:'CDD7E4',margin:0});
   s.addText('FabriTrack',{x:.9,y:5.75,w:3,h:.45,fontSize:22,bold:true,color:C.gold,margin:0});
   s.addText('Live website: https://fabritrack-jabu.onrender.com',{x:.9,y:6.35,w:7.8,h:.35,fontSize:10,color:C.white,margin:0});
   s.addText('Thank you',{x:9.5,y:5.9,w:2.4,h:.55,fontSize:21,bold:true,color:C.white,align:'right',margin:0});
