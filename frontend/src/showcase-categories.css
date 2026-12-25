@@ -55,3 +55,13 @@
   .showcase-card, .showcase-card img { animation: none !important; }
   .showcase-card img { transform: none; }
 }
+
+
+/* Ensure hover zoom takes over from the continuous image-drift animation. */
+.showcase-card:hover img {
+  animation: none;
+  transform: scale(1.09);
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-card:hover img { transform: none; }
+}
