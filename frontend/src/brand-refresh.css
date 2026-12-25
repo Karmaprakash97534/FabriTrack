@@ -111,3 +111,20 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Client presentation download panel */
+.client-presentation-section{padding:82px max(8vw,28px);display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center;background:#fff}
+.client-presentation-copy h2{font:800 clamp(32px,4vw,48px)/1.12 Manrope,sans-serif;letter-spacing:-1.8px;color:#15243b;margin:0 0 17px}
+.client-presentation-copy h2 em{font-style:normal;color:#bd8127}
+.client-presentation-copy>p:not(.eyebrow){font-size:14px;line-height:1.9;color:#718096;max-width:520px}
+.client-presentation-copy>small{display:block;color:#7b8796;font-size:11px;line-height:1.7;max-width:520px}
+.client-presentation-download{padding:30px;background:#f5f7fa;border:1px solid #e3e9f0;border-radius:10px;display:grid;grid-template-columns:58px 1fr;gap:16px;align-items:center}
+.presentation-file-mark{width:58px;height:66px;border-radius:8px;background:#14243d;color:#f3b14a;display:grid;place-items:center;font:800 16px Manrope;box-shadow:0 8px 18px #17294318}
+.client-presentation-download>div:nth-child(2){display:grid;gap:6px}
+.client-presentation-download strong{font:800 15px Manrope;color:#172943}
+.client-presentation-download span{font-size:11px;color:#718096}
+.client-presentation-download button{grid-column:1/-1;justify-self:start;min-width:220px;border:0;cursor:pointer}
+.client-presentation-download button:disabled{opacity:.65;cursor:wait}
+.client-presentation-download>p{grid-column:1/-1;margin:0;color:#718096;font-size:11px;min-height:18px}
+@media(max-width:760px){.client-presentation-section{grid-template-columns:1fr;gap:25px;padding:65px 22px}.client-presentation-download{padding:22px}}
