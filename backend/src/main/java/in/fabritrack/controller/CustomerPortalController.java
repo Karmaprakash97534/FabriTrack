@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -123,10 +124,11 @@ public class CustomerPortalController {
     }
 
     @PostMapping("/quotations/{id}/decision")
+    @Transactional
     public Quotation decideOnQuotation(@PathVariable Long id, @RequestBody Map<String,String> body,
             HttpSession session) {
         Customer customer = currentCustomer(session);
-        Quotation quotation = quotations.findById(id).orElseThrow(
+        Quotation quotation = quotations.findByIdForUpdate(id).orElseThrow(
             () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found"));
         if (!Objects.equals(quotation.customerId, customer.id))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found");
