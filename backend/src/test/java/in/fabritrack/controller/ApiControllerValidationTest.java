@@ -54,6 +54,38 @@ class ApiControllerValidationTest {
     }
 
     @Test
+    void enquiryUpdateRejectsUnknownStatusAndNormalizesValidStatus() {
+        EnquiryRepository enquiries = mock(EnquiryRepository.class);
+        ApiController controller = new ApiController(
+                enquiries, mock(WorkerRepository.class), mock(ProjectRepository.class),
+                mock(QuotationRepository.class), mock(CustomerRepository.class),
+                mock(ProjectUpdateRepository.class), mock(PaymentRepository.class));
+        Enquiry existing = new Enquiry();
+        existing.id = 2L;
+        when(enquiries.findById(2L)).thenReturn(Optional.of(existing));
+        when(enquiries.save(any(Enquiry.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Enquiry invalid = new Enquiry();
+        invalid.customerName = "Test Customer";
+        invalid.phone = "9876543210";
+        invalid.workType = "Industrial Shed";
+        invalid.status = "HACKED";
+        ResponseStatusException error = assertThrows(
+                ResponseStatusException.class, () -> controller.updateEnquiry(2L, invalid));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(enquiries, never()).save(any(Enquiry.class));
+
+        Enquiry valid = new Enquiry();
+        valid.customerName = "Test Customer";
+        valid.phone = "9876543210";
+        valid.workType = "Industrial Shed";
+        valid.status = " contacted ";
+        Enquiry saved = controller.updateEnquiry(2L, valid);
+        assertEquals("CONTACTED", saved.status);
+        verify(enquiries).save(existing);
+    }
+
+    @Test
     void enquiryUpdateRejectsOversizedFieldsAndQuantity() {
         EnquiryRepository enquiries = mock(EnquiryRepository.class);
         ApiController controller = new ApiController(
