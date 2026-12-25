@@ -1,19 +1,24 @@
 package in.fabritrack.security;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.web.servlet.MockMvc;\nimport org.springframework.security.authentication.UsernamePasswordAuthenticationToken;\nimport org.springframework.security.core.authority.SimpleGrantedAuthority;\nimport org.springframework.security.core.context.SecurityContext;\nimport org.springframework.security.core.context.SecurityContextImpl;\nimport java.util.List;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextImpl;
+import org.springframework.test.web.servlet.MockMvc;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;\nimport static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Exercises the real Spring Security filter chain using the isolated in-memory
- * H2 database configured by application.properties. No production credentials
- * or customer records are used.
+ * Exercises the real Spring Security filter chain using an isolated in-memory
+ * H2 database. No production credentials or customer records are used.
  */
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.MOCK,
@@ -56,5 +61,21 @@ class SecurityAuthorizationIntegrationTest {
     void anonymousVisitorCannotReadCustomerQuotations() throws Exception {
         mockMvc.perform(get("/api/customer/quotations"))
             .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void authenticatedAdminCanReadAdminApi() throws Exception {
+        SecurityContext context = new SecurityContextImpl(
+            new UsernamePasswordAuthenticationToken(
+                "qa-admin", "not-used", List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+        mockMvc.perform(get("/api/customers")
+                .sessionAttr("SPRING_SECURITY_CONTEXT", context))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void stateChangingCustomerRequestRequiresCsrfToken() throws Exception {
+        mockMvc.perform(post("/api/customer/logout"))
+            .andExpect(status().isForbidden());
     }
 }
