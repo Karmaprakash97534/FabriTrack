@@ -143,7 +143,7 @@ function App() {
           <p className="eyebrow eyebrow-light"><i /> FABRICATION WORK, BETTER ORGANISED</p>
           <h1>Build with precision.<br /><em>Move work forward.</em></h1>
           <p className="hero-lead">From custom metal fabrication to industrial projects, bring your requirements together with a clear enquiry, transparent quotation and organised project tracking.</p>
-          <div className="hero-actions"><a className="button button-gold" href="#enquiry">Start your enquiry <span>→</span></a><a className="quiet-link" href={"https://wa.me/?text=" + encodeURIComponent("Hello FabriTrack, I would like to discuss a fabrication requirement. " + window.location.origin)} target="_blank" rel="noreferrer">Chat on WhatsApp ↗</a><a className="quiet-link" href="#services">Explore services ↓</a></div>
+          <div className="hero-actions"><a className="button button-gold" href="#enquiry">Start your enquiry <span>→</span></a><a className="quiet-link" href={"https://wa.me/916232087158?text=" + encodeURIComponent("Hello FabriTrack, I would like to discuss a fabrication requirement. " + window.location.origin)} target="_blank" rel="noreferrer">Chat on WhatsApp ↗</a><a className="quiet-link" href="#services">Explore services ↓</a></div>
           <div className="proof"><span>✓</span><div><strong>One connected workflow</strong><small>Enquiry · Estimation · Project updates · Delivery</small></div></div>
         </div>
         <div className="hero-art">
