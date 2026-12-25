@@ -6,7 +6,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;\nimport static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -37,7 +37,7 @@ class SecurityAuthorizationIntegrationTest {
     void anonymousVisitorIsRedirectedFromAdminApiToLoginPage() throws Exception {
         mockMvc.perform(get("/api/customers"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/login.html"));
+            .andExpect(redirectedUrl("http://localhost/login.html"));
     }
 
     @Test
