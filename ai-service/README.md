@@ -62,3 +62,12 @@ The service has no ERP database connection and does not perform business transac
 - Supports up to 500 cut lines and 2,000 individual pieces per request.
 - This is a deterministic heuristic, not a guarantee of a globally optimal plan. Confirm machine limits, tolerances, grain direction and remnant reuse before cutting.
 - The endpoint is authenticated with the same `X-Service-Token` as the other private AI endpoints. It does not access or mutate ERP data.
+
+
+## AI quality-risk assessment (rule-based)
+
+- `POST /internal/quality-risk` accepts a product code and 1–100 inspection batch summaries.
+- Validates positive inspected quantities and rejects any batch where rejected quantity exceeds inspected quantity.
+- Returns aggregate rejection rate, recent-vs-previous trend, a transparent risk score/level, and suggested review actions.
+- Requires `X-Service-Token`; does not write QC records, quarantine stock, or change production status.
+- This is a rule-based screening aid, not a trained model or a substitute for physical inspection. Use only representative, correctly ordered batch history.

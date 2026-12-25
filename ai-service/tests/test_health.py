@@ -146,3 +146,52 @@ def test_cutting_plan_rejects_unknown_measurement_unit(monkeypatch) -> None:
                "cuts": [{"length": "1000", "quantity": 1}]}
     response = client.post("/internal/cutting-plan", json=payload, headers=headers)
     assert response.status_code == 422
+
+
+
+def test_quality_risk_scores_rejection_and_worsening_trend(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {"product_code": "STEEL-GATE-01", "samples": [
+        {"batch_reference": "B-001", "inspected_quantity": "100", "rejected_quantity": "2"},
+        {"batch_reference": "B-002", "inspected_quantity": "100", "rejected_quantity": "8"}
+    ]}
+    response = client.post("/internal/quality-risk", json=payload, headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["product_code"] == "STEEL-GATE-01"
+    assert data["rejection_rate_pct"] == "5.00"
+    assert data["trend"] == "WORSENING"
+    assert data["risk_score"] == "35.00"
+    assert data["risk_level"] == "HIGH"
+    assert len(data["recommended_actions"]) == 2
+
+
+def test_quality_risk_requires_service_authentication(monkeypatch) -> None:
+    auth(monkeypatch)
+    payload = {"product_code": "PANEL-01", "samples": [
+        {"batch_reference": "B-001", "inspected_quantity": "10", "rejected_quantity": "0"}
+    ]}
+    assert client.post("/internal/quality-risk", json=payload).status_code == 401
+
+
+def test_quality_risk_rejects_invalid_rejected_quantity(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {"product_code": "PANEL-01", "samples": [
+        {"batch_reference": "B-001", "inspected_quantity": "5", "rejected_quantity": "6"}
+    ]}
+    response = client.post("/internal/quality-risk", json=payload, headers=headers)
+    assert response.status_code == 422
+
+
+def test_quality_risk_handles_zero_defects_without_mutation(monkeypatch) -> None:
+    headers = auth(monkeypatch)
+    payload = {"product_code": "AL-FRAME-02", "samples": [
+        {"batch_reference": "B-010", "inspected_quantity": "20", "rejected_quantity": "0"}
+    ]}
+    response = client.post("/internal/quality-risk", json=payload, headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["risk_level"] == "LOW"
+    assert data["risk_score"] == "0.00"
+    assert data["trend"] == "INSUFFICIENT_HISTORY"
+    assert data["rejected_quantity"] == "0"

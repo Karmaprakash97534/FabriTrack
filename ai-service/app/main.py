@@ -174,3 +174,71 @@ def analyze_stock_risk(payload: StockRiskRequest) -> StockRiskResponse:
         results=results,
         note="Rule-based decision support only. Review suggestions before creating a purchase order.",
     )
+
+
+class QualitySample(BaseModel):
+    batch_reference: str = Field(min_length=1, max_length=80)
+    inspected_quantity: Decimal = Field(gt=0, max_digits=14, decimal_places=3)
+    rejected_quantity: Decimal = Field(ge=0, max_digits=14, decimal_places=3)
+
+
+class QualityRiskRequest(BaseModel):
+    product_code: str = Field(min_length=1, max_length=50)
+    samples: list[QualitySample] = Field(min_length=1, max_length=100)
+
+
+@app.post(
+    "/internal/quality-risk",
+    tags=["decision-support"],
+    dependencies=[Depends(verify_service_token)],
+)
+def analyze_quality_risk(payload: QualityRiskRequest) -> dict:
+    """Score supplied inspection history; this is transparent rule-based guidance, not an ML diagnosis."""
+    total_inspected = sum((sample.inspected_quantity for sample in payload.samples), Decimal("0"))
+    total_rejected = sum((sample.rejected_quantity for sample in payload.samples), Decimal("0"))
+    if any(sample.rejected_quantity > sample.inspected_quantity for sample in payload.samples):
+        raise HTTPException(status_code=422, detail="Rejected quantity cannot exceed inspected quantity")
+
+    rejection_rate = (total_rejected / total_inspected) * Decimal("100")
+    sample_rates = [
+        (sample.rejected_quantity / sample.inspected_quantity) * Decimal("100")
+        for sample in payload.samples
+    ]
+    trend = "INSUFFICIENT_HISTORY"
+    trend_delta = Decimal("0")
+    if len(sample_rates) >= 2:
+        midpoint = len(sample_rates) // 2
+        previous = sample_rates[:midpoint]
+        recent = sample_rates[midpoint:]
+        previous_avg = sum(previous, Decimal("0")) / len(previous)
+        recent_avg = sum(recent, Decimal("0")) / len(recent)
+        trend_delta = recent_avg - previous_avg
+        trend = "WORSENING" if trend_delta > Decimal("1") else (
+            "IMPROVING" if trend_delta < Decimal("-1") else "STABLE"
+        )
+
+    score = min(Decimal("100"), rejection_rate * Decimal("5"))
+    if trend == "WORSENING":
+        score = min(Decimal("100"), score + Decimal("10"))
+    score = score.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    risk_level = "HIGH" if score >= 25 else ("MEDIUM" if score >= 10 else "LOW")
+    actions = []
+    if rejection_rate > 0:
+        actions.append("Review defect codes and isolate affected batches before release.")
+    if trend == "WORSENING":
+        actions.append("Escalate the recent deterioration to the quality supervisor.")
+    if not actions:
+        actions.append("Continue routine sampling and verify the next inspection batch.")
+    return {
+        "product_code": payload.product_code.strip(),
+        "batch_count": len(payload.samples),
+        "inspected_quantity": str(total_inspected),
+        "rejected_quantity": str(total_rejected),
+        "rejection_rate_pct": str(rejection_rate.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)),
+        "trend": trend,
+        "trend_delta_percentage_points": str(trend_delta.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)),
+        "risk_score": str(score),
+        "risk_level": risk_level,
+        "recommended_actions": actions,
+        "note": "Rule-based quality decision support only; verify defects physically. No QC or inventory records are changed.",
+    }
