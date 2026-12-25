@@ -170,6 +170,29 @@ class CustomerDocumentControllerTest {
     }
 
     @Test
+    void customerCannotDownloadAnotherCustomersDocument() {
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.empty());
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createDownloadUrl(9L, 7L, session));
+
+        assertEquals(404, error.getStatusCode().value());
+        verify(presigner, never()).presignGetObject(any(software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest.class));
+    }
+
+    @Test
+    void customerCannotDownloadUnverifiedDocument() {
+        ProjectDocument doc = pendingDocument();
+        when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createDownloadUrl(9L, 7L, session));
+
+        assertEquals(404, error.getStatusCode().value());
+        verify(presigner, never()).presignGetObject(any(software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest.class));
+    }
+
+    @Test
     void customerCannotAccessAnotherCustomersProject() {
         Project otherProject = new Project();
         otherProject.id = 9L;
