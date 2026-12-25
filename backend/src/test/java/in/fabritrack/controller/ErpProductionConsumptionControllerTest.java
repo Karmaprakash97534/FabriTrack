@@ -87,6 +87,36 @@ class ErpProductionConsumptionControllerTest {
         assertThrows(ResponseStatusException.class,()->controller.issue(4L,request));
         verify(movements,never()).save(any());
     }
+    @Test void rejectsAnOverlongIdempotencyRequestId() {
+        var request=new ErpProductionConsumptionController.IssueRequest();
+        request.requestId="x".repeat(101); request.productCode="TABLE-01";
+        request.materialId=9L; request.quantity=new BigDecimal("1.000");
+        ResponseStatusException error=assertThrows(ResponseStatusException.class,()->controller.issue(4L,request));
+        assertEquals(org.springframework.http.HttpStatus.BAD_REQUEST,error.getStatusCode());
+        verify(bom,never()).findByProductCodeIgnoreCaseOrderByIdAsc(anyString());
+    }
+
+    @Test void rejectsReusingAnIdempotencyKeyForDifferentQuantity() {
+        ErpProductionOrder order=new ErpProductionOrder(); order.id=4L; order.orderNumber="FT-12345678";
+        order.productName="Dining Table"; order.quantity=new BigDecimal("2"); order.status="IN_PROGRESS";
+        ErpBomLine line=new ErpBomLine(); line.productName="Dining Table"; line.materialId=9L;
+        line.quantityPerUnit=new BigDecimal("3.000"); line.unit="PCS";
+        ErpMaterial material=new ErpMaterial(); material.id=9L; material.sku="WOOD-01";
+        material.unit="PCS"; material.active=true;
+        ErpStockMovement previous=new ErpStockMovement(); previous.id=77L; previous.materialId=9L;
+        previous.reference="PROD:FT-12345678:9"; previous.movementType="PRODUCTION_ISSUE";
+        previous.quantityDelta=new BigDecimal("-1.000");
+        when(orders.findByIdForUpdate(4L)).thenReturn(Optional.of(order));
+        when(bom.findByProductCodeIgnoreCaseOrderByIdAsc("TABLE-01")).thenReturn(List.of(line));
+        when(materials.findByIdForUpdate(9L)).thenReturn(Optional.of(material));
+        when(movements.findByIdempotencyKey(anyString())).thenReturn(Optional.of(previous));
+        var request=new ErpProductionConsumptionController.IssueRequest(); request.requestId="retry-01";
+        request.productCode="TABLE-01"; request.materialId=9L; request.quantity=new BigDecimal("2.000");
+        ResponseStatusException error=assertThrows(ResponseStatusException.class,()->controller.issue(4L,request));
+        assertEquals(org.springframework.http.HttpStatus.CONFLICT,error.getStatusCode());
+        verify(movements,never()).save(any());
+    }
+
     @Test void replaysSameMaterialIssueRequestWithoutCreatingAnotherMovement() {
         ErpProductionOrder order=new ErpProductionOrder(); order.id=4L; order.orderNumber="FT-12345678";
         order.productName="Dining Table"; order.quantity=new BigDecimal("2"); order.status="IN_PROGRESS";
