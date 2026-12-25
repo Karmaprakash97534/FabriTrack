@@ -34,3 +34,22 @@ test('customer portal JavaScript asset is served successfully', async ({ request
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('javascript');
 });
+
+test('private customer API endpoints reject anonymous requests', async ({ request }) => {
+  const privateEndpoints = [
+    '/api/customer/me',
+    '/api/customer/enquiries',
+    '/api/customer/projects',
+    '/api/customer/quotations',
+    '/api/customer/payments',
+    '/api/customer/feedback'
+  ];
+
+  for (const endpoint of privateEndpoints) {
+    const response = await request.get(endpoint);
+    expect(
+      response.status(),
+      `anonymous access to ${endpoint} should be rejected`
+    ).toBe(401);
+  }
+});
