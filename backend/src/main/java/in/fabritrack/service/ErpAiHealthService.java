@@ -179,7 +179,13 @@ public class ErpAiHealthService {
             .retrieve()
             .body(Map.class);
         Map<String, Object> result = new LinkedHashMap<>();
-        if (aiResult != null) result.putAll((Map<String, Object>) aiResult);
+        if (aiResult != null) {
+            for (Map.Entry<?, ?> entry : aiResult.entrySet()) {
+                if (entry.getKey() instanceof String key) {
+                    result.put(key, entry.getValue());
+                }
+            }
+        }
         result.put("material_readiness", buildMaterialReadiness(planOrders));
         return result;
     }
