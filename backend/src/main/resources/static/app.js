@@ -1,5 +1,6 @@
 const api='/api';
 const editing={enquiries:null,workers:null,projects:null,quotations:null};
+const enquiryCache=new Map();
 let csrfToken='';
 async function loadCsrf(){const r=await fetch('/csrf',{credentials:'same-origin'});if(r.ok){const d=await r.json();csrfToken=d.token||'';const logout=document.getElementById('logoutCsrf');if(logout)logout.value=csrfToken}}
 async function request(path,options={}){const method=(options.method||'GET').toUpperCase();const headers={'Content-Type':'application/json',...(options.headers||{})};if(!['GET','HEAD','OPTIONS'].includes(method)){if(!csrfToken)await loadCsrf();headers['X-XSRF-TOKEN']=csrfToken}const r=await fetch(api+path,{credentials:'same-origin',...options,headers});if(!r.ok){let msg='Request failed ('+r.status+')';try{const d=await r.json();msg=d.message||d.error||msg}catch{}throw new Error(msg)}if(r.status===204)return null;const type=r.headers.get('content-type')||'';return type.includes('application/json')?r.json():r.text()}
@@ -60,6 +61,7 @@ function renderAnalytics(enquiries,projects,quotations){
  renderBreakdown('quotationAnalytics',quotations,'status');
 }
 async function refresh(){try{const d=await request('/dashboard');sEnq.textContent=d.enquiries;sWorkers.textContent=d.workers;sProjects.textContent=d.projects;sQuotes.textContent=d.quotations;const [e,w,p,q]=await Promise.all([request('/enquiries'),request('/workers'),request('/projects'),request('/quotations')]);
+enquiryCache.clear();e.forEach(item=>enquiryCache.set(Number(item.id),item));
 renderAnalytics(e,p,q);
 renderList('enquiryList',e,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.workType)+' · '+esc(x.phone)+'<br><label class="inline-status">Status <select data-enquiry-status data-id="'+x.id+'" aria-label="Update enquiry status for '+esc(x.customerName)+'">'+['NEW','CONTACTED','QUOTED','CONVERTED','CLOSED','COMPLETED'].map(s=>'<option value="'+s+'" '+(String(x.status||'NEW').toUpperCase()===s?'selected':'')+'>'+s+'</option>').join('')+'</select></label>','No enquiries yet.');
 const partnerRequests=e.filter(x=>String(x.workType||'').toLowerCase()==='fabrication partnership'||String(x.notes||'').includes('FABRITRACK PARTNER REQUEST'));
@@ -73,9 +75,11 @@ document.addEventListener('change',async event=>{
  const select=event.target.closest('select[data-enquiry-status]');
  if(!select)return;
  const id=Number(select.dataset.id),status=select.value;
+ const current=enquiryCache.get(id);
+ if(!current){say('enquiryMsg','Enquiry data is unavailable. Refresh the dashboard and try again.',false);return;}
  select.disabled=true;
  try{
-  await request('/enquiries/'+id,{method:'PUT',body:JSON.stringify({status})});
+  await request('/enquiries/'+id,{method:'PUT',body:JSON.stringify({...current,status})});
   say('enquiryMsg','Enquiry #'+id+' status updated to '+status+'.');
   await refresh();
  }catch(error){
