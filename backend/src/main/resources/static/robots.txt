@@ -4,4 +4,4 @@ Disallow: /admin.html
 Disallow: /login.html
 Disallow: /api/
 
-Sitemap: https://fabritrack-c0kv.onrender.com/sitemap.xml
+Sitemap: https://fabritrack-jabu.onrender.com/sitemap.xml
