@@ -242,7 +242,7 @@ public class CustomerPortalController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity must be between 1 and 10000");
         Enquiry enquiry = new Enquiry();
         enquiry.customerId = customer.id; enquiry.customerName = customer.fullName; enquiry.phone = customer.phone;
-        enquiry.workType = input.workType; enquiry.material = input.material; enquiry.dimensions = input.dimensions;
+        enquiry.workType = input.workType.trim(); enquiry.material = input.material; enquiry.dimensions = input.dimensions;
         enquiry.quantity = input.quantity == null || input.quantity < 1 ? 1 : input.quantity;
         enquiry.location = input.location; enquiry.installationRequired = input.installationRequired;
         enquiry.notes = input.notes; enquiry.status = "NEW";
