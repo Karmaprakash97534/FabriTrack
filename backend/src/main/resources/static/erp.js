@@ -24,6 +24,7 @@ $('suppliersTable').innerHTML=table(sup,[['Supplier',x=>x.name],['Type',x=>x.sup
 $('ordersTable').innerHTML=table(o,[['Order',x=>x.orderNumber],['Product',x=>x.productName],['Customer',x=>x.customerName],['Qty',x=>x.quantity+' '+x.unit],['Target',x=>x.targetDate],['Status',x=>x.status]]);
 $('jobsTable').innerHTML=table(j,[['Order ID',x=>x.productionOrderId],['Stage',x=>x.stage],['Planned',x=>x.plannedQuantity],['Completed',x=>x.completedQuantity],['Status',x=>x.status]]);
 const ms=$('movementMaterial'),mv=ms.value;ms.replaceChildren(new Option('Select material',''));m.forEach(x=>ms.add(new Option(x.sku+' · '+x.name+' ('+x.currentStock+' '+x.unit+')',x.id)));ms.value=mv;
+fillSelect('remnantMaterial',m,x=>x.sku+' · '+x.name);await refreshRemnants();
 const jo=$('jobOrder'),ov=jo.value;jo.replaceChildren(new Option('Select order',''));o.forEach(x=>jo.add(new Option(x.orderNumber+' · '+x.productName,x.id)));jo.value=ov;
 }catch(e){if(e.message.includes('401')||e.message.includes('403'))location.href='/login.html';else console.error(e)}}
 async function submit(id,path,success){$(id).addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;try{await call(path,{method:'POST',body:JSON.stringify(data(f))});f.reset();msg(id.replace('Form','Msg'),success);await refresh()}catch(err){msg(id.replace('Form','Msg'),err.message,false)}})}
@@ -100,7 +101,6 @@ function refreshProductionSelectors(){
  });
  fillSelect('attendanceWorker',workers,x=>x.fullName+' · '+(x.trade||'Worker'));
  fillSelect('cuttingMaterial',materials,x=>x.sku+' · '+x.name);
-  fillSelect('remnantMaterial',materials,x=>x.sku+' · '+x.name);
 }
 async function refreshManufacturingExtras(){
  if(!hasRole('ADMIN','PRODUCTION_MANAGER'))return;
@@ -108,7 +108,6 @@ async function refreshManufacturingExtras(){
   const fg=await call('/finished-goods');
   if(hasRole('ADMIN')){const wr=await fetch('/api/workers',{credentials:'same-origin'});if(!wr.ok)throw Error('Unable to load workers ('+wr.status+')');workers=await wr.json();}else{workers=[];}refreshProductionSelectors();
   $('finishedGoodsTable').innerHTML=table(fg,[['Product code',x=>x.productCode],['Product',x=>x.productName],['Business unit',x=>x.businessUnit],['Available quantity',x=>x.quantity+' '+x.unit]]);
-  await refreshRemnants();
  }catch(e){console.error('Manufacturing extras refresh:',e)}
 }
 async function refreshRemnants(){
