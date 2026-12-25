@@ -45,7 +45,9 @@ public class CustomerPortalController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String,Object> register(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+    public Map<String,Object> register(@RequestBody(required = false) Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Registration details are required");
         String name = clean(body.get("fullName"));
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String phone = clean(body.get("phone"));
@@ -78,7 +80,9 @@ public class CustomerPortalController {
     }
 
     @PostMapping("/login")
-    public Map<String,Object> login(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+    public Map<String,Object> login(@RequestBody(required = false) Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String password = body.get("password");
         if (email.length() > 180 || password == null || password.length() > 72
