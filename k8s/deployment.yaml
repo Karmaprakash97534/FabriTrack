@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fabritrack
+  namespace: fabritrack
+  labels:
+    app.kubernetes.io/name: fabritrack
+spec:
+  # Keep one replica until a persistent shared PostgreSQL database is configured.
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fabritrack
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fabritrack
+    spec:
+      containers:
+        - name: fabritrack
+          # Replace with the immutable image tag produced by your registry pipeline.
+          image: ghcr.io/karmaprakash97534/fabritrack:REPLACE_WITH_TAG
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "8080"
+            - name: H2_CONSOLE_ENABLED
+              value: "false"
+          envFrom:
+            - secretRef:
+                name: fabritrack-secrets
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            failureThreshold: 18
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
