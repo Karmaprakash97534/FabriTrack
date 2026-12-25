@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -64,7 +65,13 @@ public class CustomerPortalController {
         Customer customer = new Customer();
         customer.fullName = name; customer.email = email; customer.phone = phone;
         customer.passwordHash = passwordEncoder.encode(password);
-        customers.save(customer);
+        try {
+            customers.save(customer);
+        } catch (DataIntegrityViolationException ex) {
+            if (customers.existsByEmailIgnoreCase(email))
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists");
+            throw ex;
+        }
         request.changeSessionId();
         session.setAttribute(SESSION_CUSTOMER_ID, customer.id);
         return customerView(customer);
