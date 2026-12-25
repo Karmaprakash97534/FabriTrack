@@ -104,6 +104,49 @@ public class ErpAiHealthController {
         public Long orderId;
     }
 
+
+    @org.springframework.web.bind.annotation.PostMapping("/production-plan")
+    public ResponseEntity<?> productionPlan(@Valid @org.springframework.web.bind.annotation.RequestBody ProductionPlanRequest request) {
+        Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("planningDate", request.planningDate);
+        payload.put("dailyCapacityHours", request.dailyCapacityHours);
+        List<Map<String, Object>> orders = request.orders.stream().map(item -> {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("order_id", item.orderId);
+            row.put("estimated_hours", item.estimatedHours);
+            row.put("priority", item.priority);
+            return row;
+        }).toList();
+        payload.put("orders", orders);
+        try {
+            return ResponseEntity.ok(aiHealth.createProductionPlan(payload));
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("status", "unavailable", "message", "AI service is not configured"));
+        } catch (RestClientException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(Map.of("status", "unavailable", "message", "AI production planner could not be reached"));
+        }
+    }
+
+    public static class ProductionPlanRequest {
+        @NotNull
+        public java.time.LocalDate planningDate;
+        @NotNull @DecimalMin(value = "0.01") @Digits(integer = 2, fraction = 2)
+        public BigDecimal dailyCapacityHours;
+        @NotEmpty @Size(max = 200) @Valid
+        public List<ProductionOrderEstimate> orders;
+    }
+
+    public static class ProductionOrderEstimate {
+        @NotNull @Min(1)
+        public Long orderId;
+        @NotNull @DecimalMin(value = "0.01") @Digits(integer = 5, fraction = 2)
+        public BigDecimal estimatedHours;
+        @Min(1) @Max(5)
+        public int priority = 3;
+    }
+
     @GetMapping("/stock-risk")
     public ResponseEntity<?> stockRisk() {
         try {

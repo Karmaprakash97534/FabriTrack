@@ -115,6 +115,64 @@ public class ErpAiHealthService {
             .body(Map.class);
     }
 
+
+    public Map<?, ?> createProductionPlan(Map<String, Object> request) {
+        ensureConfigured();
+        Object rawOrders = request.get("orders");
+        if (!(rawOrders instanceof List<?> requested) || requested.isEmpty() || requested.size() > 200) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select between 1 and 200 production orders");
+        }
+        java.util.Set<Long> ids = new java.util.HashSet<>();
+        List<Map<String, Object>> planOrders = new java.util.ArrayList<>();
+        for (Object item : requested) {
+            if (!(item instanceof Map<?, ?> row) || !(row.get("order_id") instanceof Number idValue)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Each selected order needs a valid order ID");
+            }
+            Long id = idValue.longValue();
+            if (!ids.add(id)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Duplicate production order selected");
+            ErpProductionOrder order = productionOrders.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Production order " + id + " not found"));
+            if (java.util.Set.of("COMPLETED", "CANCELLED").contains(order.status)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Completed or cancelled orders cannot be planned");
+            }
+            if (order.targetDate == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Set a target date for order " + order.orderNumber + " before planning");
+            }
+            Object hours = row.get("estimated_hours");
+            Object priority = row.get("priority");
+            BigDecimal estimatedHours;
+            int priorityValue;
+            try {
+                estimatedHours = new BigDecimal(String.valueOf(hours));
+                priorityValue = Integer.parseInt(String.valueOf(priority));
+            } catch (RuntimeException ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter valid estimated hours and priority for every order");
+            }
+            if (estimatedHours.signum() <= 0 || estimatedHours.compareTo(new BigDecimal("10000")) > 0
+                    || estimatedHours.scale() > 2 || priorityValue < 1 || priorityValue > 5) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estimated hours must be positive (max 2 decimals) and priority must be 1–5");
+            }
+            Map<String, Object> planOrder = new LinkedHashMap<>();
+            planOrder.put("order_id", order.id);
+            planOrder.put("order_number", order.orderNumber);
+            planOrder.put("product_name", order.productName);
+            planOrder.put("due_date", order.targetDate);
+            planOrder.put("estimated_hours", estimatedHours);
+            planOrder.put("priority", priorityValue);
+            planOrders.add(planOrder);
+        }
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("planning_date", request.get("planningDate"));
+        payload.put("daily_capacity_hours", request.get("dailyCapacityHours"));
+        payload.put("orders", planOrders);
+        return restClient.post()
+            .uri(baseUrl + "/internal/production-plan")
+            .header("X-Service-Token", serviceToken)
+            .body(payload)
+            .retrieve()
+            .body(Map.class);
+    }
+
     private Map<String, Object> stockRiskInput(ErpMaterial material) {
         BigDecimal stock = movements.findByMaterialIdOrderByCreatedAtDesc(material.id)
             .stream()

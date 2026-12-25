@@ -21,6 +21,19 @@
 <article class="erp-module-card"><b>11 · Expenses & Ledgers</b><span class="erp-chip erp-progress">Screen available</span><small>Expenses, cash book, customer and supplier ledger summaries.</small></article>
 <article class="erp-module-card"><b>12 · Reports & Management</b><span class="erp-chip erp-ready">Screen available</span><small>Production pipeline, dispatch volume, finished stock and sales snapshot.</small></article>
 </div></section>
+
+<section class="panel erp-section" id="aiProductionPlannerPanel" hidden>
+<h2>AI Production Planner</h2>
+<p class="erp-note">Build a capacity-aware schedule from existing open production orders. Add estimated hours and priority for each selected order. This is a planning suggestion only; it does not change order status, inventory or job cards.</p>
+<div class="erp-form">
+<label>Planning start date<input id="aiPlanDate" type="date" required></label>
+<label>Available production hours per day<input id="aiPlanCapacity" type="number" min="0.01" max="24" step="0.25" value="8" required></label>
+</div>
+<div class="erp-actions"><button id="aiPlanLoadOrders" type="button">Load open orders</button><span id="aiPlanStatus" class="erp-note" role="status" aria-live="polite">Load orders to prepare a schedule.</span></div>
+<div id="aiPlanOrders"></div>
+<div class="erp-actions"><button id="aiPlanRun" type="button" disabled>Generate production schedule</button></div>
+<div id="aiPlanSummary" class="stats"></div><div id="aiPlanResult"></div>
+</section>
 <section class="panel erp-section" id="aiStockRiskPanel" hidden>
 <h2>AI Stock Risk Analysis</h2>
 <p class="erp-note">Read-only decision support using current material stock and recorded movements. Suggestions do not create purchase orders or change inventory.</p>

@@ -9,6 +9,7 @@ async function loadRoleContext(){try{erpSession=await call('/session');const rol
  showForRoles($('materialMaster'),ops);showForRoles($('supplierMaster'),ops);showForRoles($('productionModule'),production);showForRoles($('purchaseOrdersModule'),stock);showForRoles($('bomMrpModule'),production);showForRoles($('cuttingQcModule'),production);showForRoles($('remnantConsumption'),production);showForRoles($('workforceModule'),admin);showForRoles($('finishedGoodsModule'),production);showForRoles($('managementReports'),admin);showForRoles($('accountsModule'),finance);
  showForRoles($('erpStats'),ops.concat(['ACCOUNTANT']));
  showForRoles($('aiStockRiskPanel'),['ADMIN','STOREKEEPER','PRODUCTION_MANAGER']);
+ showForRoles($('aiProductionPlannerPanel'),['ADMIN','PRODUCTION_MANAGER']);
  showForRoles($('aiCuttingPanel'),['ADMIN','PRODUCTION_MANAGER']);
  showForRoles($('movementForm')?.closest('.panel'),stock);showForRoles($('materialForm'),stock);showForRoles($('supplierForm'),admin);showForRoles($('supplierPaymentForm'),finance);showForRoles($('dispatchForm'),production);showForRoles($('dispatchTable'),['ADMIN','PRODUCTION_MANAGER','ACCOUNTANT']);
  showForRoles($('invoiceForm'),finance);showForRoles($('invoicePaymentForm'),finance);showForRoles($('invoiceTable'),finance);showForRoles($('printInvoiceSelect')?.closest('div'),finance);
@@ -329,6 +330,51 @@ $('erpUsersTable').addEventListener('click',async e=>{
  catch(err){msg('erpUserCreateMsg',err.message,false);button.disabled=false;}
 });
 
+
+
+
+// Capacity-aware production planning. Only selected order IDs and user-entered estimates are sent.
+$('aiPlanDate').value=new Date().toISOString().slice(0,10);
+let aiPlanOrders=[];
+$('aiPlanLoadOrders').addEventListener('click',async()=>{
+ const button=$('aiPlanLoadOrders'),status=$('aiPlanStatus');
+ button.disabled=true;status.textContent='Loading production orders…';
+ $('aiPlanOrders').replaceChildren();$('aiPlanSummary').replaceChildren();$('aiPlanResult').replaceChildren();$('aiPlanRun').disabled=true;
+ try{
+  const rows=await call('/production-orders');
+  aiPlanOrders=rows.filter(x=>!['COMPLETED','CANCELLED'].includes(String(x.status||'').toUpperCase())&&x.targetDate);
+  if(!aiPlanOrders.length){status.textContent='No open orders with a target date were found. Add target dates to production orders first.';return;}
+  $('aiPlanOrders').innerHTML='<div style="overflow:auto"><table class="erp-table"><thead><tr><th>Select</th><th>Order</th><th>Product</th><th>Target date</th><th>Status</th><th>Estimated hours</th><th>Priority (1–5)</th></tr></thead><tbody>'+
+   aiPlanOrders.map((x,i)=>'<tr><td><input type="checkbox" data-plan-select="'+i+'" checked aria-label="Select '+esc(x.orderNumber)+'"></td><td>'+esc(x.orderNumber)+'</td><td>'+esc(x.productName)+'</td><td>'+esc(x.targetDate)+'</td><td>'+esc(x.status)+'</td><td><input type="number" min="0.01" max="10000" step="0.25" value="'+Math.max(0.25,Number(x.quantity||1))+'" data-plan-hours="'+i+'" aria-label="Estimated hours for '+esc(x.orderNumber)+'"></td><td><select data-plan-priority="'+i+'" aria-label="Priority for '+esc(x.orderNumber)+'">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?'selected':'')+'>'+n+'</option>').join('')+'</select></td></tr>').join('')+
+   '</tbody></table></div>';
+  $('aiPlanRun').disabled=false;status.textContent=aiPlanOrders.length+' eligible open order(s) loaded. Review estimated hours before generating.';
+ }catch(error){status.textContent='Unable to load orders: '+error.message;}
+ finally{button.disabled=false;}
+});
+$('aiPlanRun').addEventListener('click',async()=>{
+ const button=$('aiPlanRun'),status=$('aiPlanStatus');
+ try{
+  const planningDate=$('aiPlanDate').value,capacity=Number($('aiPlanCapacity').value);
+  if(!planningDate||!Number.isFinite(capacity)||capacity<=0||capacity>24)throw Error('Enter a planning date and daily capacity between 0 and 24 hours.');
+  const orders=aiPlanOrders.map((order,index)=>({order,index}))
+   .filter(x=>$('aiPlanOrders').querySelector('[data-plan-select="'+x.index+'"]')?.checked)
+   .map(({order,index})=>({
+    orderId:order.id,
+    estimatedHours:Number($('aiPlanOrders').querySelector('[data-plan-hours="'+index+'"]').value),
+    priority:Number($('aiPlanOrders').querySelector('[data-plan-priority="'+index+'"]').value)
+   }));
+  if(!orders.length)throw Error('Select at least one production order.');
+  if(orders.some(x=>!Number.isFinite(x.estimatedHours)||x.estimatedHours<=0||x.estimatedHours>10000||!Number.isInteger(x.priority)||x.priority<1||x.priority>5))throw Error('Check each selected order’s estimated hours and priority.');
+  button.disabled=true;status.textContent='Generating schedule…';$('aiPlanSummary').replaceChildren();$('aiPlanResult').replaceChildren();
+  const report=await call('/ai/production-plan',{method:'POST',body:JSON.stringify({planningDate,dailyCapacityHours:capacity,orders})});
+  const stats=[['Orders scheduled',report.order_count],['Days required',report.days_required],['Daily capacity',report.daily_capacity_hours+' hours']];
+  $('aiPlanSummary').innerHTML=stats.map(([label,value])=>'<article><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></article>').join('');
+  const rows=(report.schedule||[]).map(x=>({order:x.order_number,product:x.product_name,due:x.due_date,start:'Day '+x.start_day,finish:x.planned_finish_date,hours:x.estimated_hours,priority:x.priority,status:x.schedule_status,late:x.late_by_days}));
+  $('aiPlanResult').innerHTML=table(rows,[['Order',x=>x.order],['Product',x=>x.product],['Due date',x=>x.due],['Start',x=>x.start],['Planned finish',x=>x.finish],['Hours',x=>x.hours],['Priority',x=>x.priority],['Schedule',x=>x.status],['Late days',x=>x.late]]);
+  status.textContent=(report.note||'Schedule generated. Verify capacity and resources before production.')+' Daily utilization: '+(report.daily_utilization_pct||[]).map((x,i)=>'Day '+(i+1)+' '+x+'%').join(' · ');
+ }catch(error){status.textContent='Unable to generate schedule: '+error.message;}
+ finally{button.disabled=false;}
+});
 
 // Read-only AI stock risk report. The backend enforces ERP staff authorization.
 $('aiStockRiskRefresh').addEventListener('click',async()=>{
