@@ -10,12 +10,14 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @DataJpaTest(properties = {
@@ -27,15 +29,19 @@ class QuotationRepositoryLockIntegrationTest {
     @Autowired
     private QuotationRepository quotations;
 
-    private final TransactionTemplate transactions;
-
     @Autowired
-    QuotationRepositoryLockIntegrationTest(PlatformTransactionManager transactionManager) {
-        this.transactions = new TransactionTemplate(transactionManager);
-        this.transactions.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    private PlatformTransactionManager transactionManager;
+
+    private TransactionTemplate transactions;
+
+    @BeforeEach
+    void setUpTransactionTemplate() {
+        transactions = new TransactionTemplate(transactionManager);
+        transactions.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void secondTransactionWaitsUntilFirstTransactionReleasesQuotationLock() throws Exception {
         Long quotationId = transactions.execute(status -> {
             Quotation quotation = new Quotation();
