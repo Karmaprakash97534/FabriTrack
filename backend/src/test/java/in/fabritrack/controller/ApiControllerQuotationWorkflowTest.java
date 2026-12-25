@@ -77,4 +77,49 @@ class ApiControllerQuotationWorkflowTest {
         verify(customers, never()).findById(any());
         verify(quotations, never()).save(any(Quotation.class));
     }
+    @Test
+    void adminCannotCreateAlreadyApprovedQuotation() {
+        QuotationRepository quotations = mock(QuotationRepository.class);
+        CustomerRepository customers = mock(CustomerRepository.class);
+        Customer customer = new Customer(); customer.id = 12L; customer.fullName = "Verified Customer";
+        when(customers.findById(12L)).thenReturn(Optional.of(customer));
+        Quotation input = new Quotation();
+        input.customerId = 12L; input.customerName = "Verified Customer";
+        input.workDescription = "MS gate"; input.quantity = 1;
+        input.unitRate = new BigDecimal("100.00"); input.status = "APPROVED";
+
+        var error = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+            () -> controller(quotations, customers).addQuotation(input));
+
+        assertEquals(400, error.getStatusCode().value());
+        verify(quotations, never()).save(any(Quotation.class));
+    }
+
+    @Test
+    void adminCannotEditQuotationAfterCustomerDecision() {
+        QuotationRepository quotations = mock(QuotationRepository.class);
+        CustomerRepository customers = mock(CustomerRepository.class);
+        PaymentRepository payments = mock(PaymentRepository.class);
+        Quotation existing = new Quotation();
+        existing.id = 44L; existing.customerId = 12L; existing.customerName = "Verified Customer";
+        existing.workDescription = "MS gate"; existing.quantity = 1;
+        existing.unitRate = new BigDecimal("100.00"); existing.totalAmount = new BigDecimal("100.00");
+        existing.status = "APPROVED";
+        when(quotations.findById(44L)).thenReturn(Optional.of(existing));
+        ApiController api = new ApiController(mock(EnquiryRepository.class), mock(WorkerRepository.class),
+            mock(ProjectRepository.class), quotations, customers, mock(ProjectUpdateRepository.class), payments);
+
+        Quotation input = new Quotation();
+        input.customerId = 12L; input.customerName = "Verified Customer";
+        input.workDescription = "Revised gate"; input.quantity = 1;
+        input.unitRate = new BigDecimal("120.00"); input.status = "SENT";
+
+        var error = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+            () -> api.updateQuotation(44L, input));
+
+        assertEquals(409, error.getStatusCode().value());
+        verify(customers, never()).findById(any());
+        verify(quotations, never()).save(any(Quotation.class));
+    }
+
 }
