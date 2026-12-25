@@ -14,6 +14,8 @@ public class Enquiry {
  public String location;
  public Boolean installationRequired;
  @Column(length=2000) public String notes;
+ @Column(length=40) public String marketingSource = "DIRECT";
+ @Column(length=120) public String marketingCampaign;
  public String status = "NEW";
  public LocalDateTime createdAt = LocalDateTime.now();
 }
