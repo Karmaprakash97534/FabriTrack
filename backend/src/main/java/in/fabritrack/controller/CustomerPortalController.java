@@ -105,8 +105,10 @@ public class CustomerPortalController {
     public Map<String,Object> me(HttpSession session) { return customerView(currentCustomer(session)); }
 
     @PutMapping("/profile")
-    public Map<String,Object> updateProfile(@RequestBody Map<String,String> body, HttpSession session) {
+    public Map<String,Object> updateProfile(@RequestBody(required = false) Map<String,String> body, HttpSession session) {
         Customer customer = currentCustomer(session);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profile details are required");
         String name = clean(body.get("fullName"));
         String phone = clean(body.get("phone"));
         if (name.isBlank() || phone.isBlank())
@@ -234,8 +236,10 @@ public class CustomerPortalController {
 
     @PostMapping("/enquiries")
     @ResponseStatus(HttpStatus.CREATED)
-    public Enquiry createEnquiry(@RequestBody Enquiry input, HttpSession session) {
+    public Enquiry createEnquiry(@RequestBody(required = false) Enquiry input, HttpSession session) {
         Customer customer = currentCustomer(session);
+        if (input == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enquiry details are required");
         if (blank(input.workType))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Work type is required");
         if (input.workType.length() > 100 || lengthExceeds(input.material, 80)
