@@ -130,6 +130,7 @@ function App() {
   }
   if (window.location.pathname.replace(/\/+$/, '') === '/demo') return <ProductDemo />;
   return <>
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     <header className="header">
       <a className="brand" href="/" aria-label="FabriTrack home"><span className="brand-mark">F</span>FabriTrack</a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle navigation">☰</button>
@@ -137,7 +138,7 @@ function App() {
         <a href="#services" onClick={() => setMenuOpen(false)}>Services</a><a href="#benefits" onClick={() => setMenuOpen(false)}>Customer Benefits</a><a href="#customer-value" onClick={() => setMenuOpen(false)}>Time Savings</a><a href="#estimator" onClick={() => setMenuOpen(false)}>Smart estimate</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="/demo">Live demo</a><a href="#client-presentation">Client PPT</a><a href="#partners" onClick={() => setMenuOpen(false)}>For workshops</a><a href="/customer.html">Customer login</a><a className="button button-dark nav-cta" href="#enquiry" onClick={() => setMenuOpen(false)}>Get a quote <span>↗</span></a>
       </nav>
     </header>
-    <main>
+    <main id="main-content" tabIndex="-1">
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow eyebrow-light"><i /> FABRICATION WORK, BETTER ORGANISED</p>
