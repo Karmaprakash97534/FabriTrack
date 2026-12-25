@@ -61,7 +61,7 @@ function renderAnalytics(enquiries,projects,quotations){
 }
 async function refresh(){try{const d=await request('/dashboard');sEnq.textContent=d.enquiries;sWorkers.textContent=d.workers;sProjects.textContent=d.projects;sQuotes.textContent=d.quotations;const [e,w,p,q]=await Promise.all([request('/enquiries'),request('/workers'),request('/projects'),request('/quotations')]);
 renderAnalytics(e,p,q);
-renderList('enquiryList',e,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.workType)+' · '+esc(x.phone)+' · '+esc(x.status||'New'),'No enquiries yet.');
+renderList('enquiryList',e,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.workType)+' · '+esc(x.phone)+'<br><label class="inline-status">Status <select data-enquiry-status data-id="'+x.id+'" aria-label="Update enquiry status for '+esc(x.customerName)+'">'+['NEW','CONTACTED','QUOTED','CONVERTED','CLOSED','COMPLETED'].map(s=>'<option value="'+s+'" '+(String(x.status||'NEW').toUpperCase()===s?'selected':'')+'>'+s+'</option>').join('')+'</select></label>','No enquiries yet.');
 const partnerRequests=e.filter(x=>String(x.workType||'').toLowerCase()==='fabrication partnership'||String(x.notes||'').includes('FABRITRACK PARTNER REQUEST'));
 renderList('partnerList',partnerRequests,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.phone)+' · '+esc(x.location||'Location not provided')+'<br>'+esc(x.notes||'Partner details not provided')+'<br><b>Status: '+esc(x.status||'NEW')+'</b>','No workshop partner requests yet.');
 renderList('workerList',w,'workers',x=>esc(x.fullName)+'<br>'+esc(x.trade)+' · '+(x.experienceYears||0)+' yrs · '+esc(x.phone),'No workers added yet.');
@@ -69,6 +69,20 @@ renderList('projectList',p,'projects',x=>esc(x.projectName)+'<br>'+esc(x.custome
 const updateProject=document.getElementById('updateProject');if(updateProject){const selected=updateProject.value;updateProject.replaceChildren(new Option('Select project',''));p.forEach(x=>updateProject.add(new Option(x.projectName+' (#'+x.id+')',String(x.id))));updateProject.value=selected;;}refreshProjectDependencies(p);
 renderList('quoteList',q,'quotations',x=>esc(x.customerName)+'<br>'+esc(x.workDescription)+' · '+x.quantity+' × ₹'+x.unitRate+'<br><b>Total: ₹'+Number(x.totalAmount).toLocaleString('en-IN')+'</b>','No quotations yet.');
 }catch(e){console.error(e);if(e.message.includes('401')||e.message.includes('403'))location.href='/login.html'}}
+document.addEventListener('change',async event=>{
+ const select=event.target.closest('select[data-enquiry-status]');
+ if(!select)return;
+ const id=Number(select.dataset.id),status=select.value;
+ select.disabled=true;
+ try{
+  await request('/enquiries/'+id,{method:'PUT',body:JSON.stringify({status})});
+  say('enquiryMsg','Enquiry #'+id+' status updated to '+status+'.');
+  await refresh();
+ }catch(error){
+  say('enquiryMsg','Could not update enquiry status: '+error.message,false);
+  await refresh();
+ }finally{select.disabled=false;}
+});
 document.addEventListener('click',event=>{const button=event.target.closest('button[data-action]');if(!button)return;const type=button.dataset.type,id=Number(button.dataset.id);if(button.dataset.action==='edit')editRecord(type,id);if(button.dataset.action==='delete')deleteRecord(type,id)});
 document.getElementById('projectUpdateForm')?.addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form).entries());const id=Number(data.projectId);delete data.projectId;try{await request('/projects/'+id+'/updates',{method:'POST',body:JSON.stringify(data)});form.reset();say('projectUpdateMsg','Project update published to the customer portal.');await refresh()}catch(err){say('projectUpdateMsg',err.message,false)}});
 Object.keys(configs).forEach(attachForm);
