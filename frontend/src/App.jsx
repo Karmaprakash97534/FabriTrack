@@ -4,10 +4,10 @@ import ProductDemo from './ProductDemo';
 
 const API = '/api/enquiries';
 const services = [
-  { number: '01', icon: '▦', title: 'Industrial sheds', text: 'Industrial sheds, warehouses and covered workspaces planned around your site requirements.', image: 'https://images.unsplash.com/photo-1790625106503-2df1dd6aaf47?auto=format&fit=crop&w=1100&q=82' },
-  { number: '02', icon: '⌁', title: 'Gates & railings', text: 'Custom MS gates, SS railings, grills and made-to-measure metalwork.', image: 'https://images.unsplash.com/photo-1655685035710-f6a3213b06ca?auto=format&fit=crop&w=1100&q=82' },
-  { number: '03', icon: '⌗', title: 'Steel structures', text: 'Structural steel, platforms, racks and industrial fabrication requirements.', image: 'https://images.unsplash.com/photo-1726419263049-069b64ef05bc?auto=format&fit=crop&w=1100&q=82' },
-  { number: '04', icon: '⚙', title: 'Custom fabrication', text: 'Tanks, pipelines, machine fabrication and other custom metalwork.', image: 'https://images.unsplash.com/photo-1781156215907-e3b8da4091b0?auto=format&fit=crop&w=1100&q=82' }
+  { number: '01', icon: '▦', title: 'Fabrication Work', text: 'MS / SS fabrication, industrial sheds, gates, railings and structural steel projects.', image: 'https://images.unsplash.com/photo-1504917595217-d4dc5dde7a5b?auto=format&fit=crop&w=1100&q=82' },
+  { number: '02', icon: '⌂', title: 'Furniture Work', text: 'Custom beds, sofas, tables, wardrobes and modular furniture for homes and businesses.', image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1100&q=82' },
+  { number: '03', icon: '⌑', title: 'Interior & Style Work', text: 'Office and home interiors, workspace fit-outs, storage and modern design details.', image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=82' },
+  { number: '04', icon: '⚒', title: 'Custom Work', text: 'Made-to-order wood, metal and mixed-material solutions shaped around your idea.', image: 'https://images.unsplash.com/photo-1538688423619-a81d3f23454b?auto=format&fit=crop&w=1100&q=82' }
 ];
 
 async function sendEnquiry(payload) {
@@ -79,7 +79,7 @@ function EnquiryForm({ partner = false }) {
       <div className="field-grid">
         <label>Your name *<input name="customerName" required maxLength="120" autoComplete="name" placeholder="Name or company" /></label>
         <label>Phone number *<input name="phone" type="tel" required inputMode="tel" pattern="[+0-9() -]{7,20}" maxLength="20" autoComplete="tel" placeholder="Mobile number" /></label>
-        <label>Work type *<select name="workType" required>{['Industrial Shed','MS Gate','SS Railing','Warehouse Rack','Steel Structure','Pipeline','Industrial Tank','Machine Fabrication','Custom Fabrication'].map(x => <option key={x}>{x}</option>)}</select></label>
+        <label>Work type *<select name="workType" required>{['Fabrication Work','Furniture Work','Interior & Style Work','Custom Work','Industrial Shed','MS Gate','SS Railing','Warehouse Rack','Steel Structure','Pipeline','Industrial Tank','Machine Fabrication','Custom Fabrication'].map(x => <option key={x}>{x}</option>)}</select></label>
         <label>Material<select name="material">{['MS','SS','GI','Aluminium','Other'].map(x => <option key={x}>{x}</option>)}</select></label>
         <label>Approx. quantity<input name="quantity" type="number" min="1" max="10000" defaultValue="1" required /></label>
         <label>Dimensions<input name="dimensions" maxLength="120" placeholder="e.g. 20 × 30 feet" /></label>
@@ -125,7 +125,7 @@ function App() {
           <div className="art-card"><small>YOUR PROJECT, ORGANISED</small><strong>Plan it.<br />Build it.<br />Deliver it.</strong><div className="bars"><i/><i/><i/><i/><i/><i/><i/></div></div>
         </div>
       </section>
-      <div className="service-ribbon"><span>FABRICATION SERVICES</span><b>Industrial sheds</b><i/><b>Gates & railings</b><i/><b>Steel structures</b><i/><b>Custom metalwork</b></div>
+      <div className="service-ribbon"><span>FABRITRACK SERVICES</span><b>Fabrication</b><i/><b>Furniture</b><i/><b>Interior & Style</b><i/><b>Custom Work</b></div>
       <section className="section" id="services">
         <div className="section-heading"><div><p className="eyebrow">WHAT WE HELP YOU BUILD</p><h2>Fabrication solutions<br />for real-world work.</h2></div><p>Share your scope, material and site details. Start with a clear requirement so the right team can understand the job.</p></div>
         <div className="service-grid">{services.map(item => <article className="service-card" key={item.number}><div className="service-image"><img src={item.image} alt="" loading="lazy" /></div><div className="service-meta"><span>{item.number}</span><b>{item.icon}</b></div><h3>{item.title}</h3><p>{item.text}</p><a href="#enquiry">Discuss a project <span>↗</span></a></article>)}</div>
