@@ -41,7 +41,7 @@ function attachForm(type){const c=configs[type],form=document.getElementById(c.f
 function currency(value){return '₹'+Number(value||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function renderBreakdown(id,items,key){
  const root=document.getElementById(id);if(!root)return;
- const counts={};items.forEach(item=>{const status=String(item[key]||'NEW').replace(/_/g,' ');counts[status]=(counts[status]||0)+1});
+ const counts={};items.forEach(item=>{const fallback=key==='marketingSource'?'DIRECT':'NEW';const status=String(item[key]||fallback).replace(/_/g,' ');counts[status]=(counts[status]||0)+1});
  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);const max=Math.max(1,...entries.map(x=>x[1]));
  root.innerHTML=entries.length?entries.map(([name,count])=>'<div class="bar-row"><div class="bar-label"><span>'+esc(name)+'</span><b>'+count+'</b></div><div class="bar-track"><span style="width:'+Math.round(count/max*100)+'%"></span></div></div>').join(''):'<p class="muted">No records available yet.</p>';
 }
@@ -59,6 +59,7 @@ function renderAnalytics(enquiries,projects,quotations){
  renderBreakdown('enquiryAnalytics',enquiries,'status');
  renderBreakdown('projectAnalytics',projects,'status');
  renderBreakdown('quotationAnalytics',quotations,'status');
+ renderBreakdown('leadSourceAnalytics',enquiries,'marketingSource');
 }
 async function refresh(){try{const d=await request('/dashboard');sEnq.textContent=d.enquiries;sWorkers.textContent=d.workers;sProjects.textContent=d.projects;sQuotes.textContent=d.quotations;const [e,w,p,q]=await Promise.all([request('/enquiries'),request('/workers'),request('/projects'),request('/quotations')]);
 enquiryCache.clear();e.forEach(item=>enquiryCache.set(Number(item.id),item));
