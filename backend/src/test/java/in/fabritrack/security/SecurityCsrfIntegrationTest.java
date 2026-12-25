@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest(properties = {
@@ -35,13 +35,12 @@ class SecurityCsrfIntegrationTest {
     }
 
     @Test
-    void validCsrfTokenPassesSecurityFilterButCustomerEndpointStillRequiresSession()
-            throws Exception {
+    void validCsrfTokenPassesSecurityFilterAndEnquiryValidationRuns() throws Exception {
         mockMvc.perform(post("/api/enquiries")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}"))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isBadRequest());
     }
 
     @Test
