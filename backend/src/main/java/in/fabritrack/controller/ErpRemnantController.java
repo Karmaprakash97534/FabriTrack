@@ -2,6 +2,10 @@ package in.fabritrack.controller;
 
 import in.fabritrack.model.ErpMaterial;
 import in.fabritrack.model.ErpRemnant;
+import in.fabritrack.model.ErpRemnantMovement;
+import in.fabritrack.model.ErpProductionOrder;
+import in.fabritrack.repo.ErpRemnantMovementRepository;
+import in.fabritrack.repo.ErpProductionOrderRepository;
 import in.fabritrack.repo.ErpMaterialRepository;
 import in.fabritrack.repo.ErpRemnantRepository;
 import org.springframework.http.HttpStatus;
@@ -18,9 +22,11 @@ import java.util.UUID;
 public class ErpRemnantController {
     private final ErpRemnantRepository remnants;
     private final ErpMaterialRepository materials;
+    private final ErpRemnantMovementRepository remnantMovements;
+    private final ErpProductionOrderRepository orders;
 
-    public ErpRemnantController(ErpRemnantRepository remnants, ErpMaterialRepository materials) {
-        this.remnants=remnants; this.materials=materials;
+    public ErpRemnantController(ErpRemnantRepository remnants, ErpMaterialRepository materials, ErpRemnantMovementRepository remnantMovements, ErpProductionOrderRepository orders) {
+        this.remnants=remnants; this.materials=materials; this.remnantMovements=remnantMovements; this.orders=orders;
     }
 
     @GetMapping
@@ -53,6 +59,43 @@ public class ErpRemnantController {
         row.location=clean(request.location); row.sourceReference=clean(request.sourceReference);
         row.notes=clean(request.notes); row.status="AVAILABLE";
         return remnants.save(row);
+    }
+
+
+    @GetMapping("/{id}/movements")
+    public List<ErpRemnantMovement> movements(@PathVariable Long id) {
+        if (!remnants.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Remnant not found");
+        return remnantMovements.findByRemnantIdOrderByCreatedAtDesc(id);
+    }
+
+    @PostMapping("/{id}/consume")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    public ErpRemnantMovement consume(@PathVariable Long id, @RequestBody ConsumeRequest request) {
+        ErpRemnant row=remnants.findByIdForUpdate(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Remnant not found"));
+        if (!"AVAILABLE".equals(row.status)) throw new ResponseStatusException(HttpStatus.CONFLICT,"Only available remnants can be consumed");
+        if (request == null || request.productionOrderId == null || request.quantity == null || request.quantity.signum() <= 0 || request.quantity.scale() > 3 || request.quantity.precision() > 14)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Production order and positive quantity (max 3 decimals) are required");
+        if (request.reason != null && request.reason.length() > 240) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Reason is too long");
+        ErpProductionOrder order=orders.findByIdForUpdate(request.productionOrderId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Production order not found"));
+        if (!List.of("PLANNED","IN_PROGRESS").contains(order.status)) throw new ResponseStatusException(HttpStatus.CONFLICT,"Order is not open for production");
+        ErpMaterial material=materials.findById(row.materialId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Remnant material not found"));
+        if (!"GENERAL".equalsIgnoreCase(material.businessUnit) && !material.businessUnit.equalsIgnoreCase(order.businessUnit))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Material business unit does not match production order");
+        if (row.quantity.compareTo(request.quantity) < 0) throw new ResponseStatusException(HttpStatus.CONFLICT,"Consumption exceeds available remnant quantity");
+        row.quantity=row.quantity.subtract(request.quantity).setScale(3,java.math.RoundingMode.HALF_UP);
+        if (row.quantity.signum() == 0) row.status="CONSUMED";
+        remnants.save(row);
+        ErpRemnantMovement movement=new ErpRemnantMovement();
+        movement.remnantId=row.id; movement.productionOrderId=order.id; movement.productionOrderNumber=order.orderNumber;
+        movement.quantity=request.quantity; movement.balanceAfter=row.quantity; movement.reason=request.reason == null ? null : request.reason.trim();
+        return remnantMovements.save(movement);
+    }
+
+    public static class ConsumeRequest {
+        public Long productionOrderId;
+        public BigDecimal quantity;
+        public String reason;
     }
 
     private boolean exceeds(String value,int max){return value!=null && value.length()>max;}
