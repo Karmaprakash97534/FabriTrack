@@ -128,7 +128,7 @@ function App() {
       <div className="service-ribbon"><span>FABRITRACK SERVICES</span><b>Fabrication</b><i/><b>Furniture</b><i/><b>Interior & Style</b><i/><b>Custom Work</b></div>
       <section className="section" id="services">
         <div className="section-heading"><div><p className="eyebrow">WHAT WE HELP YOU BUILD</p><h2>Fabrication solutions<br />for real-world work.</h2></div><p>Share your scope, material and site details. Start with a clear requirement so the right team can understand the job.</p></div>
-        <div className="service-grid">{services.map(item => <article className="service-card" key={item.number}><div className="service-image"><img src={item.image} alt="" loading="lazy" /></div><div className="service-meta"><span>{item.number}</span><b>{item.icon}</b></div><h3>{item.title}</h3><p>{item.text}</p><a href="#enquiry">Discuss a project <span>↗</span></a></article>)}</div>
+        <div className="service-grid">{services.map(item => <article className="service-card" key={item.number}><div className="service-image"><img src={item.image} alt={`${item.title} project examples by FabriTrack`} loading="lazy" /></div><div className="service-meta"><span>{item.number}</span><b>{item.icon}</b></div><h3>{item.title}</h3><p>{item.text}</p><a href="#enquiry">Discuss a project <span>↗</span></a></article>)}</div>
       </section>
       <section id="estimator" className="section estimate-section">
         <div className="section-heading">
