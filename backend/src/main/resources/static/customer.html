@@ -20,6 +20,14 @@
 .timeline-photo-link:hover{text-decoration:underline}
 @media(max-width:600px){.project-timeline{padding:15px 12px 5px}.timeline-item-top{display:grid;gap:4px}}
 @media(prefers-reduced-motion:reduce){.timeline-marker{box-shadow:none}}
+
+/* Customer project stage indicator */
+.project-progress{margin:14px 0 16px;padding:12px 14px;border-radius:10px;background:#f7f9fc;border:1px solid #e9eef5}
+.project-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px;font-size:12px;color:#334155}
+.project-progress-meta span{font-weight:800;color:#a56d19;font-variant-numeric:tabular-nums}
+.project-progress-track{height:8px;overflow:hidden;border-radius:99px;background:#e5eaf1}
+.project-progress-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d89a35,#e9bd65);transition:width .35s ease}
+@media(prefers-reduced-motion:reduce){.project-progress-track span{transition:none}}
 </style></head><body>
 <main class="customer-wrap">
 <div class="customer-top"><div><div class="brand" style="color:#14233b">⚙ FabriTrack</div><p class="muted">Customer Portal</p></div><a href="/">Back to website</a></div>
