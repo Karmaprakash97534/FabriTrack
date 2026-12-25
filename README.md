@@ -59,7 +59,7 @@ The Dockerfile builds the frontend and packages the Spring Boot application. Rev
 
 ## Deployment configuration
 
-Production configuration is environment-specific. Review the required administrator password and database settings. Google sign-in requires Google OAuth client credentials and this authorised redirect URI:
+Production configuration is environment-specific. Review the required administrator password and database settings. For HTTPS deployments, set `SESSION_COOKIE_SECURE=true` in the hosting provider so the customer session cookie is sent only over HTTPS. The application also sets HttpOnly, SameSite=Lax and a 30-minute session timeout. For local plain-HTTP development, leave `SESSION_COOKIE_SECURE=false`. Google sign-in requires Google OAuth client credentials and this authorised redirect URI:
 
 `https://fabritrack-c0kv.onrender.com/login/oauth2/code/google`
 
