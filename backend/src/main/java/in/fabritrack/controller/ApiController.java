@@ -162,15 +162,46 @@ public class ApiController {
  }
  @GetMapping("/projects") public List<Project> allProjects(){return projects.findAll();}
  @PostMapping("/projects") @ResponseStatus(HttpStatus.CREATED)
- public Project addProject(@RequestBody Project p) {
-  if(blank(p.projectName)||blank(p.customerName)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and customer names are required");
-  if(p.status==null) p.status="PLANNING";
-  if(p.assignedWorkerId!=null && !workers.existsById(p.assignedWorkerId)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Worker ID not found");
+ public Project addProject(@RequestBody(required=false) Project p) {
+  validateProject(p,true);
+  validateProjectReferences(p);
   if(p.customerId!=null) {
-   Customer c=customers.findById(p.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
-   p.customerName=c.fullName;
+   Customer customer=customers.findById(p.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
+   p.customerName=customer.fullName;
   }
   return projects.save(p);
+ }
+
+ private void validateProject(Project p,boolean creating) {
+  if(p==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project details are required");
+  if(blank(p.projectName)||blank(p.customerName))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and customer names are required");
+  if(overLimit(p.projectName,150)||overLimit(p.customerName,120)||overLimit(p.workType,100)
+      ||overLimit(p.location,180)||overLimit(p.notes,2000))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project text exceeds the allowed length");
+  p.projectName=p.projectName.trim(); p.customerName=p.customerName.trim();
+  if(p.workType!=null) p.workType=blank(p.workType)?null:p.workType.trim();
+  if(p.location!=null) p.location=blank(p.location)?null:p.location.trim();
+  if(p.notes!=null) p.notes=blank(p.notes)?null:p.notes.trim();
+  if(creating && p.status==null) p.status="PLANNING";
+  if(creating && p.deliveryStatus==null) p.deliveryStatus="NOT_SCHEDULED";
+  if(p.status!=null) {
+   p.status=p.status.trim().toUpperCase(Locale.ROOT);
+   if(!Set.of("PLANNING","IN_PROGRESS","ON_HOLD","COMPLETED").contains(p.status))
+    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a valid project status");
+  }
+  if(p.deliveryStatus!=null) {
+   p.deliveryStatus=p.deliveryStatus.trim().toUpperCase(Locale.ROOT);
+   if(!Set.of("NOT_SCHEDULED","IN_PRODUCTION","READY_FOR_DISPATCH","DISPATCHED","OUT_FOR_DELIVERY","DELIVERED").contains(p.deliveryStatus))
+    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a valid delivery status");
+  }
+ }
+
+ private void validateProjectReferences(Project p) {
+  if(p.assignedWorkerId!=null && (p.assignedWorkerId<1 || !workers.existsById(p.assignedWorkerId)))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Worker ID not found");
+  if(p.customerId!=null && p.customerId<1)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found");
  }
  @GetMapping("/quotations") public List<Quotation> allQuotations(){return quotations.findAll();}
  @PostMapping("/quotations") @ResponseStatus(HttpStatus.CREATED)
@@ -218,17 +249,18 @@ public class ApiController {
   workers.deleteById(id);
  }
  @PutMapping("/projects/{id}")
- public Project updateProject(@PathVariable Long id,@RequestBody Project input) {
+ public Project updateProject(@PathVariable Long id,@RequestBody(required=false) Project input) {
+  validateProject(input,false);
+  validateProjectReferences(input);
   Project p=projects.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
-  if(blank(input.projectName)||blank(input.customerName)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and customer names are required");
-  if(input.assignedWorkerId!=null && !workers.existsById(input.assignedWorkerId)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Worker ID not found");
   if(input.customerId!=null) {
-   Customer c=customers.findById(input.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
-   p.customerId=c.id; p.customerName=c.fullName;
+   Customer customer=customers.findById(input.customerId).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
+   p.customerId=customer.id; p.customerName=customer.fullName;
   } else { p.customerId=null; p.customerName=input.customerName; }
   p.projectName=input.projectName; p.workType=input.workType; p.location=input.location;
   p.targetDate=input.targetDate; p.assignedWorkerId=input.assignedWorkerId; p.notes=input.notes;
   if(input.status!=null) p.status=input.status;
+  if(input.deliveryStatus!=null) p.deliveryStatus=input.deliveryStatus;
   return projects.save(p);
  }
  @DeleteMapping("/projects/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
