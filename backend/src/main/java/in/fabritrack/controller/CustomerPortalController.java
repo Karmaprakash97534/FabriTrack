@@ -2,6 +2,7 @@ package in.fabritrack.controller;
 
 import in.fabritrack.model.*;
 import in.fabritrack.repo.*;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -63,7 +64,16 @@ public class CustomerPortalController {
         Customer customer = new Customer();
         customer.fullName = name; customer.email = email; customer.phone = phone;
         customer.passwordHash = passwordEncoder.encode(password);
-        customers.save(customer);
+        try {
+            customers.save(customer);
+        } catch (DataIntegrityViolationException exception) {
+            // A concurrent registration may pass the pre-check before another request inserts this email.
+            if (customers.existsByEmailIgnoreCase(email)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "An account with this email already exists", exception);
+            }
+            throw exception;
+        }
         request.changeSessionId();
         session.setAttribute(SESSION_CUSTOMER_ID, customer.id);
         return customerView(customer);
