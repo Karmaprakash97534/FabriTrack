@@ -91,4 +91,57 @@ class CustomerPortalControllerValidationTest {
         assertEquals(HttpStatus.UNAUTHORIZED, error.getStatusCode());
         verify(customers, never()).findByEmailIgnoreCase(anyString());
     }
+
+    @Test
+    void registrationRejectsNullBodyAsBadRequest() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.register(null, session, request));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(customers, never()).save(any());
+    }
+
+    @Test
+    void loginRejectsNullBodyWithoutDatabaseLookup() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.login(null, session, request));
+        assertEquals(HttpStatus.UNAUTHORIZED, error.getStatusCode());
+        verify(customers, never()).findByEmailIgnoreCase(anyString());
+    }
+
+    @Test
+    void profileUpdateRejectsNullBodyAsBadRequest() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.updateProfile(null, session));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(customers, never()).save(any());
+    }
+
+    @Test
+    void enquiryCreationRejectsNullBodyAsBadRequest() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createEnquiry(null, session));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(enquiries, never()).save(any());
+    }
+
+    @Test
+    void feedbackSubmissionRejectsNullBodyAsBadRequest() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(null, session));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(feedback, never()).save(any());
+    }
+
 }
