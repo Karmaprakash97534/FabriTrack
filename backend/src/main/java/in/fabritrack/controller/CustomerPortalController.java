@@ -44,6 +44,8 @@ public class CustomerPortalController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String,Object> register(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Registration details are required");
         String name = clean(body.get("fullName"));
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String phone = clean(body.get("phone"));
@@ -71,6 +73,8 @@ public class CustomerPortalController {
 
     @PostMapping("/login")
     public Map<String,Object> login(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String password = body.get("password");
         if (email.length() > 180 || password == null || password.length() > 72
@@ -95,6 +99,8 @@ public class CustomerPortalController {
     @PutMapping("/profile")
     public Map<String,Object> updateProfile(@RequestBody Map<String,String> body, HttpSession session) {
         Customer customer = currentCustomer(session);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profile details are required");
         String name = clean(body.get("fullName"));
         String phone = clean(body.get("phone"));
         if (name.isBlank() || phone.isBlank())
@@ -224,6 +230,8 @@ public class CustomerPortalController {
     @ResponseStatus(HttpStatus.CREATED)
     public Enquiry createEnquiry(@RequestBody Enquiry input, HttpSession session) {
         Customer customer = currentCustomer(session);
+        if (input == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enquiry details are required");
         if (blank(input.workType))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Work type is required");
         if (input.workType.length() > 100 || lengthExceeds(input.material, 80)
@@ -259,6 +267,8 @@ public class CustomerPortalController {
     @ResponseStatus(HttpStatus.CREATED)
     public CustomerFeedback submitFeedback(@RequestBody Map<String,Object> body, HttpSession session) {
         Customer customer=currentCustomer(session);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Feedback details are required");
         Object projectValue=body.get("projectId"), ratingValue=body.get("rating");
         if(!(projectValue instanceof Number) || !(ratingValue instanceof Number))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and rating are required");
