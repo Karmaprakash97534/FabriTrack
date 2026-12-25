@@ -259,18 +259,23 @@ public class CustomerPortalController {
     @ResponseStatus(HttpStatus.CREATED)
     public CustomerFeedback submitFeedback(@RequestBody Map<String,Object> body, HttpSession session) {
         Customer customer=currentCustomer(session);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Project and rating are required");
         Object projectValue=body.get("projectId"), ratingValue=body.get("rating");
-        if(!(projectValue instanceof Number) || !(ratingValue instanceof Number))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and rating are required");
+        if(!(projectValue instanceof Number) || !(ratingValue instanceof Number)
+                || !isWholeNumber((Number) projectValue) || !isWholeNumber((Number) ratingValue))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and rating must be whole numbers");
         Long projectId=((Number)projectValue).longValue();
         int rating=((Number)ratingValue).intValue();
+        if(projectId < 1)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project ID must be positive");
         if(rating<1 || rating>5) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Rating must be between 1 and 5");
         Project project=projects.findById(projectId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
         if(!Objects.equals(project.customerId,customer.id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found");
         if(!"COMPLETED".equalsIgnoreCase(project.status)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is available after project completion");
         if(feedback.existsByCustomerIdAndProjectId(customer.id,projectId))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Feedback already submitted for this project");
-        String comments=String.valueOf(body.getOrDefault("comments","")).trim();
+        String comments=Objects.toString(body.get("comments"), "").trim();
         if(comments.length()>1500) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is too long");
         CustomerFeedback item=new CustomerFeedback(); item.customerId=customer.id; item.projectId=projectId;
         item.rating=rating; item.comments=comments;
@@ -294,5 +299,12 @@ public class CustomerPortalController {
     private boolean blank(String value) { return value == null || value.trim().isEmpty(); }
     private boolean lengthExceeds(String value, int maximum) {
         return value != null && value.length() > maximum;
+    }
+    private boolean isWholeNumber(Number value) {
+        try {
+            return new java.math.BigDecimal(value.toString()).stripTrailingZeros().scale() <= 0;
+        } catch (NumberFormatException ex) {
+            return false;
+        }
     }
 }
