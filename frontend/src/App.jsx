@@ -208,6 +208,26 @@ function App() {
         <p className="business-benefits-footnote">Available information depends on the records entered and updates shared by your team. FabriTrack does not claim automatic production, inventory or accounting integrations.</p>
       </section>
 
+      <section className="project-catalog-section" id="project-catalog">
+        <div className="project-catalog-heading">
+          <p className="eyebrow">FABRITRACK PROJECT CATALOGUE</p>
+          <h2>Everything we have built,<br /><em>in one clear view.</em></h2>
+          <p>Explore the key website experiences, business workflows and engineering foundations currently represented in the FabriTrack project.</p>
+        </div>
+        <div className="project-catalog-track" aria-label="FabriTrack project feature catalogue">
+          <article className="project-catalog-card"><span className="catalog-index">01 / CUSTOMER EXPERIENCE</span><div className="catalog-mark">⌕</div><h3>Customer Enquiries</h3><p>Structured project requests with work type, material, quantity, dimensions and location.</p><span className="catalog-status">WEBSITE FEATURE</span></article>
+          <article className="project-catalog-card"><span className="catalog-index">02 / ESTIMATION</span><div className="catalog-mark">₹</div><h3>Smart Cost Estimator</h3><p>Indicative estimates using material weight, rates, labour, overhead, margin and GST.</p><span className="catalog-status">WEBSITE FEATURE</span></article>
+          <article className="project-catalog-card"><span className="catalog-index">03 / CUSTOMER PORTAL</span><div className="catalog-mark">◎</div><h3>Customer Account</h3><p>Customer sign-in and access to account-linked enquiries and updates made available to the customer.</p><span className="catalog-status">PORTAL WORKFLOW</span></article>
+          <article className="project-catalog-card"><span className="catalog-index">04 / QUOTATIONS</span><div className="catalog-mark">▤</div><h3>Quotation Records</h3><p>Quotation preparation, decision workflow and PDF quotation records for business follow-up.</p><span className="catalog-status">BUSINESS WORKFLOW</span></article>
+          <article className="project-catalog-card"><span className="catalog-index">05 / PROJECT COORDINATION</span><div className="catalog-mark">⌁</div><h3>Project Updates & Feedback</h3><p>Project information, shared progress updates and customer feedback workflows.</p><span className="catalog-status">PORTAL WORKFLOW</span></article>
+          <article className="project-catalog-card"><span className="catalog-index">06 / WORKSHOP NETWORK</span><div className="catalog-mark">⚙</div><h3>Workshop Partnership</h3><p>Workshop introduction form to share business details, specialities and service locations.</p><span className="catalog-status">WEBSITE FEATURE</span></article>
+          <article className="project-catalog-card"><span className="catalog-index">07 / ADMINISTRATION</span><div className="catalog-mark">▦</div><h3>Admin & Operations</h3><p>Admin-side tools for managing enquiries, workers, projects and business records.</p><span className="catalog-status">BACKEND WORKFLOW</span></article>
+          <article className="project-catalog-card"><span className="catalog-index">08 / SECURITY</span><div className="catalog-mark">◇</div><h3>Account & Data Protection</h3><p>Protected routes, customer-scoped access, validation and security-focused automated tests.</p><span className="catalog-status">SECURITY WORK</span></article>
+          <article className="project-catalog-card"><span className="catalog-index">09 / QUALITY ENGINEERING</span><div className="catalog-mark">✓</div><h3>Automated Build & Tests</h3><p>GitHub Actions checks for the Java backend test suite and frontend production build.</p><span className="catalog-status">CI CHECKS</span></article>
+        </div>
+        <p className="project-catalog-note">This catalogue describes project features and engineering work represented in the codebase. It does not imply that every workflow has completed final end-to-end browser verification or that roadmap integrations are already live.</p>
+      </section>
+
       <section className="quality-section" id="quality">
         <div className="quality-intro">
           <p className="eyebrow">BUILT WITH QUALITY IN MIND</p>

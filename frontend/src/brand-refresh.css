@@ -139,3 +139,28 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 @media(max-width:700px){.business-benefits-section{padding:65px 20px}.business-benefits-grid{grid-template-columns:1fr 1fr;gap:10px}.business-benefit-card{min-height:245px;padding:20px 15px}.business-benefit-card h3{font-size:14px}}
 @media(max-width:420px){.business-benefits-grid{grid-template-columns:1fr}.business-benefit-card{min-height:unset}}
 @media(prefers-reduced-motion:reduce){.business-benefit-card{animation:none}.business-benefit-card,.business-benefit-card:after{transition:none}}
+
+
+/* Animated catalogue of delivered FabriTrack project work */
+.project-catalog-section{padding:96px max(6vw,24px);background:#101d33;color:#fff;overflow:hidden}
+.project-catalog-heading{max-width:760px;margin:0 auto 44px;text-align:center}
+.project-catalog-heading .eyebrow{color:#e9b65e}
+.project-catalog-heading h2{font:800 clamp(32px,4vw,49px)/1.12 Manrope,sans-serif;letter-spacing:-1.7px;color:#fff;margin:0 0 16px}
+.project-catalog-heading h2 em{font-style:normal;color:#e9b65e}
+.project-catalog-heading>p:last-child{max-width:680px;margin:0 auto;color:#b8c4d3;font-size:14px;line-height:1.9}
+.project-catalog-track{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.project-catalog-card{position:relative;min-height:245px;padding:25px 23px;background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.13);border-radius:12px;overflow:hidden;animation:ft-catalog-enter .65s both;transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.project-catalog-card:nth-child(2){animation-delay:.06s}.project-catalog-card:nth-child(3){animation-delay:.12s}.project-catalog-card:nth-child(4){animation-delay:.18s}.project-catalog-card:nth-child(5){animation-delay:.24s}.project-catalog-card:nth-child(6){animation-delay:.30s}.project-catalog-card:nth-child(7){animation-delay:.36s}.project-catalog-card:nth-child(8){animation-delay:.42s}.project-catalog-card:nth-child(9){animation-delay:.48s}
+.project-catalog-card:after{content:"";position:absolute;width:130px;height:130px;right:-55px;bottom:-65px;border-radius:50%;background:rgba(233,168,62,.10);transition:transform .35s ease}
+.project-catalog-card:hover{transform:translateY(-6px);border-color:rgba(233,182,94,.65);background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.055))}
+.project-catalog-card:hover:after{transform:scale(1.5)}
+.catalog-index{color:#aebdd0;font:700 9px Manrope,sans-serif;letter-spacing:1.25px}
+.catalog-mark{width:48px;height:48px;display:grid;place-items:center;margin:22px 0 17px;border-radius:12px;background:rgba(233,168,62,.15);color:#f0bd63;font-size:25px;font-weight:800}
+.project-catalog-card h3{position:relative;z-index:1;margin:0 0 9px;color:#fff;font:800 17px/1.35 Manrope,sans-serif}
+.project-catalog-card p{position:relative;z-index:1;margin:0 0 18px;color:#bac6d5;font-size:12px;line-height:1.75}
+.catalog-status{position:relative;z-index:1;display:inline-block;padding:6px 9px;border:1px solid rgba(233,182,94,.3);border-radius:999px;color:#edc77f;font:700 8px Manrope,sans-serif;letter-spacing:1px}
+.project-catalog-note{max-width:1000px;margin:28px auto 0;text-align:center;color:#91a1b5;font-size:10px;line-height:1.8}
+@keyframes ft-catalog-enter{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.project-catalog-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.project-catalog-section{padding:68px 18px}.project-catalog-track{grid-template-columns:1fr;gap:12px}.project-catalog-card{min-height:unset;padding:22px}.catalog-mark{margin:17px 0 13px}}
+@media(prefers-reduced-motion:reduce){.project-catalog-card{animation:none;transition:none}.project-catalog-card:after{transition:none}}
