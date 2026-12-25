@@ -41,7 +41,8 @@ public class ApiController {
  public Enquiry addEnquiry(@RequestBody Enquiry e) {
   if(blank(e.customerName)||blank(e.phone)||blank(e.workType)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
   if(overLimit(e.customerName,120)||overLimit(e.phone,25)||overLimit(e.workType,100)
-      ||overLimit(e.material,80)||overLimit(e.dimensions,120)||overLimit(e.location,180)||overLimit(e.notes,2000))
+      ||overLimit(e.material,80)||overLimit(e.dimensions,120)||overLimit(e.location,180)||overLimit(e.notes,2000)
+      ||overLimit(e.marketingSource,40)||overLimit(e.marketingCampaign,120))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"One or more enquiry fields exceed the allowed length");
   if(e.quantity!=null && (e.quantity<1 || e.quantity>10000))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be between 1 and 10000");
@@ -49,6 +50,8 @@ public class ApiController {
   e.id=null;
   e.customerId=null;
   e.status="NEW";
+  e.marketingSource=normalizeMarketingSource(e.marketingSource);
+  e.marketingCampaign=blank(e.marketingCampaign)?null:e.marketingCampaign.trim();
   e.createdAt=java.time.LocalDateTime.now();
   if(e.quantity==null) e.quantity=1;
   return enquiries.save(e);
@@ -271,6 +274,11 @@ public class ApiController {
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quotation text exceeds the allowed length");
  }
 
+ private String normalizeMarketingSource(String source) {
+  if(blank(source)) return "DIRECT";
+  String normalized=source.trim().toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9_-]","");
+  return Set.of("DIRECT","GOOGLE","SOCIAL","WHATSAPP","REFERRAL","EMAIL","OTHER").contains(normalized)?normalized:"OTHER";
+ }
  private String normalizeEnquiryStatus(String status) {
   String normalized=status.trim().toUpperCase(Locale.ROOT);
   if(!Set.of("NEW","CONTACTED","QUOTED","CONVERTED","CLOSED","COMPLETED").contains(normalized))
