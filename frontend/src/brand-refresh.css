@@ -164,3 +164,22 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 @media(max-width:900px){.project-catalog-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.project-catalog-section{padding:68px 18px}.project-catalog-track{grid-template-columns:1fr;gap:12px}.project-catalog-card{min-height:unset;padding:22px}.catalog-mark{margin:17px 0 13px}}
 @media(prefers-reduced-motion:reduce){.project-catalog-card{animation:none;transition:none}.project-catalog-card:after{transition:none}}
+
+
+/* FabriTrack branded service photography gallery */
+.service-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.service-card{overflow:hidden;border:1px solid #e5eaf0;border-radius:12px;background:#fff;box-shadow:0 14px 34px rgba(16,29,51,.07);transition:transform .28s ease,box-shadow .28s ease}
+.service-card:hover{transform:translateY(-7px);box-shadow:0 22px 42px rgba(16,29,51,.13)}
+.service-image{height:190px;overflow:hidden;background:#e9eef5;position:relative}
+.service-image:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(9,26,51,.48))}
+.service-image img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .55s ease}
+.service-card:hover .service-image img{transform:scale(1.06)}
+.service-meta{display:flex;align-items:center;justify-content:space-between;padding:17px 18px 0}
+.service-meta span{font:800 10px Manrope,sans-serif;letter-spacing:1.4px;color:#bd8127}
+.service-meta b{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#edf3fa;color:#142d52;font-size:19px}
+.service-card h3{padding:0 18px;margin:10px 0 8px;color:#142d52;font:800 18px/1.3 Manrope,sans-serif}
+.service-card p{padding:0 18px;margin:0 0 16px;color:#718096;font-size:12px;line-height:1.8;min-height:66px}
+.service-card>a{display:flex;justify-content:space-between;align-items:center;margin:0 18px 18px;padding-top:12px;border-top:1px solid #edf0f4;color:#bd8127;font-size:11px;font-weight:800;text-decoration:none}
+@media(max-width:1050px){.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.service-grid{grid-template-columns:1fr}.service-image{height:210px}.service-card p{min-height:unset}}
+@media(prefers-reduced-motion:reduce){.service-card,.service-image img{transition:none}}
