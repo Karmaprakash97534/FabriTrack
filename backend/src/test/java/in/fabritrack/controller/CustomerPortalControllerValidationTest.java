@@ -243,4 +243,41 @@ class CustomerPortalControllerValidationTest {
         verify(request, never()).changeSessionId();
     }
 
+
+    @Test
+    void customerCannotReadAnotherCustomersProjectUpdates() {
+        Customer customer = new Customer();
+        customer.id = 7L;
+        Project otherProject = new Project();
+        otherProject.id = 12L;
+        otherProject.customerId = 99L;
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        when(projects.findById(12L)).thenReturn(java.util.Optional.of(otherProject));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.myProjectUpdates(12L, session));
+
+        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verify(projectUpdates, never()).findByProjectIdOrderByCreatedAtDesc(12L);
+    }
+
+    @Test
+    void customerCannotSubmitFeedbackForAnotherCustomersProject() {
+        Customer customer = new Customer();
+        customer.id = 7L;
+        Project otherProject = new Project();
+        otherProject.id = 12L;
+        otherProject.customerId = 99L;
+        otherProject.status = "COMPLETED";
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        when(projects.findByIdForUpdate(12L)).thenReturn(java.util.Optional.of(otherProject));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(Map.of("projectId", 12, "rating", 5), session));
+
+        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verify(feedback, never()).save(any());
+    }
 }
