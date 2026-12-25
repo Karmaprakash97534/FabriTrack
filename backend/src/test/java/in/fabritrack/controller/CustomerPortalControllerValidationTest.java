@@ -7,6 +7,10 @@ import in.fabritrack.repo.QuotationRepository;
 import in.fabritrack.repo.ProjectUpdateRepository;
 import in.fabritrack.repo.CustomerFeedbackRepository;
 import in.fabritrack.repo.PaymentRepository;
+import in.fabritrack.model.Customer;
+import in.fabritrack.model.Project;
+import in.fabritrack.model.Quotation;
+import java.util.Optional;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -47,6 +51,65 @@ class CustomerPortalControllerValidationTest {
         request = mock(HttpServletRequest.class);
         controller = new CustomerPortalController(customers, enquiries, projects, quotations,
                 projectUpdates, feedback, payments, passwordEncoder);
+    }
+
+    @Test
+    void customerCannotReadAnotherCustomersProjectUpdates() {
+        Customer signedIn = new Customer();
+        signedIn.id = 10L;
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(10L);
+        when(customers.findById(10L)).thenReturn(Optional.of(signedIn));
+
+        Project anotherCustomersProject = new Project();
+        anotherCustomersProject.id = 55L;
+        anotherCustomersProject.customerId = 20L;
+        when(projects.findById(55L)).thenReturn(Optional.of(anotherCustomersProject));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.myProjectUpdates(55L, session));
+
+        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verify(projectUpdates, never()).findByProjectIdOrderByCreatedAtDesc(55L);
+    }
+
+    @Test
+    void customerCannotDecideAnotherCustomersQuotation() {
+        Customer signedIn = new Customer();
+        signedIn.id = 10L;
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(10L);
+        when(customers.findById(10L)).thenReturn(Optional.of(signedIn));
+
+        Quotation anotherCustomersQuotation = new Quotation();
+        anotherCustomersQuotation.id = 77L;
+        anotherCustomersQuotation.customerId = 20L;
+        anotherCustomersQuotation.status = "SENT";
+        when(quotations.findById(77L)).thenReturn(Optional.of(anotherCustomersQuotation));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.decideOnQuotation(77L, Map.of("decision", "APPROVED"), session));
+
+        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verify(quotations, never()).save(any());
+    }
+
+    @Test
+    void customerCannotSubmitFeedbackForAnotherCustomersProject() {
+        Customer signedIn = new Customer();
+        signedIn.id = 10L;
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(10L);
+        when(customers.findById(10L)).thenReturn(Optional.of(signedIn));
+
+        Project anotherCustomersProject = new Project();
+        anotherCustomersProject.id = 56L;
+        anotherCustomersProject.customerId = 20L;
+        anotherCustomersProject.status = "COMPLETED";
+        when(projects.findById(56L)).thenReturn(Optional.of(anotherCustomersProject));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(Map.of("projectId", 56L, "rating", 5), session));
+
+        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verify(feedback, never()).save(any());
     }
 
     @Test
