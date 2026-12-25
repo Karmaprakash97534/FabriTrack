@@ -341,6 +341,7 @@ public class ApiController {
   return payments.save(saved);
  }
 
- private String normalizeOptionalText(String value){return blank(value)?null:value.trim();}\n private boolean blank(String s){return s==null||s.trim().isEmpty();}
+ private String normalizeOptionalText(String value){return blank(value)?null:value.trim();}
+ private boolean blank(String s){return s==null||s.trim().isEmpty();}
  private boolean overLimit(String s,int max){return s!=null&&s.length()>max;}
 }
