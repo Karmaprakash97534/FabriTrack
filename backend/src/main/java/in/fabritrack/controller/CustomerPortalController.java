@@ -44,6 +44,8 @@ public class CustomerPortalController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String,Object> register(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Registration request body is required");
         String name = clean(body.get("fullName"));
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String phone = clean(body.get("phone"));
@@ -71,6 +73,8 @@ public class CustomerPortalController {
 
     @PostMapping("/login")
     public Map<String,Object> login(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Login request body is required");
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String password = body.get("password");
         if (email.length() > 180 || password == null || password.length() > 72
@@ -95,6 +99,8 @@ public class CustomerPortalController {
     @PutMapping("/profile")
     public Map<String,Object> updateProfile(@RequestBody Map<String,String> body, HttpSession session) {
         Customer customer = currentCustomer(session);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profile request body is required");
         String name = clean(body.get("fullName"));
         String phone = clean(body.get("phone"));
         if (name.isBlank() || phone.isBlank())
