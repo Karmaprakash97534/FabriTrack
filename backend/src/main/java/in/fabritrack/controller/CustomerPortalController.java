@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -43,7 +45,9 @@ public class CustomerPortalController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String,Object> register(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+    public Map<String,Object> register(@RequestBody(required = false) Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Registration details are required");
         String name = clean(body.get("fullName"));
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String phone = clean(body.get("phone"));
@@ -63,14 +67,22 @@ public class CustomerPortalController {
         Customer customer = new Customer();
         customer.fullName = name; customer.email = email; customer.phone = phone;
         customer.passwordHash = passwordEncoder.encode(password);
-        customers.save(customer);
+        try {
+            customers.save(customer);
+        } catch (DataIntegrityViolationException ex) {
+            if (customers.existsByEmailIgnoreCase(email))
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists");
+            throw ex;
+        }
         request.changeSessionId();
         session.setAttribute(SESSION_CUSTOMER_ID, customer.id);
         return customerView(customer);
     }
 
     @PostMapping("/login")
-    public Map<String,Object> login(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+    public Map<String,Object> login(@RequestBody(required = false) Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String password = body.get("password");
         if (email.length() > 180 || password == null || password.length() > 72
@@ -93,8 +105,10 @@ public class CustomerPortalController {
     public Map<String,Object> me(HttpSession session) { return customerView(currentCustomer(session)); }
 
     @PutMapping("/profile")
-    public Map<String,Object> updateProfile(@RequestBody Map<String,String> body, HttpSession session) {
+    public Map<String,Object> updateProfile(@RequestBody(required = false) Map<String,String> body, HttpSession session) {
         Customer customer = currentCustomer(session);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profile details are required");
         String name = clean(body.get("fullName"));
         String phone = clean(body.get("phone"));
         if (name.isBlank() || phone.isBlank())
@@ -123,10 +137,11 @@ public class CustomerPortalController {
     }
 
     @PostMapping("/quotations/{id}/decision")
-    public Quotation decideOnQuotation(@PathVariable Long id, @RequestBody Map<String,String> body,
-            HttpSession session) {
+    @Transactional
+    public Quotation decideOnQuotation(@PathVariable Long id,
+            @RequestBody(required = false) Map<String,String> body, HttpSession session) {
         Customer customer = currentCustomer(session);
-        Quotation quotation = quotations.findById(id).orElseThrow(
+        Quotation quotation = quotations.findByIdForUpdate(id).orElseThrow(
             () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found"));
         if (!Objects.equals(quotation.customerId, customer.id))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found");
@@ -222,8 +237,10 @@ public class CustomerPortalController {
 
     @PostMapping("/enquiries")
     @ResponseStatus(HttpStatus.CREATED)
-    public Enquiry createEnquiry(@RequestBody Enquiry input, HttpSession session) {
+    public Enquiry createEnquiry(@RequestBody(required = false) Enquiry input, HttpSession session) {
         Customer customer = currentCustomer(session);
+        if (input == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enquiry details are required");
         if (blank(input.workType))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Work type is required");
         if (input.workType.length() > 100 || lengthExceeds(input.material, 80)
@@ -257,20 +274,26 @@ public class CustomerPortalController {
 
     @PostMapping("/feedback")
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public CustomerFeedback submitFeedback(@RequestBody Map<String,Object> body, HttpSession session) {
         Customer customer=currentCustomer(session);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Project and rating are required");
         Object projectValue=body.get("projectId"), ratingValue=body.get("rating");
-        if(!(projectValue instanceof Number) || !(ratingValue instanceof Number))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and rating are required");
+        if(!(projectValue instanceof Number) || !(ratingValue instanceof Number)
+                || !isWholeNumber((Number) projectValue) || !isWholeNumber((Number) ratingValue))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and rating must be whole numbers");
         Long projectId=((Number)projectValue).longValue();
         int rating=((Number)ratingValue).intValue();
+        if(projectId < 1)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project ID must be positive");
         if(rating<1 || rating>5) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Rating must be between 1 and 5");
-        Project project=projects.findById(projectId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
+        Project project=projects.findByIdForUpdate(projectId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
         if(!Objects.equals(project.customerId,customer.id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found");
         if(!"COMPLETED".equalsIgnoreCase(project.status)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is available after project completion");
         if(feedback.existsByCustomerIdAndProjectId(customer.id,projectId))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Feedback already submitted for this project");
-        String comments=String.valueOf(body.getOrDefault("comments","")).trim();
+        String comments=Objects.toString(body.get("comments"), "").trim();
         if(comments.length()>1500) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is too long");
         CustomerFeedback item=new CustomerFeedback(); item.customerId=customer.id; item.projectId=projectId;
         item.rating=rating; item.comments=comments;
@@ -294,5 +317,12 @@ public class CustomerPortalController {
     private boolean blank(String value) { return value == null || value.trim().isEmpty(); }
     private boolean lengthExceeds(String value, int maximum) {
         return value != null && value.length() > maximum;
+    }
+    private boolean isWholeNumber(Number value) {
+        try {
+            return new java.math.BigDecimal(value.toString()).stripTrailingZeros().scale() <= 0;
+        } catch (NumberFormatException ex) {
+            return false;
+        }
     }
 }

@@ -45,6 +45,39 @@ class CustomerDocumentControllerTest {
     }
 
     @Test
+    void uploadUrlRejectsNullRequestBody() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createUploadUrl(9L, null, session));
+
+        assertEquals(400, error.getStatusCode().value());
+        verify(documents, never()).save(any());
+        verifyNoInteractions(presigner);
+    }
+
+    @Test
+    void uploadUrlRejectsFractionalFileSize() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createUploadUrl(9L,
+                        java.util.Map.of("contentType", "application/pdf", "sizeBytes", 1.5,
+                                "fileName", "drawing.pdf"), session));
+
+        assertEquals(400, error.getStatusCode().value());
+        verify(documents, never()).save(any());
+        verifyNoInteractions(presigner);
+    }
+
+    @Test
+    void uploadUrlRejectsNonTextContentType() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createUploadUrl(9L,
+                        java.util.Map.of("contentType", 123, "sizeBytes", 100L), session));
+
+        assertEquals(400, error.getStatusCode().value());
+        verify(documents, never()).save(any());
+        verifyNoInteractions(presigner);
+    }
+
+    @Test
     void completionVerifiesStoredSizeAndContentTypeThenPersists() {
         ProjectDocument doc = pendingDocument();
         when(documents.findByIdAndProjectIdAndCustomerId(7L, 9L, 41L)).thenReturn(Optional.of(doc));
