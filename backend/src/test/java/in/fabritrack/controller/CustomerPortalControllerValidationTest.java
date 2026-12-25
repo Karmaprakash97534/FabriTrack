@@ -1,6 +1,9 @@
 package in.fabritrack.controller;
 
 import in.fabritrack.repo.CustomerRepository;
+import in.fabritrack.model.Customer;
+import in.fabritrack.model.Project;
+import in.fabritrack.model.CustomerFeedback;
 import in.fabritrack.repo.EnquiryRepository;
 import in.fabritrack.repo.ProjectRepository;
 import in.fabritrack.repo.QuotationRepository;
@@ -91,4 +94,59 @@ class CustomerPortalControllerValidationTest {
         assertEquals(HttpStatus.UNAUTHORIZED, error.getStatusCode());
         verify(customers, never()).findByEmailIgnoreCase(anyString());
     }
+
+    @Test
+    void feedbackRejectsNullBodyWithBadRequest() {
+        Customer customer = new Customer();
+        customer.id = 7L;
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(null, session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(feedback, never()).save(any());
+    }
+
+    @Test
+    void feedbackRejectsFractionalRatingInsteadOfTruncatingIt() {
+        Customer customer = new Customer();
+        customer.id = 7L;
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(Map.of("projectId", 12, "rating", 4.8), session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(projects, never()).findById(any());
+        verify(feedback, never()).save(any());
+    }
+
+    @Test
+    void feedbackTreatsNullCommentsAsEmptyText() {
+        Customer customer = new Customer();
+        customer.id = 7L;
+        Project project = new Project();
+        project.id = 12L;
+        project.customerId = 7L;
+        project.status = "COMPLETED";
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        when(projects.findById(12L)).thenReturn(java.util.Optional.of(project));
+        when(feedback.existsByCustomerIdAndProjectId(7L, 12L)).thenReturn(false);
+
+        controller.submitFeedback(new java.util.HashMap<>() {{
+            put("projectId", 12);
+            put("rating", 5);
+            put("comments", null);
+        }}, session);
+
+        org.mockito.ArgumentCaptor<CustomerFeedback> captor =
+                org.mockito.ArgumentCaptor.forClass(CustomerFeedback.class);
+        verify(feedback).save(captor.capture());
+        assertEquals("", captor.getValue().comments);
+    }
+
 }
