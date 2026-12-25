@@ -150,6 +150,29 @@ $('cuttingOrder').addEventListener('change',async e=>{
  const id=e.target.value;if(!id){$('cuttingTable').innerHTML='';return}
  try{const rows=await call('/production-orders/'+id+'/cutting-records');$('cuttingTable').innerHTML=table(rows,[['Material ID',x=>x.materialId],['Input',x=>x.inputQuantity+' '+x.unit],['Usable',x=>x.usableQuantity],['Wastage',x=>x.wastageQuantity],['Date',x=>x.createdAt]])}catch(err){$('cuttingTable').textContent=err.message}
 });
+
+$('qualityAiAnalyze').addEventListener('click',async()=>{
+ const orderId=$('qualityOrder').value;
+ if(!orderId){msg('qualityMsg','Select a production order first.',false);return}
+ $('qualityAiAnalyze').disabled=true;$('qualityAiResult').textContent='Analyzing recorded inspection history…';
+ try{
+  const result=await call('/ai/quality-risk',{method:'POST',body:JSON.stringify({orderId:Number(orderId)})});
+  $('qualityAiResult').textContent=[
+   'AI QUALITY RISK REPORT',
+   'Product / order: '+(result.product_code||'—'),
+   'Inspected: '+(result.inspected_quantity||'—'),
+   'Rejected: '+(result.rejected_quantity||'—'),
+   'Rejection rate: '+(result.rejection_rate_pct||'—')+'%',
+   'Trend: '+(result.trend||'—'),
+   'Risk score: '+(result.risk_score||'—')+' / 100',
+   'Risk level: '+(result.risk_level||'—'),
+   'Recommended actions:',
+   ...(result.recommended_actions||[]).map((x,i)=>(i+1)+'. '+x),
+   result.note||''
+  ].filter(Boolean).join('\n');
+ }catch(err){$('qualityAiResult').textContent='AI analysis unavailable: '+err.message}
+ finally{$('qualityAiAnalyze').disabled=false}
+});
 $('qualityForm').addEventListener('submit',async e=>{
  e.preventDefault();const f=e.currentTarget,x=Object.fromEntries(new FormData(f)),id=x.orderId;delete x.orderId;
  for(const k of ['inspectedQuantity','acceptedQuantity','rejectedQuantity'])x[k]=Number(x[k]);

@@ -2,6 +2,12 @@ package in.fabritrack.service;
 
 import in.fabritrack.model.ErpMaterial;
 import in.fabritrack.model.ErpStockMovement;
+import in.fabritrack.model.ErpQualityInspection;
+import in.fabritrack.model.ErpProductionOrder;
+import in.fabritrack.repo.ErpQualityInspectionRepository;
+import in.fabritrack.repo.ErpProductionOrderRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import in.fabritrack.repo.ErpMaterialRepository;
 import in.fabritrack.repo.ErpStockMovementRepository;
 import java.math.BigDecimal;
@@ -20,18 +26,24 @@ public class ErpAiHealthService {
     private final RestClient restClient;
     private final ErpMaterialRepository materials;
     private final ErpStockMovementRepository movements;
+    private final ErpQualityInspectionRepository inspections;
+    private final ErpProductionOrderRepository productionOrders;
 
     public ErpAiHealthService(
             @Value("${fabritrack.ai.base-url:}") String baseUrl,
             @Value("${fabritrack.ai.service-token:}") String serviceToken,
             RestClient.Builder builder,
             ErpMaterialRepository materials,
-            ErpStockMovementRepository movements) {
+            ErpStockMovementRepository movements,
+            ErpQualityInspectionRepository inspections,
+            ErpProductionOrderRepository productionOrders) {
         this.baseUrl = baseUrl == null ? "" : baseUrl.trim();
         this.serviceToken = serviceToken == null ? "" : serviceToken;
         this.restClient = builder.build();
         this.materials = materials;
         this.movements = movements;
+        this.inspections = inspections;
+        this.productionOrders = productionOrders;
     }
 
     public Map<?, ?> checkHealth() {
@@ -69,6 +81,34 @@ public class ErpAiHealthService {
         ensureConfigured();
         return restClient.post()
             .uri(baseUrl + "/internal/cutting-plan")
+            .header("X-Service-Token", serviceToken)
+            .body(payload)
+            .retrieve()
+            .body(Map.class);
+    }
+
+
+    public Map<?, ?> analyzeQualityRisk(Long orderId) {
+        ensureConfigured();
+        ErpProductionOrder order = productionOrders.findById(orderId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Production order not found"));
+        List<ErpQualityInspection> rows = inspections
+            .findByProductionOrderIdOrderByInspectionDateDesc(orderId);
+        if (rows.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Record at least one quality inspection before running AI analysis");
+        }
+        List<Map<String, Object>> samples = rows.stream()
+            .sorted(java.util.Comparator.comparing(x -> x.inspectionDate))
+            .map(x -> {
+                Map<String, Object> sample = new LinkedHashMap<>();
+                sample.put("batch_reference", x.inspectionNumber);
+                sample.put("inspected_quantity", x.inspectedQuantity);
+                sample.put("rejected_quantity", x.rejectedQuantity);
+                return sample;
+            }).toList();
+        Map<String, Object> payload = Map.of("product_code", order.orderNumber, "samples", samples);
+        return restClient.post()
+            .uri(baseUrl + "/internal/quality-risk")
             .header("X-Service-Token", serviceToken)
             .body(payload)
             .retrieve()

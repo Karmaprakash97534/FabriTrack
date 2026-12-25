@@ -85,6 +85,25 @@ public class ErpAiHealthController {
         public int quantity;
     }
 
+
+    @org.springframework.web.bind.annotation.PostMapping("/quality-risk")
+    public ResponseEntity<?> qualityRisk(@Valid @org.springframework.web.bind.annotation.RequestBody QualityRiskRequest request) {
+        try {
+            return ResponseEntity.ok(aiHealth.analyzeQualityRisk(request.orderId));
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("status", "unavailable", "message", "AI service is not configured"));
+        } catch (RestClientException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(Map.of("status", "unavailable", "message", "AI quality analysis could not be reached"));
+        }
+    }
+
+    public static class QualityRiskRequest {
+        @NotNull @Min(1)
+        public Long orderId;
+    }
+
     @GetMapping("/stock-risk")
     public ResponseEntity<?> stockRisk() {
         try {
