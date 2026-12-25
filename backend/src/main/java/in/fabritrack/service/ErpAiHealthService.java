@@ -162,6 +162,7 @@ public class ErpAiHealthService {
             planOrder.put("order_number", order.orderNumber);
             planOrder.put("product_name", order.productName);
             planOrder.put("product_code", order.productCode);
+            planOrder.put("production_quantity", order.quantity);
             planOrder.put("due_date", order.targetDate);
             planOrder.put("estimated_hours", estimatedHours);
             planOrder.put("priority", priorityValue);
@@ -198,6 +199,7 @@ public class ErpAiHealthService {
                 readiness.add(row);
                 continue;
             }
+
             List<ErpBomLine> lines = bomLines.findByProductCodeIgnoreCaseOrderByIdAsc(code);
             if (lines.isEmpty()) {
                 row.put("status", "BOM_MISSING");
@@ -205,37 +207,67 @@ public class ErpAiHealthService {
                 readiness.add(row);
                 continue;
             }
-            BigDecimal productionQty = productionOrders.findByOrderNumberIgnoreCase(
-                String.valueOf(orderRow.get("order_number"))).orElseThrow().quantity;
+
+            BigDecimal productionQty = (BigDecimal) orderRow.get("production_quantity");
+            Map<Long, List<ErpBomLine>> groupedLines = lines.stream()
+                .collect(java.util.stream.Collectors.groupingBy(
+                    line -> line.materialId, LinkedHashMap::new, java.util.stream.Collectors.toList()));
             List<Map<String, Object>> requirements = new java.util.ArrayList<>();
             boolean shortage = false;
-            for (ErpBomLine line : lines) {
-                ErpMaterial material = materials.findById(line.materialId).orElse(null);
+            boolean dataReview = false;
+
+            for (Map.Entry<Long, List<ErpBomLine>> entry : groupedLines.entrySet()) {
+                List<ErpBomLine> materialLines = entry.getValue();
+                ErpMaterial material = materials.findById(entry.getKey()).orElse(null);
                 if (material == null || !material.active) {
-                    shortage = true;
-                    requirements.add(Map.of("material_id", line.materialId, "status", "MATERIAL_UNAVAILABLE"));
+                    dataReview = true;
+                    Map<String, Object> unavailable = new LinkedHashMap<>();
+                    unavailable.put("material_id", entry.getKey());
+                    unavailable.put("status", "MATERIAL_UNAVAILABLE");
+                    requirements.add(unavailable);
                     continue;
                 }
-                BigDecimal required = line.quantityPerUnit.multiply(productionQty)
+
+                boolean unitsMatch = materialLines.stream().allMatch(line ->
+                    line.unit != null && material.unit != null
+                    && line.unit.trim().equalsIgnoreCase(material.unit.trim()));
+                if (!unitsMatch) {
+                    dataReview = true;
+                    Map<String, Object> mismatch = new LinkedHashMap<>();
+                    mismatch.put("material_sku", material.sku);
+                    mismatch.put("material_name", material.name);
+                    mismatch.put("bom_units", materialLines.stream().map(line -> line.unit).distinct().toList());
+                    mismatch.put("material_unit", material.unit);
+                    mismatch.put("status", "UNIT_MISMATCH");
+                    requirements.add(mismatch);
+                    continue;
+                }
+
+                BigDecimal quantityPerUnit = materialLines.stream()
+                    .map(line -> line.quantityPerUnit)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal required = quantityPerUnit.multiply(productionQty)
                     .setScale(3, RoundingMode.HALF_UP);
                 BigDecimal available = movements.findByMaterialIdOrderByCreatedAtDesc(material.id).stream()
                     .map(ErpStockMovement::quantityDelta)
                     .reduce(material.openingStock, BigDecimal::add)
+                    .max(BigDecimal.ZERO)
                     .setScale(3, RoundingMode.HALF_UP);
                 BigDecimal deficit = required.subtract(available).max(BigDecimal.ZERO)
                     .setScale(3, RoundingMode.HALF_UP);
                 if (deficit.signum() > 0) shortage = true;
+
                 Map<String, Object> materialRow = new LinkedHashMap<>();
                 materialRow.put("material_sku", material.sku);
                 materialRow.put("material_name", material.name);
-                materialRow.put("unit", line.unit);
+                materialRow.put("unit", material.unit);
                 materialRow.put("required", required);
                 materialRow.put("available", available);
                 materialRow.put("shortage", deficit);
                 materialRow.put("status", deficit.signum() > 0 ? "SHORTAGE" : "READY");
                 requirements.add(materialRow);
             }
-            row.put("status", shortage ? "SHORTAGE" : "READY");
+            row.put("status", dataReview ? "DATA_REVIEW" : shortage ? "SHORTAGE" : "READY");
             row.put("materials", requirements);
             readiness.add(row);
         }
