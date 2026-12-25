@@ -44,6 +44,12 @@ class SecurityCsrfIntegrationTest {
     }
 
     @Test
+    void customerLogoutRejectsRequestWithoutCsrfToken() throws Exception {
+        mockMvc.perform(post("/api/customer/logout"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
     void customerLogoutRequiresCsrfAndInvalidatesSession() throws Exception {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("FABRITRACK_CUSTOMER_ID", 999L);
