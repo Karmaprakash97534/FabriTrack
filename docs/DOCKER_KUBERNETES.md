@@ -1,43 +1,38 @@
-# Docker and Kubernetes
+# Docker, GHCR and Kubernetes CI/CD
 
-## What CI/CD currently does
+## Automated pipeline
 
-- GitHub Actions runs the Java 17 backend tests/build.
-- After backend verification, a Docker Buildx job builds the complete image (React/Vite frontend + Spring Boot backend) without publishing it.
-- The existing Render development service continues to auto-deploy commits from `feature/manufacturing-erp-foundation`.
-- Kubernetes manifests are templates only. No cluster credentials or cluster deployment are configured by this repository.
+On pushes to `feature/manufacturing-erp-foundation`, GitHub Actions:
 
-## Build locally
+1. Runs Java 17 Maven verification.
+2. Builds the React/Vite frontend.
+3. Builds the multi-stage Docker image.
+4. Publishes immutable `ghcr.io/karmaprakash97534/fabritrack:<commit-sha>` and convenience `:dev` tags to GitHub Container Registry.
 
-From the repository root:
+Pull requests to `main` run verification but do not publish images or deploy.
+
+## Optional Kubernetes continuous deployment
+
+Kubernetes deployment is deliberately opt-in. To enable it, configure these GitHub repository settings only after a cluster has been provisioned:
+
+- Repository variable `KUBERNETES_DEPLOY_ENABLED=true`
+- Repository secret `KUBE_CONFIG` containing the cluster kubeconfig.
+
+Before enabling, create the namespace secret `fabritrack-secrets` with required OAuth values and persistent PostgreSQL settings, and configure an image pull secret for GHCR if the package is private. The cluster identity must have permission to update the FabriTrack Deployment and Service.
+
+The workflow applies the manifests, sets the Deployment image to the exact commit SHA tag, and waits for rollout. Do not enable this until ingress/TLS, backups, monitoring, PostgreSQL and secret management have been reviewed.
+
+## Local Docker build
 
 ```bash
 docker build -t fabritrack:local .
 docker run --rm -p 8080:8080 -e PORT=8080 fabritrack:local
 ```
 
-The app requires runtime configuration for OAuth. For a real environment, supply the required values securely; never bake credentials into the image.
+## Data safety
 
-## Kubernetes preparation
+The app falls back to in-memory H2 when `SPRING_DATASOURCE_URL` is absent. Kubernetes pods are replaceable; do not use H2 for real customer data. Configure persistent PostgreSQL and backups first. The Deployment stays at one replica until shared persistent storage is ready.
 
-1. Build and publish an immutable image tag to a registry you control.
-2. Create the namespace and a Kubernetes Secret named `fabritrack-secrets` in that namespace. At minimum it must contain `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. For a persistent production setup, also configure `SPRING_DATASOURCE_URL`, `DB_USERNAME`, and `DB_PASSWORD` for PostgreSQL. Use a registry pull secret if the image is private.
-3. Replace the placeholder image in `k8s/deployment.yaml` with the published immutable tag.
-4. Review resource limits, ingress/TLS, network policy, backup and monitoring requirements.
-5. Apply only after the cluster, registry access, secrets and persistent database are ready:
+## Hosting separation
 
-```bash
-kubectl apply -f k8s/namespace.yaml
-kubectl apply -f k8s/deployment.yaml
-kubectl apply -f k8s/service.yaml
-kubectl -n fabritrack rollout status deployment/fabritrack
-kubectl -n fabritrack get pods,service
-```
-
-## Important data warning
-
-The application falls back to an in-memory H2 database when `SPRING_DATASOURCE_URL` is absent. Kubernetes pods are replaceable; do not use this fallback for real customer data. Configure managed/persistent PostgreSQL and backups before production use. The deployment template deliberately uses one replica until shared persistent storage is configured.
-
-## Render vs Kubernetes
-
-Render is the current hosted development environment and already has automatic deployment from the development branch. Kubernetes is a separate hosting target; applying these manifests does not change or deploy to Render or production.
+Render remains the current development host and auto-deploys the development branch. GHCR image publishing is a separate artifact workflow. Kubernetes deployment is disabled until explicitly configured. Neither workflow deploys to the production Render service or changes `main`.
