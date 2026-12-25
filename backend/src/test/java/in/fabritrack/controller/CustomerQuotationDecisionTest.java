@@ -44,7 +44,7 @@ class CustomerQuotationDecisionTest {
         quotation.id = 22L;
         quotation.customerId = 7L;
         quotation.status = "SENT";
-        when(quotations.findById(22L)).thenReturn(Optional.of(quotation));
+        when(quotations.findByIdForUpdate(22L)).thenReturn(Optional.of(quotation));
         when(quotations.save(any(Quotation.class))).thenAnswer(call -> call.getArgument(0));
 
         Quotation result = controller.decideOnQuotation(22L, Map.of("decision", "approved"), session);
