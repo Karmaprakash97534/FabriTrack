@@ -133,6 +133,43 @@ class CustomerDocumentControllerTest {
     }
 
     @Test
+    void missingCustomerSessionIsRejectedBeforeProjectLookup() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(null);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.listDocuments(9L, session));
+
+        assertEquals(401, error.getStatusCode().value());
+        verify(customers, never()).existsById(anyLong());
+        verify(projects, never()).findById(anyLong());
+        verify(documents, never()).findByProjectIdAndCustomerIdAndVerifiedTrueOrderByCreatedAtDesc(anyLong(), anyLong());
+    }
+
+    @Test
+    void malformedCustomerSessionIsRejectedBeforeProjectLookup() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn("41");
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.listDocuments(9L, session));
+
+        assertEquals(401, error.getStatusCode().value());
+        verify(customers, never()).existsById(anyLong());
+        verify(projects, never()).findById(anyLong());
+    }
+
+    @Test
+    void deletedCustomerSessionIsRejectedBeforeProjectLookup() {
+        when(customers.existsById(41L)).thenReturn(false);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.listDocuments(9L, session));
+
+        assertEquals(401, error.getStatusCode().value());
+        verify(projects, never()).findById(anyLong());
+        verify(documents, never()).findByProjectIdAndCustomerIdAndVerifiedTrueOrderByCreatedAtDesc(anyLong(), anyLong());
+    }
+
+    @Test
     void customerCannotAccessAnotherCustomersProject() {
         Project otherProject = new Project();
         otherProject.id = 9L;
