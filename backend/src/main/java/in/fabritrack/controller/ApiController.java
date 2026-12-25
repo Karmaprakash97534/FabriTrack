@@ -199,7 +199,7 @@ public class ApiController {
   e.customerName=input.customerName; e.phone=input.phone; e.workType=input.workType; e.material=input.material;
   e.dimensions=input.dimensions; e.quantity=input.quantity==null?1:input.quantity;
   e.location=input.location; e.installationRequired=input.installationRequired; e.notes=input.notes;
-  if(input.status!=null) e.status=input.status;
+  if(input.status!=null) e.status=normalizeEnquiryStatus(input.status);
   return enquiries.save(e);
  }
  @DeleteMapping("/enquiries/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -269,6 +269,12 @@ public class ApiController {
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quotation text exceeds the allowed length");
  }
 
+ private String normalizeEnquiryStatus(String status) {
+  String normalized=status.trim().toUpperCase(Locale.ROOT);
+  if(!Set.of("NEW","CONTACTED","QUOTED","CONVERTED","CLOSED","COMPLETED").contains(normalized))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid enquiry status");
+  return normalized;
+ }
  private String normalizeQuotationStatus(String status) {
   String normalized=status.trim().toUpperCase(Locale.ROOT);
   if(!Set.of("DRAFT","SENT","APPROVED","REJECTED").contains(normalized))
