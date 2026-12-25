@@ -55,9 +55,8 @@ public class ApiController {
  }
  @GetMapping("/workers") public List<Worker> allWorkers(){return workers.findAll();}
  @PostMapping("/workers") @ResponseStatus(HttpStatus.CREATED)
- public Worker addWorker(@RequestBody Worker w) {
-  if(blank(w.fullName)||blank(w.phone)||blank(w.trade)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Name, phone and trade are required");
-  if(w.availability==null) w.availability="AVAILABLE";
+ public Worker addWorker(@RequestBody(required=false) Worker w) {
+  validateWorker(w);
   return workers.save(w);
  }
  @GetMapping("/workers/suggest")
@@ -203,12 +202,33 @@ public class ApiController {
   enquiries.deleteById(id);
  }
  @PutMapping("/workers/{id}")
- public Worker updateWorker(@PathVariable Long id,@RequestBody Worker input) {
+ public Worker updateWorker(@PathVariable Long id,@RequestBody(required=false) Worker input) {
+  validateWorker(input);
   Worker w=workers.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Worker not found"));
-  if(blank(input.fullName)||blank(input.phone)||blank(input.trade)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Name, phone and trade are required");
   w.fullName=input.fullName; w.phone=input.phone; w.trade=input.trade; w.experienceYears=input.experienceYears;
   w.workMode=input.workMode; w.availability=input.availability; w.skillNotes=input.skillNotes;
   return workers.save(w);
+ }
+
+ private void validateWorker(Worker w) {
+  if(w==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Worker details are required");
+  if(blank(w.fullName)||blank(w.phone)||blank(w.trade))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Name, phone and trade are required");
+  if(overLimit(w.fullName,120)||overLimit(w.phone,25)||overLimit(w.trade,100)||overLimit(w.skillNotes,500))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Worker text exceeds the allowed length");
+  if(w.experienceYears!=null && (w.experienceYears<0||w.experienceYears>60))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Experience must be between 0 and 60 years");
+  if(w.workMode==null) w.workMode="PROJECT";
+  if(w.availability==null) w.availability="AVAILABLE";
+  w.fullName=w.fullName.trim(); w.phone=w.phone.trim(); w.trade=w.trade.trim();
+  w.workMode=w.workMode.trim().toUpperCase(Locale.ROOT);
+  w.availability=w.availability.trim().toUpperCase(Locale.ROOT);
+  if(!Set.of("PROJECT","PERMANENT","CONTRACTOR").contains(w.workMode))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a valid work mode");
+  if(!Set.of("AVAILABLE","BUSY","ON_LEAVE").contains(w.availability))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a valid availability status");
+  if(w.experienceYears==null) w.experienceYears=0;
+  if(w.skillNotes!=null) w.skillNotes=w.skillNotes.trim();
  }
  @DeleteMapping("/workers/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
  public void deleteWorker(@PathVariable Long id) {
