@@ -39,17 +39,24 @@ public class ErpProductionConsumptionController {
         List<ErpBomLine> bom=bomLines.findByProductCodeIgnoreCaseOrderByIdAsc(request.productCode.trim());
         if (bom.isEmpty() || !bom.get(0).productName.equalsIgnoreCase(order.productName))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Product code does not match this production order BOM");
-        ErpBomLine component=bom.stream().filter(line->line.materialId.equals(request.materialId)).findFirst()
-                .orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Material is not part of this product BOM"));
+        List<ErpBomLine> components=bom.stream().filter(line->line.materialId.equals(request.materialId)).toList();
+        if (components.isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Material is not part of this product BOM");
         ErpMaterial material=materials.findByIdForUpdate(request.materialId)
                 .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Material not found"));
         if (!material.active) throw new ResponseStatusException(HttpStatus.CONFLICT,"Inactive material cannot be issued");
+        boolean unitsMatch=components.stream().allMatch(line->line.unit!=null && material.unit!=null
+                && line.unit.trim().equalsIgnoreCase(material.unit.trim()));
+        if (!unitsMatch)
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"BOM unit does not match the material master unit");
 
         String reference="PROD:"+order.orderNumber+":"+material.id;
         BigDecimal alreadyIssued=movements.findByMaterialIdOrderByCreatedAtDesc(material.id).stream()
                 .filter(m->"PRODUCTION_ISSUE".equals(m.movementType) && reference.equals(m.reference))
                 .map(m->m.quantityDelta.abs()).reduce(BigDecimal.ZERO,BigDecimal::add);
-        BigDecimal maximum=component.quantityPerUnit.multiply(order.quantity).setScale(3,RoundingMode.HALF_UP);
+        BigDecimal quantityPerUnit=components.stream().map(line->line.quantityPerUnit)
+                .reduce(BigDecimal.ZERO,BigDecimal::add);
+        BigDecimal maximum=quantityPerUnit.multiply(order.quantity).setScale(3,RoundingMode.HALF_UP);
         if (alreadyIssued.add(request.quantity).compareTo(maximum)>0)
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Issue quantity exceeds BOM requirement for this production order");
         BigDecimal stock=movements.findByMaterialIdOrderByCreatedAtDesc(material.id).stream()
