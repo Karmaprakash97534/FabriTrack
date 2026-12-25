@@ -54,6 +54,35 @@ class CustomerPortalControllerValidationTest {
     }
 
 
+
+    @Test
+    void profileUpdateRejectsNullBodyWithBadRequest() {
+        Customer customer = new Customer();
+        customer.id = 7L;
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.updateProfile(null, session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(customers, never()).save(any());
+    }
+
+    @Test
+    void enquiryCreationRejectsNullBodyWithBadRequest() {
+        Customer customer = new Customer();
+        customer.id = 7L;
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createEnquiry(null, session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(enquiries, never()).save(any());
+    }
+
     @Test
     void registrationRejectsNullBodyWithBadRequest() {
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
