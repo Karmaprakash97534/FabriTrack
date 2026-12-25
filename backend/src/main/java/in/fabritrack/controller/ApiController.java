@@ -188,7 +188,8 @@ public class ApiController {
  }
 
  @PutMapping("/enquiries/{id}")
- public Enquiry updateEnquiry(@PathVariable Long id,@RequestBody Enquiry input) {
+ public Enquiry updateEnquiry(@PathVariable Long id,@RequestBody(required=false) Enquiry input) {
+  if(input==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Enquiry request body is required");
   Enquiry e=enquiries.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Enquiry not found"));
   if(blank(input.customerName)||blank(input.phone)||blank(input.workType))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
