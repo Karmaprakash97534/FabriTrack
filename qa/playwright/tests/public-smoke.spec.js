@@ -13,3 +13,24 @@ test('login page route responds successfully', async ({ page }) => {
   expect(response.status()).toBe(200);
   await expect(page.locator('body')).not.toBeEmpty();
 });
+
+test('customer portal loads its sign-in and registration forms', async ({ page }) => {
+  const response = await page.goto('/customer.html');
+  expect(response, 'customer portal should return an HTTP response').not.toBeNull();
+  expect(response.status()).toBe(200);
+  await expect(page).toHaveTitle(/Customer Portal/i);
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.locator('#loginForm input[name="email"]')).toBeVisible();
+  await expect(page.locator('#loginForm input[name="password"]')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.locator('#registerForm')).toBeVisible();
+  await expect(page.locator('#registerForm input[name="fullName"]')).toBeVisible();
+  await expect(page.locator('#registerForm input[name="phone"]')).toBeVisible();
+});
+
+test('customer portal JavaScript asset is served successfully', async ({ request }) => {
+  const response = await request.get('/customer.js');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('javascript');
+});
