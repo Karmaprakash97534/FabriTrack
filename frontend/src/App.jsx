@@ -28,6 +28,23 @@ async function sendEnquiry(payload) {
   }
 }
 
+function marketingAttribution() {
+  const params = new URLSearchParams(window.location.search);
+  const campaign = (params.get('utm_campaign') || '').trim().slice(0, 120);
+  const taggedSource = (params.get('utm_source') || '').trim().toLowerCase();
+  let source = taggedSource;
+  if (!source && document.referrer) {
+    try {
+      const host = new URL(document.referrer).hostname.toLowerCase();
+      source = /google|bing|yahoo|duckduckgo/.test(host) ? 'google'
+        : /facebook|instagram|linkedin|youtube|tiktok/.test(host) ? 'social' : 'referral';
+    } catch { source = 'referral'; }
+  }
+  const allowed = ['google', 'social', 'whatsapp', 'referral', 'email', 'direct'];
+  return { marketingSource: allowed.includes(source) ? source.toUpperCase() : (source ? 'OTHER' : 'DIRECT'),
+    marketingCampaign: campaign };
+}
+
 function EnquiryForm({ partner = false }) {
   const [status, setStatus] = useState({ text: '', error: false });
   const [busy, setBusy] = useState(false);
@@ -59,6 +76,7 @@ function EnquiryForm({ partner = false }) {
         installationRequired: values.installationRequired === 'true',
         notes: values.notes
       };
+      Object.assign(payload, marketingAttribution());
       await sendEnquiry(payload);
       form.reset();
       setStatus({ text: partner ? 'Thank you! Your partner request has been received.' : 'Thank you! Your project enquiry has been received. Our team can now follow up.', error: false });
@@ -125,7 +143,7 @@ function App() {
           <p className="eyebrow eyebrow-light"><i /> FABRICATION WORK, BETTER ORGANISED</p>
           <h1>Build with precision.<br /><em>Move work forward.</em></h1>
           <p className="hero-lead">From custom metal fabrication to industrial projects, bring your requirements together with a clear enquiry, transparent quotation and organised project tracking.</p>
-          <div className="hero-actions"><a className="button button-gold" href="#enquiry">Start your enquiry <span>→</span></a><a className="quiet-link" href="#services">Explore services ↓</a></div>
+          <div className="hero-actions"><a className="button button-gold" href="#enquiry">Start your enquiry <span>→</span></a><a className="quiet-link" href={"https://wa.me/?text=" + encodeURIComponent("Hello FabriTrack, I would like to discuss a fabrication requirement. " + window.location.origin)} target="_blank" rel="noreferrer">Chat on WhatsApp ↗</a><a className="quiet-link" href="#services">Explore services ↓</a></div>
           <div className="proof"><span>✓</span><div><strong>One connected workflow</strong><small>Enquiry · Estimation · Project updates · Delivery</small></div></div>
         </div>
         <div className="hero-art">
