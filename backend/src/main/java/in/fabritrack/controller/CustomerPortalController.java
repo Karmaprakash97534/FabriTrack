@@ -143,7 +143,21 @@ public class CustomerPortalController {
                 "Only sent quotations can be approved or rejected");
 
         quotation.status = decision;
-        return quotations.save(quotation);
+        Quotation saved = quotations.save(quotation);
+        if ("APPROVED".equals(decision) && projects.findFirstByQuotationId(saved.id).isEmpty()) {
+            Project project = new Project();
+            project.quotationId = saved.id;
+            project.customerId = customer.id;
+            project.customerName = customer.fullName;
+            project.projectName = blank(saved.workDescription)
+                ? "FabriTrack Project - Quotation #" + saved.id : saved.workDescription;
+            project.workType = blank(saved.material) ? "Fabrication" : saved.material;
+            project.status = "PLANNING";
+            project.deliveryStatus = "NOT_SCHEDULED";
+            project.notes = "Created automatically from approved quotation #" + saved.id;
+            projects.save(project);
+        }
+        return saved;
     }
 
 
