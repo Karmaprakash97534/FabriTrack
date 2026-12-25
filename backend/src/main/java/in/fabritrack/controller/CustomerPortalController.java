@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -257,6 +258,7 @@ public class CustomerPortalController {
 
     @PostMapping("/feedback")
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public CustomerFeedback submitFeedback(@RequestBody Map<String,Object> body, HttpSession session) {
         Customer customer=currentCustomer(session);
         if (body == null)
@@ -270,7 +272,7 @@ public class CustomerPortalController {
         if(projectId < 1)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project ID must be positive");
         if(rating<1 || rating>5) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Rating must be between 1 and 5");
-        Project project=projects.findById(projectId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
+        Project project=projects.findByIdForUpdate(projectId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
         if(!Objects.equals(project.customerId,customer.id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found");
         if(!"COMPLETED".equalsIgnoreCase(project.status)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is available after project completion");
         if(feedback.existsByCustomerIdAndProjectId(customer.id,projectId))
