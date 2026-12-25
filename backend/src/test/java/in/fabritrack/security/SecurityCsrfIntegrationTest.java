@@ -2,6 +2,7 @@ package in.fabritrack.security;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -25,6 +26,18 @@ class SecurityCsrfIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Test
+    void adminApiRequiresAdministratorAuthentication() throws Exception {
+        mockMvc.perform(get("/api/dashboard"))
+            .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void customerProfileRequiresCustomerSession() throws Exception {
+        mockMvc.perform(get("/api/customer/me"))
+            .andExpect(status().isUnauthorized());
+    }
 
     @Test
     void publicEnquiryPostRejectsRequestWithoutCsrfToken() throws Exception {
