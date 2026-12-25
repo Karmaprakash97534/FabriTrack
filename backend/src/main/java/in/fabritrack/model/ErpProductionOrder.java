@@ -9,6 +9,7 @@ public class ErpProductionOrder {
  @Column(nullable=false,length=40,unique=true) public String orderNumber;
  @Column(nullable=false,length=40) public String businessUnit;
  @Column(nullable=false,length=160) public String productName;
+ @Column(length=50) public String productCode;
  @Column(nullable=false,length=140) public String customerName;
  @Column(nullable=false,precision=12,scale=3) public BigDecimal quantity;
  @Column(nullable=false,length=20) public String unit;

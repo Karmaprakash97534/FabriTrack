@@ -1,6 +1,7 @@
 package in.fabritrack.service;
 
 import in.fabritrack.model.ErpMaterial;
+import in.fabritrack.model.ErpBomLine;
 import in.fabritrack.model.ErpStockMovement;
 import in.fabritrack.model.ErpQualityInspection;
 import in.fabritrack.model.ErpProductionOrder;
@@ -9,6 +10,7 @@ import in.fabritrack.repo.ErpProductionOrderRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import in.fabritrack.repo.ErpMaterialRepository;
+import in.fabritrack.repo.ErpBomLineRepository;
 import in.fabritrack.repo.ErpStockMovementRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -25,6 +27,7 @@ public class ErpAiHealthService {
     private final String serviceToken;
     private final RestClient restClient;
     private final ErpMaterialRepository materials;
+    private final ErpBomLineRepository bomLines;
     private final ErpStockMovementRepository movements;
     private final ErpQualityInspectionRepository inspections;
     private final ErpProductionOrderRepository productionOrders;
@@ -34,6 +37,7 @@ public class ErpAiHealthService {
             @Value("${fabritrack.ai.service-token:}") String serviceToken,
             RestClient.Builder builder,
             ErpMaterialRepository materials,
+            ErpBomLineRepository bomLines,
             ErpStockMovementRepository movements,
             ErpQualityInspectionRepository inspections,
             ErpProductionOrderRepository productionOrders) {
@@ -41,6 +45,7 @@ public class ErpAiHealthService {
         this.serviceToken = serviceToken == null ? "" : serviceToken;
         this.restClient = builder.build();
         this.materials = materials;
+        this.bomLines = bomLines;
         this.movements = movements;
         this.inspections = inspections;
         this.productionOrders = productionOrders;
@@ -156,6 +161,7 @@ public class ErpAiHealthService {
             planOrder.put("order_id", order.id);
             planOrder.put("order_number", order.orderNumber);
             planOrder.put("product_name", order.productName);
+            planOrder.put("product_code", order.productCode);
             planOrder.put("due_date", order.targetDate);
             planOrder.put("estimated_hours", estimatedHours);
             planOrder.put("priority", priorityValue);
@@ -165,12 +171,75 @@ public class ErpAiHealthService {
         payload.put("planning_date", request.get("planningDate"));
         payload.put("daily_capacity_hours", request.get("dailyCapacityHours"));
         payload.put("orders", planOrders);
-        return restClient.post()
+        Map<?, ?> aiResult = restClient.post()
             .uri(baseUrl + "/internal/production-plan")
             .header("X-Service-Token", serviceToken)
             .body(payload)
             .retrieve()
             .body(Map.class);
+        Map<String, Object> result = new LinkedHashMap<>();
+        if (aiResult != null) result.putAll((Map<String, Object>) aiResult);
+        result.put("material_readiness", buildMaterialReadiness(planOrders));
+        return result;
+    }
+
+
+    private List<Map<String, Object>> buildMaterialReadiness(List<Map<String, Object>> orders) {
+        List<Map<String, Object>> readiness = new java.util.ArrayList<>();
+        for (Map<String, Object> orderRow : orders) {
+            String code = String.valueOf(orderRow.getOrDefault("product_code", "")).trim();
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("order_number", orderRow.get("order_number"));
+            row.put("product_name", orderRow.get("product_name"));
+            row.put("product_code", code.isBlank() ? null : code);
+            if (code.isBlank()) {
+                row.put("status", "PRODUCT_CODE_MISSING");
+                row.put("materials", List.of());
+                readiness.add(row);
+                continue;
+            }
+            List<ErpBomLine> lines = bomLines.findByProductCodeIgnoreCaseOrderByIdAsc(code);
+            if (lines.isEmpty()) {
+                row.put("status", "BOM_MISSING");
+                row.put("materials", List.of());
+                readiness.add(row);
+                continue;
+            }
+            BigDecimal productionQty = productionOrders.findByOrderNumberIgnoreCase(
+                String.valueOf(orderRow.get("order_number"))).orElseThrow().quantity;
+            List<Map<String, Object>> requirements = new java.util.ArrayList<>();
+            boolean shortage = false;
+            for (ErpBomLine line : lines) {
+                ErpMaterial material = materials.findById(line.materialId).orElse(null);
+                if (material == null || !material.active) {
+                    shortage = true;
+                    requirements.add(Map.of("material_id", line.materialId, "status", "MATERIAL_UNAVAILABLE"));
+                    continue;
+                }
+                BigDecimal required = line.quantityPerUnit.multiply(productionQty)
+                    .setScale(3, RoundingMode.HALF_UP);
+                BigDecimal available = movements.findByMaterialIdOrderByCreatedAtDesc(material.id).stream()
+                    .map(ErpStockMovement::quantityDelta)
+                    .reduce(material.openingStock, BigDecimal::add)
+                    .setScale(3, RoundingMode.HALF_UP);
+                BigDecimal deficit = required.subtract(available).max(BigDecimal.ZERO)
+                    .setScale(3, RoundingMode.HALF_UP);
+                if (deficit.signum() > 0) shortage = true;
+                Map<String, Object> materialRow = new LinkedHashMap<>();
+                materialRow.put("material_sku", material.sku);
+                materialRow.put("material_name", material.name);
+                materialRow.put("unit", line.unit);
+                materialRow.put("required", required);
+                materialRow.put("available", available);
+                materialRow.put("shortage", deficit);
+                materialRow.put("status", deficit.signum() > 0 ? "SHORTAGE" : "READY");
+                requirements.add(materialRow);
+            }
+            row.put("status", shortage ? "SHORTAGE" : "READY");
+            row.put("materials", requirements);
+            readiness.add(row);
+        }
+        return readiness;
     }
 
     private Map<String, Object> stockRiskInput(ErpMaterial material) {
