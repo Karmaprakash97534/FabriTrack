@@ -8,5 +8,6 @@ public interface ProjectDependencyRepository extends JpaRepository<ProjectDepend
     List<ProjectDependency> findAllByOrderByIdAsc();
     List<ProjectDependency> findByProjectIdOrderByIdAsc(Long projectId);
     boolean existsByProjectIdAndDependsOnProjectId(Long projectId, Long dependsOnProjectId);
+    boolean existsByProjectIdOrDependsOnProjectId(Long projectId, Long dependsOnProjectId);
     void deleteByProjectIdAndDependsOnProjectId(Long projectId, Long dependsOnProjectId);
 }

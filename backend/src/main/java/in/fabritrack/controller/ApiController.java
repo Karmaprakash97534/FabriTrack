@@ -3,6 +3,8 @@ package in.fabritrack.controller;
 import in.fabritrack.model.*;
 import in.fabritrack.repo.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
@@ -18,8 +20,19 @@ public class ApiController {
  private final CustomerRepository customers;
  private final ProjectUpdateRepository projectUpdates;
  private final PaymentRepository payments;
- public ApiController(EnquiryRepository e, WorkerRepository w, ProjectRepository p, QuotationRepository q, CustomerRepository c, ProjectUpdateRepository pu, PaymentRepository pay) {
-  this.enquiries=e; this.workers=w; this.projects=p; this.quotations=q; this.customers=c; this.projectUpdates=pu; this.payments=pay;
+ private final ProjectDependencyRepository dependencies;
+
+ @Autowired
+ public ApiController(EnquiryRepository e, WorkerRepository w, ProjectRepository p, QuotationRepository q,
+         CustomerRepository c, ProjectUpdateRepository pu, PaymentRepository pay, ProjectDependencyRepository dependencies) {
+  this.enquiries=e; this.workers=w; this.projects=p; this.quotations=q; this.customers=c;
+  this.projectUpdates=pu; this.payments=pay; this.dependencies=dependencies;
+ }
+
+ // Retained for focused unit tests that do not exercise project dependency deletion.
+ public ApiController(EnquiryRepository e, WorkerRepository w, ProjectRepository p, QuotationRepository q,
+         CustomerRepository c, ProjectUpdateRepository pu, PaymentRepository pay) {
+  this(e,w,p,q,c,pu,pay,null);
  }
  @GetMapping("/dashboard")
  public Map<String,Object> dashboard() {
@@ -232,8 +245,12 @@ public class ApiController {
   return projects.save(p);
  }
  @DeleteMapping("/projects/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+ @Transactional
  public void deleteProject(@PathVariable Long id) {
   if(!projects.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found");
+  if(dependencies != null && dependencies.existsByProjectIdOrDependsOnProjectId(id,id))
+   throw new ResponseStatusException(HttpStatus.CONFLICT,
+    "Project has dependency links. Remove its prerequisites and dependent links before deleting this project.");
   projects.deleteById(id);
  }
  @PutMapping("/quotations/{id}")
