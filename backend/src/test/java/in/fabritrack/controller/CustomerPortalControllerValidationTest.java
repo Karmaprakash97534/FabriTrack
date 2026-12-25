@@ -1,5 +1,6 @@
 package in.fabritrack.controller;
 
+import in.fabritrack.model.Customer;
 import in.fabritrack.repo.CustomerRepository;
 import in.fabritrack.repo.EnquiryRepository;
 import in.fabritrack.repo.ProjectRepository;
@@ -12,6 +13,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
@@ -90,5 +92,25 @@ class CustomerPortalControllerValidationTest {
 
         assertEquals(HttpStatus.UNAUTHORIZED, error.getStatusCode());
         verify(customers, never()).findByEmailIgnoreCase(anyString());
+    }
+    
+    @Test
+    void registrationReturnsConflictWhenEmailBecomesDuplicateDuringInsert() {
+        Map<String, String> body = Map.of(
+                "fullName", "Test Customer",
+                "email", "customer@example.com",
+                "phone", "9876543210",
+                "password", "StrongPass123");
+        when(customers.existsByEmailIgnoreCase("customer@example.com"))
+                .thenReturn(false, true);
+        when(passwordEncoder.encode("StrongPass123")).thenReturn("encoded");
+        when(customers.save(any(Customer.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate email"));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.register(body, session, request));
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        verify(session, never()).setAttribute(anyString(), any());
     }
 }
