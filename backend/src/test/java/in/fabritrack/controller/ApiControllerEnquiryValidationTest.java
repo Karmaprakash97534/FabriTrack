@@ -31,6 +31,16 @@ class ApiControllerEnquiryValidationTest {
     }
 
     @Test
+    void updateRejectsNullRequestBodyBeforeDatabaseLookup() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.updateEnquiry(12L, null));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(enquiries, never()).findById(any());
+        verify(enquiries, never()).save(any());
+    }
+
+    @Test
     void updateRejectsEnquiryFieldsBeyondColumnLimits() {
         Enquiry input = validInput();
         input.notes = "x".repeat(2001);
