@@ -130,6 +130,27 @@ function App() {
         <div className="section-heading"><div><p className="eyebrow">WHAT WE HELP YOU BUILD</p><h2>Fabrication solutions<br />for real-world work.</h2></div><p>Share your scope, material and site details. Start with a clear requirement so the right team can understand the job.</p></div>
         <div className="service-grid">{services.map(item => <article className="service-card" key={item.number}><div className="service-image"><img src={item.image} alt="" loading="lazy" /></div><div className="service-meta"><span>{item.number}</span><b>{item.icon}</b></div><h3>{item.title}</h3><p>{item.text}</p><a href="#enquiry">Discuss a project <span>↗</span></a></article>)}</div>
       </section>
+      
+      <section className="showcase-section" id="work-categories">
+        <div className="showcase-heading">
+          <div><p className="eyebrow">MORE WAYS TO BUILD WITH FABRITRACK</p><h2>From metalwork to<br /><em>spaces that inspire.</em></h2></div>
+          <p>Explore fabrication, furniture and interior work in one place. Share your idea and our team can discuss the right scope, materials and finish.</p>
+        </div>
+        <div className="showcase-grid">
+          <article className="showcase-card">
+            <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=82" alt="Industrial metal fabrication workshop" loading="lazy" />
+            <div className="showcase-overlay"><span>01 / INDUSTRIAL</span><h3>Fabrication & Structures</h3><p>Sheds, gates, railings, racks and made-to-measure metalwork.</p><a href="#enquiry">Discuss fabrication <b>↗</b></a></div>
+          </article>
+          <article className="showcase-card">
+            <img src="https://images.unsplash.com/photo-1538688423619-a81d3f23454b?auto=format&fit=crop&w=1000&q=82" alt="Modern custom furniture in a warm interior" loading="lazy" />
+            <div className="showcase-overlay"><span>02 / FURNITURE</span><h3>Furniture & Woodwork</h3><p>Custom tables, storage, workstations and furniture concepts.</p><a href="#enquiry">Discuss furniture <b>↗</b></a></div>
+          </article>
+          <article className="showcase-card">
+            <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=82" alt="Contemporary interior design and styling" loading="lazy" />
+            <div className="showcase-overlay"><span>03 / INTERIORS</span><h3>Interior & Style</h3><p>Modern interiors, space planning, finishing and styling ideas.</p><a href="#enquiry">Discuss interiors <b>↗</b></a></div>
+          </article>
+        </div>
+      </section>
       <section id="estimator" className="section estimate-section">
         <div className="section-heading">
           <div><p className="eyebrow">SMART QUOTATION ESTIMATOR</p><h2>Build a clearer cost estimate.</h2></div>
