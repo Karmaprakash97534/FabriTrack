@@ -188,13 +188,24 @@ public class ApiController {
  }
 
  @PutMapping("/enquiries/{id}")
- public Enquiry updateEnquiry(@PathVariable Long id,@RequestBody Enquiry input) {
+ public Enquiry updateEnquiry(@PathVariable Long id,@RequestBody(required=false) Enquiry input) {
+  if(input==null)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Enquiry details are required");
+  if(blank(input.customerName)||blank(input.phone)||blank(input.workType))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
+  if(overLimit(input.customerName,120)||overLimit(input.phone,25)||overLimit(input.workType,100)
+      ||overLimit(input.material,80)||overLimit(input.dimensions,120)||overLimit(input.location,180)
+      ||overLimit(input.notes,2000)||overLimit(input.status,30))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"One or more enquiry fields exceed the allowed length");
+  if(input.quantity!=null && (input.quantity<1 || input.quantity>10000))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be between 1 and 10000");
+
   Enquiry e=enquiries.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Enquiry not found"));
-  if(blank(input.customerName)||blank(input.phone)||blank(input.workType)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
-  e.customerName=input.customerName; e.phone=input.phone; e.workType=input.workType; e.material=input.material;
-  e.dimensions=input.dimensions; e.quantity=(input.quantity==null||input.quantity<1)?1:input.quantity;
-  e.location=input.location; e.installationRequired=input.installationRequired; e.notes=input.notes;
-  if(input.status!=null) e.status=input.status;
+  e.customerName=input.customerName.trim(); e.phone=input.phone.trim(); e.workType=input.workType.trim();
+  e.material=normalizeOptionalText(input.material); e.dimensions=normalizeOptionalText(input.dimensions);
+  e.quantity=input.quantity==null?1:input.quantity; e.location=normalizeOptionalText(input.location);
+  e.installationRequired=input.installationRequired; e.notes=normalizeOptionalText(input.notes);
+  if(!blank(input.status)) e.status=input.status.trim();
   return enquiries.save(e);
  }
  @DeleteMapping("/enquiries/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -330,6 +341,6 @@ public class ApiController {
   return payments.save(saved);
  }
 
- private boolean blank(String s){return s==null||s.trim().isEmpty();}
+ private String normalizeOptionalText(String value){return blank(value)?null:value.trim();}\n private boolean blank(String s){return s==null||s.trim().isEmpty();}
  private boolean overLimit(String s,int max){return s!=null&&s.length()>max;}
 }
