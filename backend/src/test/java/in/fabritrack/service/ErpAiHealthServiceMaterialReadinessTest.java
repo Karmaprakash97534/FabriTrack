@@ -53,6 +53,28 @@ class ErpAiHealthServiceMaterialReadinessTest {
   assertEquals("DATA_REVIEW",result.get("status"));
   assertEquals("MATERIAL_UNAVAILABLE",((Map<?,?>)((List<?>)result.get("materials")).get(0)).get("status"));
  }
+ @Test void marksMissingBomAndMissingProductCodeForReview() throws Exception {
+  when(bom.findByProductCodeIgnoreCaseOrderByIdAsc("NO-BOM")).thenReturn(List.of());
+  Map<?,?> missingBom=readiness("NO-BOM","1.000");
+  assertEquals("BOM_MISSING",missingBom.get("status"));
+  Map<String,Object> noCode=Map.of("order_number","MO-NOCODE","product_name","No code",
+   "product_code","","production_quantity",BigDecimal.ONE);
+  Method method=ErpAiHealthService.class.getDeclaredMethod("buildMaterialReadiness",List.class);
+  method.setAccessible(true);
+  Map<?,?> missingCode=(Map<?,?>)((List<?>)method.invoke(service,List.of(noCode))).get(0);
+  assertEquals("PRODUCT_CODE_MISSING",missingCode.get("status"));
+ }
+ @Test void clampsNegativeCalculatedStockToZero() throws Exception {
+  when(bom.findByProductCodeIgnoreCaseOrderByIdAsc("BENCH")).thenReturn(List.of(line(10L,"1.000","PCS")));
+  when(materials.findById(10L)).thenReturn(Optional.of(material(10L,"SCREW","PCS","1.000")));
+  ErpStockMovement issue=new ErpStockMovement(); issue.quantityDelta=new BigDecimal("-3.000");
+  when(movements.findByMaterialIdOrderByCreatedAtDesc(10L)).thenReturn(List.of(issue));
+  Map<?,?> result=readiness("BENCH","1.000");
+  Map<?,?> row=(Map<?,?>)((List<?>)result.get("materials")).get(0);
+  assertEquals("SHORTAGE",result.get("status"));
+  assertEquals(new BigDecimal("0.000"),row.get("available"));
+  assertEquals(new BigDecimal("1.000"),row.get("shortage"));
+ }
  private Map<?,?> readiness(String code,String qty) throws Exception {
   Method method=ErpAiHealthService.class.getDeclaredMethod("buildMaterialReadiness",List.class);
   method.setAccessible(true);
