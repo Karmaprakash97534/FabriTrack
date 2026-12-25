@@ -53,6 +53,25 @@ class CustomerPortalControllerValidationTest {
                 projectUpdates, feedback, payments, passwordEncoder);
     }
 
+
+    @Test
+    void registrationRejectsNullBodyWithBadRequest() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.register(null, session, request));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(customers, never()).save(any());
+    }
+
+    @Test
+    void loginRejectsNullBodyWithoutDatabaseLookup() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.login(null, session, request));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, error.getStatusCode());
+        verify(customers, never()).findByEmailIgnoreCase(anyString());
+    }
+
     @Test
     void registrationRejectsFieldsLongerThanDatabaseColumns() {
         Map<String, String> body = Map.of(
