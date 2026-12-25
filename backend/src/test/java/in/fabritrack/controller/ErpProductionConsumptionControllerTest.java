@@ -36,9 +36,10 @@ class ErpProductionConsumptionControllerTest {
         when(bom.findByProductCodeIgnoreCaseOrderByIdAsc("TABLE-01")).thenReturn(List.of(line,duplicateLine));
         when(materials.findByIdForUpdate(9L)).thenReturn(Optional.of(material));
         when(movements.findByMaterialIdOrderByCreatedAtDesc(9L)).thenReturn(List.of());
+        when(movements.findByIdempotencyKey(anyString())).thenReturn(Optional.empty());
 
         var request=new ErpProductionConsumptionController.IssueRequest();
-        request.productCode="TABLE-01"; request.materialId=9L; request.quantity=new BigDecimal("2.000");
+        request.requestId="req-001"; request.productCode="TABLE-01"; request.materialId=9L; request.quantity=new BigDecimal("2.000");
         var result=controller.issue(4L,request);
 
         assertEquals(new BigDecimal("8.000"),result.get("stockAfterIssue"));
@@ -86,4 +87,25 @@ class ErpProductionConsumptionControllerTest {
         assertThrows(ResponseStatusException.class,()->controller.issue(4L,request));
         verify(movements,never()).save(any());
     }
+    @Test void replaysSameMaterialIssueRequestWithoutCreatingAnotherMovement() {
+        ErpProductionOrder order=new ErpProductionOrder(); order.id=4L; order.orderNumber="FT-12345678";
+        order.productName="Dining Table"; order.quantity=new BigDecimal("2"); order.status="IN_PROGRESS";
+        ErpBomLine line=new ErpBomLine(); line.productName="Dining Table"; line.materialId=9L;
+        line.quantityPerUnit=new BigDecimal("3.000"); line.unit="PCS";
+        ErpMaterial material=new ErpMaterial(); material.id=9L; material.sku="WOOD-01"; material.unit="PCS";
+        material.active=true; material.openingStock=new BigDecimal("10.000");
+        ErpStockMovement previous=new ErpStockMovement(); previous.id=77L; previous.materialId=9L;
+        previous.reference="PROD:FT-12345678:9"; previous.movementType="PRODUCTION_ISSUE";
+        previous.quantityDelta=new BigDecimal("-2.000");
+        when(orders.findByIdForUpdate(4L)).thenReturn(Optional.of(order));
+        when(bom.findByProductCodeIgnoreCaseOrderByIdAsc("TABLE-01")).thenReturn(List.of(line));
+        when(materials.findByIdForUpdate(9L)).thenReturn(Optional.of(material));
+        when(movements.findByIdempotencyKey(anyString())).thenReturn(Optional.of(previous));
+        var request=new ErpProductionConsumptionController.IssueRequest(); request.requestId="same-request";
+        request.productCode="TABLE-01"; request.materialId=9L; request.quantity=new BigDecimal("2.000");
+        var result=controller.issue(4L,request);
+        assertEquals(true,result.get("idempotentReplay")); assertEquals(77L,result.get("movementId"));
+        verify(movements,never()).save(any());
+    }
+
 }
