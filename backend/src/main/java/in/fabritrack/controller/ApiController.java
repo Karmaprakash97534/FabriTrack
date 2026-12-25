@@ -5,6 +5,7 @@ import in.fabritrack.repo.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.*;
 
@@ -237,8 +238,9 @@ public class ApiController {
   projects.deleteById(id);
  }
  @PutMapping("/quotations/{id}")
+ @Transactional
  public Quotation updateQuotation(@PathVariable Long id,@RequestBody Quotation input) {
-  Quotation q=quotations.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
+  Quotation q=quotations.findByIdForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
   validateQuotation(input);
   Customer customer=customers.findById(input.customerId)
    .orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
@@ -271,8 +273,9 @@ public class ApiController {
   return normalized;
  }
  @DeleteMapping("/quotations/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+ @Transactional
  public void deleteQuotation(@PathVariable Long id) {
-  if(!quotations.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found");
+  quotations.findByIdForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
   if(!payments.findByQuotationId(id).isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Quotation has payment history and cannot be deleted");
   quotations.deleteById(id);
  }
@@ -307,6 +310,7 @@ public class ApiController {
   }).toList();
  }
  @PostMapping("/payments") @ResponseStatus(HttpStatus.CREATED)
+ @Transactional
  public Payment recordPayment(@RequestBody Payment input) {
   if(input.quotationId==null || input.amount==null || input.amount.compareTo(BigDecimal.ZERO)<=0)
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a quotation and enter a payment amount greater than zero");
@@ -315,7 +319,7 @@ public class ApiController {
   if(blank(input.method) || !Set.of("CASH","BANK_TRANSFER","UPI","CHEQUE","CARD","OTHER").contains(input.method.trim().toUpperCase(Locale.ROOT)))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a valid payment method");
   if(overLimit(input.reference,100)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Payment reference is too long");
-  Quotation quotation=quotations.findById(input.quotationId)
+  Quotation quotation=quotations.findByIdForUpdate(input.quotationId)
    .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
   BigDecimal paid=payments.findByQuotationId(quotation.id).stream().map(x->x.amount)
    .reduce(BigDecimal.ZERO,BigDecimal::add);
