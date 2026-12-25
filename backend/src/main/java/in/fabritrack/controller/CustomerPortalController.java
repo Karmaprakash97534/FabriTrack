@@ -259,6 +259,8 @@ public class CustomerPortalController {
     @ResponseStatus(HttpStatus.CREATED)
     public CustomerFeedback submitFeedback(@RequestBody Map<String,Object> body, HttpSession session) {
         Customer customer=currentCustomer(session);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Feedback request body is required");
         Object projectValue=body.get("projectId"), ratingValue=body.get("rating");
         if(!(projectValue instanceof Number) || !(ratingValue instanceof Number))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and rating are required");
