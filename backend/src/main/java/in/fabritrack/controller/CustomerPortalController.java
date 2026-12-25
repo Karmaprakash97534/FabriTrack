@@ -272,9 +272,21 @@ public class CustomerPortalController {
         Object projectValue=body.get("projectId"), ratingValue=body.get("rating");
         if(!(projectValue instanceof Number) || !(ratingValue instanceof Number))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and rating are required");
-        Long projectId=((Number)projectValue).longValue();
-        int rating=((Number)ratingValue).intValue();
-        if(rating<1 || rating>5) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Rating must be between 1 and 5");
+        long projectId;
+        int rating;
+        try {
+            java.math.BigDecimal projectNumber = new java.math.BigDecimal(projectValue.toString());
+            java.math.BigDecimal ratingNumber = new java.math.BigDecimal(ratingValue.toString());
+            projectId = projectNumber.longValueExact();
+            rating = ratingNumber.intValueExact();
+        } catch (NumberFormatException | ArithmeticException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Project ID and rating must be whole numbers");
+        }
+        if(projectId < 1)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project ID must be positive");
+        if(rating<1 || rating>5)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Rating must be between 1 and 5");
         Project project=projects.findById(projectId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
         if(!Objects.equals(project.customerId,customer.id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found");
         if(!"COMPLETED".equalsIgnoreCase(project.status)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is available after project completion");
