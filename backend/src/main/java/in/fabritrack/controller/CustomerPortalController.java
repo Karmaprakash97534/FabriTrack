@@ -44,6 +44,8 @@ public class CustomerPortalController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String,Object> register(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Registration details are required");
         String name = clean(body.get("fullName"));
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String phone = clean(body.get("phone"));
@@ -71,6 +73,8 @@ public class CustomerPortalController {
 
     @PostMapping("/login")
     public Map<String,Object> login(@RequestBody Map<String,String> body, HttpSession session, HttpServletRequest request) {
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         String email = clean(body.get("email")).toLowerCase(Locale.ROOT);
         String password = body.get("password");
         if (email.length() > 180 || password == null || password.length() > 72
@@ -95,6 +99,8 @@ public class CustomerPortalController {
     @PutMapping("/profile")
     public Map<String,Object> updateProfile(@RequestBody Map<String,String> body, HttpSession session) {
         Customer customer = currentCustomer(session);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profile details are required");
         String name = clean(body.get("fullName"));
         String phone = clean(body.get("phone"));
         if (name.isBlank() || phone.isBlank())
@@ -224,6 +230,8 @@ public class CustomerPortalController {
     @ResponseStatus(HttpStatus.CREATED)
     public Enquiry createEnquiry(@RequestBody Enquiry input, HttpSession session) {
         Customer customer = currentCustomer(session);
+        if (input == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enquiry details are required");
         if (blank(input.workType))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Work type is required");
         if (input.workType.length() > 100 || lengthExceeds(input.material, 80)
@@ -234,7 +242,7 @@ public class CustomerPortalController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity must be between 1 and 10000");
         Enquiry enquiry = new Enquiry();
         enquiry.customerId = customer.id; enquiry.customerName = customer.fullName; enquiry.phone = customer.phone;
-        enquiry.workType = input.workType; enquiry.material = input.material; enquiry.dimensions = input.dimensions;
+        enquiry.workType = input.workType.trim(); enquiry.material = input.material; enquiry.dimensions = input.dimensions;
         enquiry.quantity = input.quantity == null || input.quantity < 1 ? 1 : input.quantity;
         enquiry.location = input.location; enquiry.installationRequired = input.installationRequired;
         enquiry.notes = input.notes; enquiry.status = "NEW";
@@ -259,19 +267,37 @@ public class CustomerPortalController {
     @ResponseStatus(HttpStatus.CREATED)
     public CustomerFeedback submitFeedback(@RequestBody Map<String,Object> body, HttpSession session) {
         Customer customer=currentCustomer(session);
+        if (body == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Feedback details are required");
         Object projectValue=body.get("projectId"), ratingValue=body.get("rating");
         if(!(projectValue instanceof Number) || !(ratingValue instanceof Number))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project and rating are required");
-        Long projectId=((Number)projectValue).longValue();
-        int rating=((Number)ratingValue).intValue();
-        if(rating<1 || rating>5) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Rating must be between 1 and 5");
+        long projectId;
+        int rating;
+        try {
+            java.math.BigDecimal projectNumber = new java.math.BigDecimal(projectValue.toString());
+            java.math.BigDecimal ratingNumber = new java.math.BigDecimal(ratingValue.toString());
+            projectId = projectNumber.longValueExact();
+            rating = ratingNumber.intValueExact();
+        } catch (NumberFormatException | ArithmeticException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Project ID and rating must be whole numbers");
+        }
+        if(projectId < 1)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project ID must be positive");
+        if(rating<1 || rating>5)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Rating must be between 1 and 5");
+        Object commentsValue = body.get("comments");
+        if (commentsValue != null && !(commentsValue instanceof String))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Comments must be text");
+        String comments = commentsValue == null ? "" : ((String) commentsValue).trim();
+        if (comments.length() > 1500)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Feedback is too long");
         Project project=projects.findById(projectId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
         if(!Objects.equals(project.customerId,customer.id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found");
         if(!"COMPLETED".equalsIgnoreCase(project.status)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is available after project completion");
         if(feedback.existsByCustomerIdAndProjectId(customer.id,projectId))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Feedback already submitted for this project");
-        String comments=String.valueOf(body.getOrDefault("comments","")).trim();
-        if(comments.length()>1500) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Feedback is too long");
         CustomerFeedback item=new CustomerFeedback(); item.customerId=customer.id; item.projectId=projectId;
         item.rating=rating; item.comments=comments;
         return feedback.save(item);

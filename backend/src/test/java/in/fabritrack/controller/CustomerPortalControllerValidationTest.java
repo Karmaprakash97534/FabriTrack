@@ -91,4 +91,174 @@ class CustomerPortalControllerValidationTest {
         assertEquals(HttpStatus.UNAUTHORIZED, error.getStatusCode());
         verify(customers, never()).findByEmailIgnoreCase(anyString());
     }
+
+    @Test
+    void registrationRejectsNullBodyAsBadRequest() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.register(null, session, request));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(customers, never()).save(any());
+    }
+
+    @Test
+    void loginRejectsNullBodyWithoutDatabaseLookup() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.login(null, session, request));
+        assertEquals(HttpStatus.UNAUTHORIZED, error.getStatusCode());
+        verify(customers, never()).findByEmailIgnoreCase(anyString());
+    }
+
+    @Test
+    void profileUpdateRejectsNullBodyAsBadRequest() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.updateProfile(null, session));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(customers, never()).save(any());
+    }
+
+    @Test
+    void enquiryCreationRejectsNullBodyAsBadRequest() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createEnquiry(null, session));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(enquiries, never()).save(any());
+    }
+
+    @Test
+    void enquiryCreationTrimsWorkTypeBeforeSaving() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        customer.fullName = "Test Customer";
+        customer.phone = "9876543210";
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        when(enquiries.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        in.fabritrack.model.Enquiry input = new in.fabritrack.model.Enquiry();
+        input.workType = "  Fabrication  ";
+        in.fabritrack.model.Enquiry saved = controller.createEnquiry(input, session);
+
+        assertEquals("Fabrication", saved.workType);
+        verify(enquiries).save(any());
+    }
+
+    @Test
+    void feedbackSubmissionRejectsNullBodyAsBadRequest() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(null, session));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(feedback, never()).save(any());
+    }
+
+
+    @Test
+    void feedbackRejectsFractionalRating() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("projectId", 10);
+        body.put("rating", 4.5);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(body, session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(projects, never()).findById(anyLong());
+        verify(feedback, never()).save(any());
+    }
+
+    @Test
+    void feedbackRejectsFractionalProjectId() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("projectId", 10.5);
+        body.put("rating", 5);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(body, session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(projects, never()).findById(anyLong());
+        verify(feedback, never()).save(any());
+    }
+
+    @Test
+    void feedbackTreatsNullCommentsAsEmptyText() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        in.fabritrack.model.Project project = new in.fabritrack.model.Project();
+        project.id = 10L;
+        project.customerId = 7L;
+        project.status = "COMPLETED";
+        when(projects.findById(10L)).thenReturn(java.util.Optional.of(project));
+        when(feedback.existsByCustomerIdAndProjectId(7L, 10L)).thenReturn(false);
+        when(feedback.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("projectId", 10);
+        body.put("rating", 5);
+        body.put("comments", null);
+
+        in.fabritrack.model.CustomerFeedback saved = controller.submitFeedback(body, session);
+
+        assertEquals("", saved.comments);
+        verify(feedback).save(any());
+    }
+
+    @Test
+    void feedbackRejectsNonTextCommentsBeforeProjectLookup() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("projectId", 10);
+        body.put("rating", 5);
+        body.put("comments", Map.of("unexpected", "object"));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(body, session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(projects, never()).findById(anyLong());
+        verify(feedback, never()).save(any());
+    }
+
+    @Test
+    void feedbackRejectsOversizedCommentsBeforeProjectLookup() {
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(7L);
+        in.fabritrack.model.Customer customer = new in.fabritrack.model.Customer();
+        customer.id = 7L;
+        when(customers.findById(7L)).thenReturn(java.util.Optional.of(customer));
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("projectId", 10);
+        body.put("rating", 5);
+        body.put("comments", "x".repeat(1501));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.submitFeedback(body, session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(projects, never()).findById(anyLong());
+        verify(feedback, never()).save(any());
+    }
+
 }
