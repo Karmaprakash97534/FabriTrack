@@ -1,0 +1,39 @@
+package in.fabritrack.model;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "suppliers", indexes = {
+    @Index(name = "idx_suppliers_name", columnList = "companyName"),
+    @Index(name = "idx_suppliers_gstin", columnList = "gstin")
+})
+public class Supplier {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    public Long id;
+
+    @Column(nullable = false, length = 160)
+    public String companyName;
+
+    @Column(length = 120)
+    public String contactName;
+
+    @Column(length = 20)
+    public String phone;
+
+    @Column(length = 160)
+    public String email;
+
+    @Column(length = 15)
+    public String gstin;
+
+    @Column(length = 300)
+    public String address;
+
+    @Column(nullable = false)
+    public boolean active = true;
+
+    @Column(nullable = false)
+    public LocalDateTime createdAt = LocalDateTime.now();
+}
