@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "customer_password_reset_tokens", indexes = @Index(name = "idx_password_reset_token_hash", columnList = "tokenHash", unique = true))
+@Table(name = "customer_password_reset_tokens")
 public class PasswordResetToken {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
