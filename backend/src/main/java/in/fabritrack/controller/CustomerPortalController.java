@@ -2,6 +2,12 @@ package in.fabritrack.controller;
 
 import in.fabritrack.model.*;
 import in.fabritrack.repo.*;
+import in.fabritrack.service.PasswordResetEmailService;
+import org.springframework.transaction.annotation.Transactional;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.HexFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -34,11 +40,16 @@ public class CustomerPortalController {
     private final CustomerFeedbackRepository feedback;
     private final PaymentRepository payments;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordResetTokenRepository passwordResetTokens;
+    private final PasswordResetEmailService passwordResetEmailService;
+    private static final SecureRandom RESET_RANDOM = new SecureRandom();
 
     public CustomerPortalController(CustomerRepository customers, EnquiryRepository enquiries,
-            ProjectRepository projects, QuotationRepository quotations, ProjectUpdateRepository projectUpdates, CustomerFeedbackRepository feedback, PaymentRepository payments, PasswordEncoder passwordEncoder) {
+            ProjectRepository projects, QuotationRepository quotations, ProjectUpdateRepository projectUpdates, CustomerFeedbackRepository feedback, PaymentRepository payments, PasswordEncoder passwordEncoder,
+            PasswordResetTokenRepository passwordResetTokens, PasswordResetEmailService passwordResetEmailService) {
         this.customers = customers; this.enquiries = enquiries; this.projects = projects;
         this.quotations = quotations; this.projectUpdates=projectUpdates; this.feedback=feedback; this.payments=payments; this.passwordEncoder = passwordEncoder;
+        this.passwordResetTokens = passwordResetTokens; this.passwordResetEmailService = passwordResetEmailService;
     }
 
     @PostMapping("/register")
@@ -83,6 +94,69 @@ public class CustomerPortalController {
         request.changeSessionId();
         session.setAttribute(SESSION_CUSTOMER_ID, customer.id);
         return customerView(customer);
+    }
+
+    @PostMapping("/forgot-password")
+    @Transactional
+    public Map<String,String> forgotPassword(@RequestBody Map<String,String> body) {
+        String email = clean(body == null ? null : body.get("email")).toLowerCase(Locale.ROOT);
+        // Always return the same response to prevent account enumeration.
+        if (email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$") && email.length() <= 180) {
+            customers.findByEmailIgnoreCase(email).ifPresent(customer -> {
+                passwordResetTokens.deleteByCustomerId(customer.id);
+                byte[] bytes = new byte[32];
+                RESET_RANDOM.nextBytes(bytes);
+                String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+                PasswordResetToken token = new PasswordResetToken();
+                token.customerId = customer.id;
+                token.tokenHash = sha256(rawToken);
+                token.expiresAt = LocalDateTime.now().plusMinutes(30);
+                passwordResetTokens.save(token);
+                try {
+                    passwordResetEmailService.send(customer.email, rawToken);
+                } catch (RuntimeException mailFailure) {
+                    passwordResetTokens.delete(token);
+                    // Do not reveal whether the address belongs to an account.
+                    org.slf4j.LoggerFactory.getLogger(CustomerPortalController.class)
+                        .error("Password reset email could not be sent; verify SMTP configuration.");
+                }
+            });
+        }
+        return Map.of("message", "If an account exists for that email, password reset instructions will be sent.");
+    }
+
+    @PostMapping("/reset-password")
+    @Transactional
+    public Map<String,String> resetPassword(@RequestBody Map<String,String> body, HttpServletRequest request) {
+        String rawToken = clean(body == null ? null : body.get("token"));
+        String password = body == null ? null : body.get("password");
+        if (rawToken.isBlank() || rawToken.length() > 100 || password == null
+                || password.length() < 8 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Invalid reset link or password. Password must be 8-72 UTF-8 bytes.");
+        }
+        PasswordResetToken token = passwordResetTokens.findByTokenHashAndUsedAtIsNull(sha256(rawToken))
+            .filter(t -> t.expiresAt != null && t.expiresAt.isAfter(LocalDateTime.now()))
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "This password reset link is invalid or expired. Request a new link."));
+        Customer customer = customers.findById(token.customerId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid password reset link."));
+        customer.passwordHash = passwordEncoder.encode(password);
+        customers.save(customer);
+        token.usedAt = LocalDateTime.now();
+        passwordResetTokens.save(token);
+        passwordResetTokens.deleteByCustomerId(customer.id);
+        request.getSession(false);
+        return Map.of("message", "Password reset successfully. Please sign in with your new password.");
+    }
+
+    private String sha256(String value) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                .digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 is unavailable", impossible);
+        }
     }
 
     @PostMapping("/logout")
