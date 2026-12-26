@@ -9,6 +9,7 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -44,12 +45,21 @@ public class CustomerPortalController {
     private final PasswordResetEmailService passwordResetEmailService;
     private static final SecureRandom RESET_RANDOM = new SecureRandom();
 
+    @Autowired
     public CustomerPortalController(CustomerRepository customers, EnquiryRepository enquiries,
             ProjectRepository projects, QuotationRepository quotations, ProjectUpdateRepository projectUpdates, CustomerFeedbackRepository feedback, PaymentRepository payments, PasswordEncoder passwordEncoder,
             PasswordResetTokenRepository passwordResetTokens, PasswordResetEmailService passwordResetEmailService) {
         this.customers = customers; this.enquiries = enquiries; this.projects = projects;
         this.quotations = quotations; this.projectUpdates=projectUpdates; this.feedback=feedback; this.payments=payments; this.passwordEncoder = passwordEncoder;
         this.passwordResetTokens = passwordResetTokens; this.passwordResetEmailService = passwordResetEmailService;
+    }
+
+    // Backwards-compatible constructor for existing focused controller unit tests.
+    public CustomerPortalController(CustomerRepository customers, EnquiryRepository enquiries,
+            ProjectRepository projects, QuotationRepository quotations, ProjectUpdateRepository projectUpdates,
+            CustomerFeedbackRepository feedback, PaymentRepository payments, PasswordEncoder passwordEncoder) {
+        this(customers, enquiries, projects, quotations, projectUpdates, feedback, payments,
+                passwordEncoder, null, null);
     }
 
     @PostMapping("/register")
