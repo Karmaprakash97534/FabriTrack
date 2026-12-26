@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
+import java.io.IOException;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -39,7 +40,7 @@ class CustomerQuotationPdfAccessTest {
     }
 
     @Test
-    void customerCannotDownloadAnotherCustomersQuotationPdf() {
+    void customerCannotDownloadAnotherCustomersQuotationPdf() throws IOException {
         Quotation quotation = new Quotation();
         quotation.id = 22L;
         quotation.customerId = 99L;
@@ -53,7 +54,7 @@ class CustomerQuotationPdfAccessTest {
     }
 
     @Test
-    void customerCannotDownloadMissingQuotationPdf() {
+    void customerCannotDownloadMissingQuotationPdf() throws IOException {
         when(quotations.findById(22L)).thenReturn(Optional.empty());
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
@@ -64,7 +65,7 @@ class CustomerQuotationPdfAccessTest {
     }
 
     @Test
-    void unauthenticatedCustomerCannotDownloadQuotationPdf() {
+    void unauthenticatedCustomerCannotDownloadQuotationPdf() throws IOException {
         when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(null);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
