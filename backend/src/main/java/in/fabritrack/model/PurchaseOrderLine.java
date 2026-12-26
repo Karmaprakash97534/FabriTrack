@@ -27,4 +27,7 @@ public class PurchaseOrderLine {
 
     @Column(nullable = false, precision = 14, scale = 2)
     public BigDecimal lineTotal;
+
+    @Column(nullable = false, precision = 14, scale = 3, columnDefinition = "numeric(14,3) default 0")
+    public BigDecimal receivedQuantity = BigDecimal.ZERO;
 }
