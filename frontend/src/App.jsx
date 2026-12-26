@@ -78,7 +78,7 @@ function EnquiryForm({ partner = false }) {
       };
       Object.assign(payload, marketingAttribution());
       await sendEnquiry(payload);
-      form.reset();
+      if (form && typeof form.reset === 'function' && form.isConnected) form.reset();
       setStatus({ text: partner ? 'Thank you! Your partner request has been received.' : 'Thank you! Your project enquiry has been received. Our team can now follow up.', error: false });
     } catch (error) {
       setStatus({ text: error.message, error: true });
