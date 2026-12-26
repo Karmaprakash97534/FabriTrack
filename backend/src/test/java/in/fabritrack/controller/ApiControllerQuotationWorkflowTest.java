@@ -105,7 +105,7 @@ class ApiControllerQuotationWorkflowTest {
         existing.workDescription = "MS gate"; existing.quantity = 1;
         existing.unitRate = new BigDecimal("100.00"); existing.totalAmount = new BigDecimal("100.00");
         existing.status = "APPROVED";
-        when(quotations.findById(44L)).thenReturn(Optional.of(existing));
+        when(quotations.findByIdForUpdate(44L)).thenReturn(Optional.of(existing));
         ApiController api = new ApiController(mock(EnquiryRepository.class), mock(WorkerRepository.class),
             mock(ProjectRepository.class), quotations, customers, mock(ProjectUpdateRepository.class), payments);
 
