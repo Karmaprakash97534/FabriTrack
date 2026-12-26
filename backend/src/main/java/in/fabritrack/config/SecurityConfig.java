@@ -2,6 +2,7 @@ package in.fabritrack.config;
 
 import in.fabritrack.model.Customer;
 import in.fabritrack.repo.CustomerRepository;
+import in.fabritrack.repo.ErpUserRepository;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,13 +14,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -33,16 +32,16 @@ public class SecurityConfig {
     PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean
-    UserDetailsService userDetailsService(
-            @Value("${ADMIN_USERNAME:admin}") String username,
-            @Value("${ADMIN_PASSWORD:}") String password,
-            PasswordEncoder encoder) {
-        if (password == null || password.isBlank()) {
-            throw new IllegalStateException("ADMIN_PASSWORD environment variable must be set before starting FabriTrack.");
-        }
-        return new InMemoryUserDetailsManager(
-            User.withUsername(username).password(encoder.encode(password)).roles("ADMIN").build()
-        );
+    UserDetailsService userDetailsService(ErpUserRepository users) {
+        return username -> users.findByUsernameIgnoreCase(username.trim())
+            .filter(user -> user.enabled)
+            .map(user -> org.springframework.security.core.userdetails.User
+                .withUsername(user.username)
+                .password(user.passwordHash)
+                .roles(user.role)
+                .build())
+            .orElseThrow(() -> new org.springframework.security.core.userdetails.UsernameNotFoundException(
+                "ERP user not found"));
     }
 
     @Bean
@@ -110,11 +109,50 @@ public class SecurityConfig {
                 .requestMatchers("/api/customer/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
                 .requestMatchers("/admin.html", "/app.js").hasRole("ADMIN")
+                .requestMatchers("/erp.html", "/erp.js").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")
+                // AI service health bridge is restricted to authenticated ERP staff.
+                .requestMatchers(HttpMethod.POST, "/api/erp/ai/cutting-plan", "/api/erp/ai/production-plan")
+                    .hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
+                .requestMatchers("/api/erp/ai/**")
+                    .hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")
+                // Shared operational dashboard and read-only reference data.
+                .requestMatchers(HttpMethod.GET, "/api/erp/session", "/api/erp/summary").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER", "ACCOUNTANT")
+                .requestMatchers(HttpMethod.GET, "/api/erp/materials", "/api/erp/suppliers")
+                    .hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER")
+                .requestMatchers(HttpMethod.GET, "/api/erp/materials/*/movements")
+                    .hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER")
+                // Storekeeper: inventory and purchasing operations, but not supplier payments or financial ledgers.
+                .requestMatchers(HttpMethod.GET, "/api/erp/purchase-orders", "/api/erp/purchase-orders/*").hasAnyRole("ADMIN", "STOREKEEPER")
+                .requestMatchers(HttpMethod.POST, "/api/erp/materials", "/api/erp/materials/*/movements",
+                    "/api/erp/purchase-orders", "/api/erp/purchase-orders/*/receive", "/api/erp/purchase-orders/*/cancel").hasAnyRole("ADMIN", "STOREKEEPER")
+                // Accountant read access to dispatch and finished-goods figures for reconciliation.
+                .requestMatchers(HttpMethod.GET, "/api/erp/finished-goods", "/api/erp/dispatches",
+                    "/api/erp/dispatches/**").hasAnyRole("ADMIN", "PRODUCTION_MANAGER", "ACCOUNTANT")
+                // Accountant: invoicing, collections, expenses, supplier payments and financial reports.
+                .requestMatchers("/api/erp/invoices/**", "/api/erp/expenses/**", "/api/erp/accounts/**")
+                    .hasAnyRole("ADMIN", "ACCOUNTANT")
+                .requestMatchers(HttpMethod.POST, "/api/erp/purchase-orders/*/payments",
+                    "/api/erp/dispatches/*/invoices").hasAnyRole("ADMIN", "ACCOUNTANT")
+                // Remnant register is shared by inventory and production staff; registration is a traceability record only.
+                .requestMatchers(HttpMethod.POST, "/api/erp/remnants/*/consume").hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
+                .requestMatchers("/api/erp/remnants/**").hasAnyRole("ADMIN", "STOREKEEPER", "PRODUCTION_MANAGER")
+                // Production manager: BOM, production execution, attendance, QC, finished goods and dispatch.
+                .requestMatchers("/api/erp/bom/**", "/api/erp/material-requirements/**",
+                    "/api/erp/production-orders/**", "/api/erp/job-cards/**", "/api/erp/attendance/**",
+                    "/api/erp/finished-goods").hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
+                .requestMatchers(HttpMethod.POST, "/api/erp/production-orders/*/dispatches")
+                    .hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
+                .requestMatchers("/api/erp/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form.loginPage("/login.html").loginProcessingUrl("/login")
-                .defaultSuccessUrl("/admin.html", true).failureUrl("/login.html?error").permitAll())
+                .successHandler((request, response, authentication) -> {
+                    boolean admin = authentication.getAuthorities().stream()
+                        .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+                    response.sendRedirect(admin ? "/admin.html" : "/erp.html");
+                })
+                .failureUrl("/login.html?error").permitAll())
             .oauth2Login(oauth -> oauth.loginPage("/customer.html")
                 .successHandler(googleLoginSuccessHandler))
             .logout(logout -> logout.logoutSuccessUrl("/login.html?logout").permitAll());

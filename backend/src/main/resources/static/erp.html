@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FabriTrack | Manufacturing ERP</title><link rel="stylesheet" href="/style.css"><style>
+.erp-module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}.erp-module-card{display:flex;flex-direction:column;gap:9px;padding:16px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:inherit;text-decoration:none;min-height:135px;transition:border-color .18s,transform .18s}.erp-module-card:hover{border-color:#d39b3e;transform:translateY(-2px)}.erp-module-card b{font-size:14px}.erp-module-card small{color:#667085;line-height:1.55}.erp-chip{display:inline-flex;align-self:flex-start;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700}.erp-ready{background:#e8f6ee;color:#176b43}.erp-progress{background:#fff4df;color:#8a5b13}@media(max-width:600px){.erp-module-grid{grid-template-columns:1fr}.erp-module-card{min-height:unset}}.erp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.erp-grid .panel{margin:0}.erp-table{width:100%;border-collapse:collapse;margin-top:12px}.erp-table th,.erp-table td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:14px}.erp-table th{font-weight:700}.erp-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.erp-form label{display:flex;flex-direction:column;gap:6px}.erp-form input,.erp-form select,.erp-form textarea{width:100%;padding:10px;border:1px solid #ccd2da;border-radius:8px}.erp-form button{align-self:end}.erp-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.erp-section{margin-top:20px}.erp-note{font-size:13px;color:#667085}.erp-status{font-weight:700}.back-link{display:inline-block;margin-bottom:14px}
+</style></head><body><main style="max-width:1200px;margin:auto;padding:24px">
+<a class="back-link" href="/">← Back to FabriTrack website</a>
+<header><div><p class="eyebrow">MANUFACTURING OPERATIONS</p><h1>FabriTrack ERP</h1><p class="muted">Inventory · Suppliers · Production · Job Cards</p></div><div class="admin-actions"><span class="status" id="erpRoleStatus" role="status" aria-live="polite">Checking ERP access…</span><button id="erpRefresh" type="button">Refresh</button></div></header>
+<section class="panel erp-section" aria-labelledby="moduleDirectoryTitle">
+<h2 id="moduleDirectoryTitle">Manufacturing ERP · Module Directory</h2>
+<p class="erp-note">Backend milestones are being connected to the operator screens in stages. The existing working forms appear further down this page. API-ready modules without an operator screen are clearly marked as UI pending.</p>
+<div class="erp-module-grid">
+<article class="erp-module-card"><b>01 · Materials & Inventory</b><span class="erp-chip erp-ready">Screen available</span><small>Material master, stock receipts, issues and adjustments.</small></article>
+<article class="erp-module-card"><b>02 · Suppliers & Purchasing</b><span class="erp-chip erp-ready">Screen available</span><small>Supplier directory, purchase orders, goods receipt and supplier payments.</small></article>
+<article class="erp-module-card"><b>03 · BOM & MRP</b><span class="erp-chip erp-ready">Screen available</span><small>Bill of materials, material requirement calculation and shortage planning.</small></article>
+<article class="erp-module-card"><b>04 · Production & Job Cards</b><span class="erp-chip erp-ready">Screen available</span><small>Production orders, job cards and progress updates.</small></article>
+<article class="erp-module-card"><b>05 · Cutting & Wastage</b><span class="erp-chip erp-progress">Screen available</span><small>Cutting input, usable output and recorded wastage.</small></article>
+<article class="erp-module-card"><b>06 · Quality Control</b><span class="erp-chip erp-progress">Screen available</span><small>Inspections, accepted/rejected quantities and rework records.</small></article>
+<article class="erp-module-card"><b>07 · Workforce & Attendance</b><span class="erp-chip erp-progress">Screen available</span><small>Worker attendance and payroll summaries.</small></article>
+<article class="erp-module-card"><b>08 · Finished Goods</b><span class="erp-chip erp-progress">Screen available</span><small>Finished stock receipts and product-wise balances.</small></article>
+<article class="erp-module-card"><b>09 · Dispatch & Delivery</b><span class="erp-chip erp-progress">Screen available</span><small>Dispatch records, transporter and delivery references.</small></article>
+<article class="erp-module-card"><b>10 · GST Invoices & Payments</b><span class="erp-chip erp-progress">Screen available</span><small>Invoice calculations, payment tracking and balances.</small></article>
+<article class="erp-module-card"><b>11 · Expenses & Ledgers</b><span class="erp-chip erp-progress">Screen available</span><small>Expenses, cash book, customer and supplier ledger summaries.</small></article>
+<article class="erp-module-card"><b>12 · Reports & Management</b><span class="erp-chip erp-ready">Screen available</span><small>Production pipeline, dispatch volume, finished stock and sales snapshot.</small></article>
+</div></section>
+
+<section class="panel erp-section" id="aiProductionPlannerPanel" hidden>
+<h2>AI Production Planner</h2>
+<p class="erp-note">Build a capacity-aware schedule from existing open production orders. Add estimated hours and priority for each selected order. This is a planning suggestion only; it does not change order status, inventory or job cards.</p>
+<div class="erp-form">
+<label>Planning start date<input id="aiPlanDate" type="date" required></label>
+<label>Available production hours per day<input id="aiPlanCapacity" type="number" min="0.01" max="24" step="0.25" value="8" required></label>
+</div>
+<div class="erp-actions"><button id="aiPlanLoadOrders" type="button">Load open orders</button><span id="aiPlanStatus" class="erp-note" role="status" aria-live="polite">Load orders to prepare a schedule.</span></div>
+<div id="aiPlanOrders"></div>
+<div class="erp-actions"><button id="aiPlanRun" type="button" disabled>Generate production schedule</button></div>
+<div id="aiPlanSummary" class="stats"></div><div id="aiPlanResult"></div>
+</section>
+<section class="panel erp-section" id="aiStockRiskPanel" hidden>
+<h2>AI Stock Risk Analysis</h2>
+<p class="erp-note">Read-only decision support using current material stock and recorded movements. Suggestions do not create purchase orders or change inventory.</p>
+<div class="erp-actions"><button id="aiStockRiskRefresh" type="button">Analyze current stock</button><span id="aiStockRiskStatus" class="erp-note" role="status" aria-live="polite">Ready to analyze.</span></div>
+<div id="aiStockRiskSummary" class="stats"></div><div id="aiStockRiskTable"></div>
+</section>
+<section class="panel erp-section" id="aiCuttingPanel" hidden>
+<h2>AI Cutting Optimization</h2>
+<p class="erp-note">Enter one cut size and quantity per line (length,quantity). Uses a first-fit-decreasing heuristic; verify machine limits and measurements before cutting.</p>
+<div class="erp-form">
+<label>Measurement unit<select id="aiCutUnit"><option value="MM">Millimetres (mm)</option><option value="CM">Centimetres (cm)</option><option value="M">Metres (m)</option><option value="IN">Inches (in)</option><option value="FT">Feet (ft)</option></select></label>
+<label>Raw stock length<input id="aiCutStockLength" type="number" min="0.001" step="0.001" value="6000"></label>
+<label>Saw kerf<input id="aiCutKerf" type="number" min="0" step="0.001" value="3"></label>
+<label>Required cuts (length,quantity)<textarea id="aiCutDemand" rows="5" placeholder="3000,2&#10;2000,1">3000,2
+2000,1</textarea></label>
+</div>
+<div class="erp-actions"><button id="aiCutRun" type="button">Generate cutting plan</button><span id="aiCutStatus" class="erp-note" role="status" aria-live="polite">Ready.</span></div>
+<div id="aiCutSummary" class="stats"></div><div id="aiCutPatterns"></div>
+</section>
+<section class="stats" id="erpStats"><article><span>Materials</span><strong id="kMaterials">—</strong></article><article><span>Low stock items</span><strong id="kLowStock">—</strong></article><article><span>Suppliers</span><strong id="kSuppliers">—</strong></article><article><span>Open production orders</span><strong id="kOpenOrders">—</strong></article></section>
+<section class="panel erp-section" id="materialMaster"><h2>Material / Inventory Master</h2><form id="materialForm" class="erp-form">
+<label>SKU<input name="sku" required maxlength="40" placeholder="PLY-18MM"></label><label>Material name<input name="name" required maxlength="140" placeholder="18mm plywood"></label>
+<label>Business unit<select name="businessUnit"><option>FURNITURE</option><option>CARPENTRY</option><option>STEEL</option><option>ALUMINIUM</option><option>GENERAL</option></select></label>
+<label>Category<input name="category" required maxlength="40" placeholder="BOARD / METAL / HARDWARE"></label><label>Unit<input name="unit" required maxlength="20" placeholder="SHEET / KG / MTR"></label>
+<label>Opening stock<input name="openingStock" type="number" min="0" step=".001" value="0"></label><label>Reorder level<input name="reorderLevel" type="number" min="0" step=".001" value="0"></label><label>Unit cost (₹)<input name="unitCost" type="number" min="0" step=".01" value="0"></label><button type="submit">Add material</button></form><p id="materialMsg" class="message"></p><div id="materialsTable"></div></section>
+<section class="panel erp-section"><h2>Stock movement</h2><form id="movementForm" class="erp-form"><label>Material<select name="materialId" id="movementMaterial" required><option value="">Select material</option></select></label><label>Movement type<select name="movementType"><option>RECEIPT</option><option>ISSUE</option><option>ADJUSTMENT</option></select></label><label>Quantity<input name="quantity" type="number" min=".001" step=".001" required></label><label>Adjustment delta (±)<input name="delta" type="number" step=".001" placeholder="Only for adjustment"></label><label>Reason<input name="reason" required maxlength="240"></label><label>Reference<input name="reference" maxlength="80"></label><button type="submit">Record movement</button></form><p id="movementMsg" class="message"></p></section>
+<div class="erp-grid erp-section" id="supplierMaster"><section class="panel"><h2>Supplier master</h2><form id="supplierForm" class="erp-form"><label>Supplier name<input name="name" required maxlength="140"></label><label>Type<input name="supplierType" maxlength="40" placeholder="Timber / Steel / Hardware"></label><label>Phone<input name="phone" maxlength="25"></label><label>Email<input name="email" type="email" maxlength="140"></label><label>GSTIN<input name="gstin" maxlength="20"></label><label>Address<input name="address" maxlength="180"></label><button type="submit">Add supplier</button></form><p id="supplierMsg" class="message"></p><div id="suppliersTable"></div></section>
+<section class="panel" id="productionModule"><h2>Production order</h2><form id="orderForm" class="erp-form"><label>Business unit<select name="businessUnit"><option>FURNITURE</option><option>CARPENTRY</option><option>STEEL</option><option>ALUMINIUM</option></select></label><label>Product / work<input name="productName" required maxlength="160"></label><label>Product code (must match BOM)<input name="productCode" maxlength="50" placeholder="CHAIR-001"></label><label>Customer<input name="customerName" required maxlength="140"></label><label>Quantity<input name="quantity" type="number" min=".001" step=".001" required></label><label>Unit<input name="unit" required maxlength="20" placeholder="PCS / KG / MTR"></label><label>Target date<input name="targetDate" type="date"></label><label>Estimated cost (₹)<input name="estimatedCost" type="number" min="0" step=".01" value="0"></label><label>Notes<input name="notes" maxlength="1200"></label><button type="submit">Create order</button></form><p id="orderMsg" class="message"></p><div id="ordersTable"></div></section></div>
+<section class="panel erp-section" id="purchaseOrdersModule">
+<h2>Purchase Orders, Goods Receipt & Supplier Payments</h2>
+<form id="purchaseOrderForm" class="erp-form">
+<label>Supplier<select name="supplierId" id="poSupplier" required><option value="">Select supplier</option></select></label>
+<label>Material<select name="materialId" id="poMaterial" required><option value="">Select material</option></select></label>
+<label>Order quantity<input name="quantity" type="number" min=".001" step=".001" required></label>
+<label>Unit cost (₹)<input name="unitCost" type="number" min="0" step=".01" required></label>
+<label>Expected date<input name="expectedDate" type="date"></label>
+<label>Notes<input name="notes" maxlength="500"></label>
+<button type="submit">Create purchase order</button></form><p id="purchaseOrderMsg" class="message"></p><div id="purchaseOrdersTable"></div>
+<div class="erp-grid erp-section">
+<section class="panel"><h3>Receive purchased material</h3><form id="goodsReceiptForm" class="erp-form">
+<label>Purchase order<select id="receiptOrder" required><option value="">Select purchase order</option></select></label>
+<label>PO line<select name="lineId" id="receiptLine" required><option value="">Select PO line</option></select></label>
+<label>Received quantity<input name="quantity" type="number" min=".001" step=".001" required></label>
+<button type="submit">Record goods receipt</button></form><p id="goodsReceiptMsg" class="message"></p></section>
+<section class="panel"><h3>Supplier payment</h3><form id="supplierPaymentForm" class="erp-form">
+<label>Purchase order<select name="purchaseOrderId" id="paymentOrder" required><option value="">Select purchase order</option></select></label>
+<label>Amount (₹)<input name="amount" type="number" min=".01" step=".01" required></label>
+<label>Payment method<select name="paymentMethod"><option>CASH</option><option>BANK</option><option>UPI</option><option>CHEQUE</option><option>CARD</option></select></label>
+<label>Payment date<input name="paymentDate" type="date"></label>
+<label>Reference<input name="reference" maxlength="80"></label>
+<button type="submit">Record supplier payment</button></form><p id="supplierPaymentMsg" class="message"></p></section>
+</div></section>
+<section class="panel erp-section" id="bomMrpModule"><h2>Bill of Materials (BOM) & Material Requirement Planning</h2>
+<form id="bomForm" class="erp-form">
+<label>Product code<input name="productCode" required maxlength="50" placeholder="CHAIR-001"></label>
+<label>Product name<input name="productName" required maxlength="140"></label>
+<label>Business unit<select name="businessUnit"><option>FURNITURE</option><option>CARPENTRY</option><option>STEEL</option><option>ALUMINIUM</option></select></label>
+<label>Material<select name="materialId" id="bomMaterial" required><option value="">Select material</option></select></label>
+<label>Quantity per product<input name="quantityPerUnit" type="number" min=".001" step=".001" required></label>
+<label>Unit<input name="unit" required maxlength="20" placeholder="PCS / KG / MTR"></label>
+<button type="submit">Add BOM line</button></form><p id="bomMsg" class="message"></p>
+<form id="mrpForm" class="erp-form erp-section"><label>Product code<input name="productCode" required maxlength="50" placeholder="CHAIR-001"></label><label>Production quantity<input name="quantity" type="number" min=".001" step=".001" required></label><button type="submit">Calculate material requirements</button></form>
+<p id="mrpMsg" class="message"></p><div id="mrpResult"></div><div id="bomTable"></div></section>
+<section class="panel erp-section" id="cuttingQcModule"><h2>Cutting, Wastage & Quality Control</h2>
+<div class="erp-grid">
+<section class="panel"><h3>Cutting record</h3><form id="cuttingForm" class="erp-form">
+<label>Production order<select name="orderId" id="cuttingOrder" required><option value="">Select order</option></select></label>
+<label>Product code (BOM)<input name="productCode" required maxlength="50"></label>
+<label>Material<select name="materialId" id="cuttingMaterial" required><option value="">Select material</option></select></label>
+<label>Input quantity<input name="inputQuantity" type="number" min=".001" step=".001" required></label>
+<label>Usable quantity<input name="usableQuantity" type="number" min="0" step=".001" required></label>
+<label>Notes<input name="notes" maxlength="500"></label><button type="submit">Save cutting record</button></form><p id="cuttingMsg" class="message"></p><div id="cuttingTable"></div></section>
+<section class="panel"><h3>Quality inspection</h3><form id="qualityForm" class="erp-form">
+<label>Production order<select name="orderId" id="qualityOrder" required><option value="">Select order</option></select></label>
+<label>Inspection date<input name="inspectionDate" type="date" required></label>
+<label>Inspected quantity<input name="inspectedQuantity" type="number" min=".001" step=".001" required></label>
+<label>Accepted quantity<input name="acceptedQuantity" type="number" min="0" step=".001" required></label>
+<label>Rejected quantity<input name="rejectedQuantity" type="number" min="0" step=".001" required></label>
+<label>Defect notes<input name="defectNotes" maxlength="1200"></label>
+<label>Corrective action<input name="correctiveAction" maxlength="1200"></label>
+<button type="submit">Record inspection</button></form><p id="qualityMsg" class="message"></p><div id="qualityTable"></div><div class="erp-actions"><button id="qualityAiAnalyze" type="button">Run AI quality-risk analysis</button></div><pre id="qualityAiResult" class="message" role="status" aria-live="polite"></pre></section></div></section>
+<section class="panel erp-section" id="remnantModule"><h2>Reusable Remnant Register</h2>
+<p class="erp-note">Record verified leftover pieces for future reuse. Registering a remnant does not change material stock; stock issue/receipt must be recorded separately after an authorized transaction.</p>
+<form id="remnantForm" class="erp-form">
+<label>Material<select name="materialId" id="remnantMaterial" required><option value="">Select material</option></select></label>
+<label>Remaining quantity / length<input name="quantity" type="number" min=".001" step=".001" required></label>
+<label>Unit<input name="unit" id="remnantUnit" maxlength="20" required placeholder="Select material first" readonly></label>
+<label>Storage location<input name="location" maxlength="100" placeholder="Rack A / Bay 2"></label>
+<label>Source cutting reference<input name="sourceReference" maxlength="80" placeholder="Optional cutting record reference"></label>
+<label>Notes<input name="notes" maxlength="300"></label>
+<button type="submit">Register reusable remnant</button></form>
+<p id="remnantMsg" class="message" role="status" aria-live="polite"></p><div id="remnantsTable"></div></section>
+<section class="panel erp-section" id="remnantConsumption"><h3>Consume remnant in production</h3>
+<form id="remnantConsumeForm" class="erp-form">
+<label>Available remnant<select name="remnantId" id="consumeRemnant" required><option value="">Select remnant</option></select></label>
+<label>Production order<select name="productionOrderId" id="consumeOrder" required><option value="">Select order</option></select></label>
+<label>Quantity to consume<input name="quantity" type="number" min=".001" step=".001" required></label>
+<label>Reason<input name="reason" maxlength="240" placeholder="Reuse for frame component"></label>
+<button type="submit">Record remnant consumption</button></form>
+<p id="remnantConsumeMsg" class="message" role="status" aria-live="polite"></p><div id="remnantMovements"></div></section>
+<section class="panel erp-section" id="workforceModule"><h2>Workforce Attendance & Payroll Summary</h2>
+<form id="attendanceForm" class="erp-form">
+<label>Worker<select name="workerId" id="attendanceWorker" required><option value="">Select worker</option></select></label>
+<label>Production order (optional)<select name="productionOrderId" id="attendanceOrder"><option value="">Not linked</option></select></label>
+<label>Attendance date<input name="attendanceDate" type="date" required></label>
+<label>Status<select name="status"><option>PRESENT</option><option>HALF_DAY</option><option>ABSENT</option></select></label>
+<label>Daily wage (₹)<input name="dailyWage" type="number" min="0" step=".01" required></label>
+<label>Notes<input name="notes" maxlength="500"></label><button type="submit">Save attendance</button></form><p id="attendanceMsg" class="message"></p>
+<div class="erp-grid erp-section"><section class="panel"><h3>Attendance by date</h3><form id="attendanceDateForm" class="erp-form"><label>Date<input name="date" type="date" required></label><button type="submit">View attendance</button></form><div id="attendanceTable"></div></section>
+<section class="panel"><h3>Payroll summary</h3><form id="payrollForm" class="erp-form"><label>From<input name="from" type="date" required></label><label>To<input name="to" type="date" required></label><button type="submit">Calculate payroll</button></form><div id="payrollResult"></div></section></div></section>
+<section class="panel erp-section" id="finishedGoodsModule"><h2>Finished Goods Inventory</h2>
+<form id="finishedGoodsForm" class="erp-form"><label>Production order<select name="orderId" id="finishedGoodsOrder" required><option value="">Select order</option></select></label>
+<label>Product code<input name="productCode" required maxlength="50"></label><label>Received quantity<input name="quantity" type="number" min=".001" step=".001" required></label><label>Notes<input name="notes" maxlength="500"></label><button type="submit">Receive finished goods</button></form>
+<p id="finishedGoodsMsg" class="message"></p><div id="finishedGoodsTable"></div></section>
+<section class="panel erp-section"><h2>Production job cards</h2><form id="jobForm" class="erp-form"><label>Production order<select name="productionOrderId" id="jobOrder" required><option value="">Select order</option></select></label><label>Stage<input name="stage" required maxlength="60" placeholder="CUTTING / WELDING / ASSEMBLY"></label><label>Assigned worker ID (optional)<input name="assignedWorkerId" type="number" min="1"></label><label>Planned quantity<input name="plannedQuantity" type="number" min=".001" step=".001" required></label><label>Notes<input name="notes" maxlength="1000"></label><button type="submit">Create job card</button></form><p id="jobMsg" class="message"></p><div id="jobsTable"></div></section>
+<section class="panel erp-section" id="dispatchBillingModule"><h2>Dispatch, GST Invoices & Customer Payments</h2>
+<div class="erp-grid">
+<section class="panel"><h3>Dispatch finished goods</h3><form id="dispatchForm" class="erp-form">
+<label>Production order<select name="orderId" id="dispatchOrder" required><option value="">Select completed order</option></select></label>
+<label>Product code<input name="productCode" required maxlength="60"></label><label>Quantity<input name="quantity" type="number" min=".001" step=".001" required></label>
+<label>Customer<input name="customerName" required maxlength="140"></label><label>Transporter<input name="transporter" maxlength="120"></label><label>Tracking number<input name="trackingNumber" maxlength="100"></label>
+<label>Dispatch date<input name="dispatchDate" type="date" required></label><label>Notes<input name="notes" maxlength="500"></label><button type="submit">Create dispatch</button></form><p id="dispatchMsg" class="message"></p><div id="dispatchTable"></div></section>
+<section class="panel"><h3>Create GST invoice</h3><form id="invoiceForm" class="erp-form">
+<label>Dispatch<select name="dispatchId" id="invoiceDispatch" required><option value="">Select dispatch</option></select></label>
+<label>Invoice number<input name="invoiceNumber" required maxlength="40"></label><label>Invoice quantity<input name="quantity" type="number" min=".001" step=".001" required></label>
+<label>Unit price (₹)<input name="unitPrice" type="number" min="0" step=".01" required></label><label>GST rate<select name="gstRate"><option>0</option><option>5</option><option>12</option><option>18</option><option>28</option></select></label>
+<label>Tax type<select name="taxType"><option>INTRA_STATE</option><option>INTER_STATE</option></select></label><label>Invoice date<input name="invoiceDate" type="date" required></label><label>Notes<input name="notes" maxlength="500"></label>
+<button type="submit">Generate invoice record</button></form><p id="invoiceMsg" class="message"></p><div class="erp-actions"><label>Print invoice<select id="printInvoiceSelect"><option value="">Select invoice</option></select></label><button id="printInvoiceButton" type="button">Print / Save PDF</button></div><div id="invoiceTable"></div></section>
+</div>
+<section class="panel erp-section"><h3>Record customer invoice payment</h3><form id="invoicePaymentForm" class="erp-form">
+<label>Invoice<select name="invoiceId" id="paymentInvoice" required><option value="">Select invoice</option></select></label><label>Amount (₹)<input name="amount" type="number" min=".01" step=".01" required></label>
+<label>Method<select name="paymentMethod"><option>CASH</option><option>BANK</option><option>UPI</option><option>CHEQUE</option><option>CARD</option></select></label>
+<label>Payment date<input name="paymentDate" type="date"></label><label>Reference<input name="reference" maxlength="80"></label><button type="submit">Record collection</button></form><p id="invoicePaymentMsg" class="message"></p></section></section>
+<section class="panel erp-section" id="managementReports"><div class="erp-actions"><div><h2>Management Dashboard</h2><p class="erp-note">Live operational snapshot from current ERP records. Values refresh when you open this page or select Refresh report.</p></div><button id="managementReportRefresh" type="button">Refresh report</button></div><div id="managementReportStats" class="stats"><article><span>Production orders</span><strong>—</strong></article><article><span>Active orders</span><strong>—</strong></article><article><span>Dispatch quantity</span><strong>—</strong></article><article><span>Finished stock quantity</span><strong>—</strong></article><article><span>Invoice total (₹)</span><strong>—</strong></article></div><div class="erp-actions"><button id="exportProductionCsv" type="button">Export production CSV</button><button id="exportInvoicesCsv" type="button">Export invoices CSV</button></div><div id="managementReportDetails"></div></section>
+<section class="panel erp-section" id="accountsModule"><h2>Expenses, Ledgers & Cash Book</h2>
+<div class="erp-grid">
+<section class="panel"><h3>Record business expense</h3><form id="expenseForm" class="erp-form">
+<label>Category<select name="category"><option>MATERIAL</option><option>LABOUR</option><option>TRANSPORT</option><option>UTILITIES</option><option>RENT</option><option>MAINTENANCE</option><option>OTHER</option></select></label>
+<label>Description<input name="description" required maxlength="180"></label><label>Payee<input name="payeeName" maxlength="140"></label><label>Amount (₹)<input name="amount" type="number" min=".01" step=".01" required></label>
+<label>Expense date<input name="expenseDate" type="date" required></label><label>Reference<input name="reference" maxlength="60"></label><label>Notes<input name="notes" maxlength="500"></label><button type="submit">Save expense</button></form><p id="expenseMsg" class="message"></p><div id="expenseTable"></div></section>
+<section class="panel"><h3>Pay an expense</h3><form id="expensePaymentForm" class="erp-form"><label>Expense<select name="expenseId" id="expenseSelect" required><option value="">Select unpaid expense</option></select></label><label>Amount (₹)<input name="amount" type="number" min=".01" step=".01" required></label><label>Method<select name="paymentMethod"><option>CASH</option><option>BANK</option><option>UPI</option><option>CHEQUE</option><option>CARD</option></select></label><label>Payment date<input name="paymentDate" type="date"></label><label>Reference<input name="reference" maxlength="80"></label><button type="submit">Record expense payment</button></form><p id="expensePaymentMsg" class="message"></p></section>
+</div>
+<section class="panel erp-section"><h3>Accounts summary & Cash Book</h3><form id="accountsRangeForm" class="erp-form"><label>From<input name="from" type="date" required></label><label>To<input name="to" type="date" required></label><button type="submit">Load financial summary</button></form><div id="accountsSummary"></div><div id="cashBookTable"></div></section>
+<div class="erp-grid erp-section">
+<section class="panel"><h3>Customer ledger</h3><form id="customerLedgerForm" class="erp-form"><label>Customer name<input name="customer" required maxlength="140"></label><button type="submit">View customer ledger</button></form><div id="customerLedgerResult"></div></section>
+<section class="panel"><h3>Supplier ledger</h3><form id="supplierLedgerForm" class="erp-form"><label>Supplier<select name="supplierId" id="ledgerSupplier" required><option value="">Select supplier</option></select></label><button type="submit">View supplier ledger</button></form><div id="supplierLedgerResult"></div></section>
+</div></section>
+<section class="panel erp-section" id="erpUserManagement" hidden>
+<h2>ERP User Management</h2>
+<p class="erp-note">Admin only. Create staff accounts and manage roles/access. Passwords are never displayed.</p>
+<form id="erpUserCreateForm" class="erp-form">
+<label>Username<input name="username" required maxlength="80" pattern="[^\\s]+" autocomplete="off"></label>
+<label>Temporary password<input name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password"></label>
+<label>Role<select name="role"><option>STOREKEEPER</option><option>PRODUCTION_MANAGER</option><option>ACCOUNTANT</option><option>ADMIN</option></select></label>
+<button type="submit">Create ERP user</button>
+</form>
+<p id="erpUserCreateMsg" class="message" role="status" aria-live="polite"></p>
+<div class="erp-actions"><button id="erpUsersRefresh" type="button">Refresh users</button></div>
+<div id="erpUsersTable"></div>
+</section>
+<p class="erp-note">Internal operations tool. This milestone is a foundation, not a complete accounting, payroll, GST invoicing or certified manufacturing ERP. Verify stock and production records before operational use.</p>
+</main><script src="/erp.js"></script></body></html>

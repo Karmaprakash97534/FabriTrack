@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import EstimateCalculator from './EstimateCalculator';
 import ProductDemo from './ProductDemo';
+import { downloadClientPresentation } from './clientPresentation';
 
 const API = '/api/enquiries';
 const services = [
@@ -25,6 +26,23 @@ async function sendEnquiry(payload) {
     try { const body = await response.json(); message = body.message || message; } catch {}
     throw new Error(message);
   }
+}
+
+function marketingAttribution() {
+  const params = new URLSearchParams(window.location.search);
+  const campaign = (params.get('utm_campaign') || '').trim().slice(0, 120);
+  const taggedSource = (params.get('utm_source') || '').trim().toLowerCase();
+  let source = taggedSource;
+  if (!source && document.referrer) {
+    try {
+      const host = new URL(document.referrer).hostname.toLowerCase();
+      source = /google|bing|yahoo|duckduckgo/.test(host) ? 'google'
+        : /facebook|instagram|linkedin|youtube|tiktok/.test(host) ? 'social' : 'referral';
+    } catch { source = 'referral'; }
+  }
+  const allowed = ['google', 'social', 'whatsapp', 'referral', 'email', 'direct'];
+  return { marketingSource: allowed.includes(source) ? source.toUpperCase() : (source ? 'OTHER' : 'DIRECT'),
+    marketingCampaign: campaign };
 }
 
 function EnquiryForm({ partner = false }) {
@@ -58,8 +76,9 @@ function EnquiryForm({ partner = false }) {
         installationRequired: values.installationRequired === 'true',
         notes: values.notes
       };
+      Object.assign(payload, marketingAttribution());
       await sendEnquiry(payload);
-      form.reset();
+      if (form && typeof form.reset === 'function' && form.isConnected) form.reset();
       setStatus({ text: partner ? 'Thank you! Your partner request has been received.' : 'Thank you! Your project enquiry has been received. Our team can now follow up.', error: false });
     } catch (error) {
       setStatus({ text: error.message, error: true });
@@ -97,26 +116,35 @@ function EnquiryForm({ partner = false }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [pptBusy, setPptBusy] = useState(false);
+  const [pptMessage, setPptMessage] = useState('');
+  async function handlePresentationDownload() {
+    setPptBusy(true); setPptMessage('Preparing your PowerPoint…');
+    try { await downloadClientPresentation(); setPptMessage('Your PowerPoint download has started.'); }
+    catch (error) { console.error(error); setPptMessage('Could not generate the PowerPoint. Please try again.'); }
+    finally { setPptBusy(false); }
+  }
   async function copyLink() {
     try { await navigator.clipboard.writeText(window.location.origin); setCopied(true); }
     catch { setCopied(false); window.prompt('Copy the FabriTrack website link:', window.location.origin); }
   }
   if (window.location.pathname.replace(/\/+$/, '') === '/demo') return <ProductDemo />;
   return <>
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     <header className="header">
       <a className="brand" href="/" aria-label="FabriTrack home"><span className="brand-mark">F</span>FabriTrack</a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle navigation">☰</button>
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
-        <a href="#services" onClick={() => setMenuOpen(false)}>Services</a><a href="#estimator" onClick={() => setMenuOpen(false)}>Smart estimate</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="/demo">Live demo</a><a href="#partners" onClick={() => setMenuOpen(false)}>For workshops</a><a href="/customer.html">Customer login</a><a className="button button-dark nav-cta" href="#enquiry" onClick={() => setMenuOpen(false)}>Get a quote <span>↗</span></a>
+        <a href="#services" onClick={() => setMenuOpen(false)}>Services</a><a href="#benefits" onClick={() => setMenuOpen(false)}>Customer Benefits</a><a href="#customer-value" onClick={() => setMenuOpen(false)}>Time Savings</a><a href="#estimator" onClick={() => setMenuOpen(false)}>Smart estimate</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="/demo">Live demo</a><a href="#client-presentation">Client PPT</a><a href="#partners" onClick={() => setMenuOpen(false)}>For workshops</a><a href="/customer.html">Customer login</a><a className="button button-dark nav-cta" href="#enquiry" onClick={() => setMenuOpen(false)}>Get a quote <span>↗</span></a>
       </nav>
     </header>
-    <main>
+    <main id="main-content" tabIndex="-1">
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow eyebrow-light"><i /> FABRICATION WORK, BETTER ORGANISED</p>
           <h1>Build with precision.<br /><em>Move work forward.</em></h1>
           <p className="hero-lead">From custom metal fabrication to industrial projects, bring your requirements together with a clear enquiry, transparent quotation and organised project tracking.</p>
-          <div className="hero-actions"><a className="button button-gold" href="#enquiry">Start your enquiry <span>→</span></a><a className="quiet-link" href="#services">Explore services ↓</a></div>
+          <div className="hero-actions"><a className="button button-gold" href="#enquiry">Start your enquiry <span>→</span></a><a className="quiet-link" href={"https://wa.me/916232087158?text=" + encodeURIComponent("Hello FabriTrack, I would like to discuss a fabrication requirement. " + window.location.origin)} target="_blank" rel="noreferrer">Chat on WhatsApp ↗</a><a className="quiet-link" href="#services">Explore services ↓</a></div>
           <div className="proof"><span>✓</span><div><strong>One connected workflow</strong><small>Enquiry · Estimation · Project updates · Delivery</small></div></div>
         </div>
         <div className="hero-art">
@@ -129,6 +157,27 @@ function App() {
       <section className="section" id="services">
         <div className="section-heading"><div><p className="eyebrow">WHAT WE HELP YOU BUILD</p><h2>Fabrication solutions<br />for real-world work.</h2></div><p>Share your scope, material and site details. Start with a clear requirement so the right team can understand the job.</p></div>
         <div className="service-grid">{services.map(item => <article className="service-card" key={item.number}><div className="service-image"><img src={item.image} alt="" loading="lazy" /></div><div className="service-meta"><span>{item.number}</span><b>{item.icon}</b></div><h3>{item.title}</h3><p>{item.text}</p><a href="#enquiry">Discuss a project <span>↗</span></a></article>)}</div>
+      </section>
+      
+      <section className="showcase-section" id="work-categories">
+        <div className="showcase-heading">
+          <div><p className="eyebrow">MORE WAYS TO BUILD WITH FABRITRACK</p><h2>From metalwork to<br /><em>spaces that inspire.</em></h2></div>
+          <p>Explore fabrication, furniture and interior work in one place. Share your idea and our team can discuss the right scope, materials and finish.</p>
+        </div>
+        <div className="showcase-grid">
+          <article className="showcase-card">
+            <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=82" alt="Industrial metal fabrication workshop" loading="lazy" />
+            <div className="showcase-overlay"><span>01 / INDUSTRIAL</span><h3>Fabrication & Structures</h3><p>Sheds, gates, railings, racks and made-to-measure metalwork.</p><a href="#enquiry">Discuss fabrication <b>↗</b></a></div>
+          </article>
+          <article className="showcase-card">
+            <img src="https://images.unsplash.com/photo-1538688423619-a81d3f23454b?auto=format&fit=crop&w=1000&q=82" alt="Modern custom furniture in a warm interior" loading="lazy" />
+            <div className="showcase-overlay"><span>02 / FURNITURE</span><h3>Furniture & Woodwork</h3><p>Custom tables, storage, workstations and furniture concepts.</p><a href="#enquiry">Discuss furniture <b>↗</b></a></div>
+          </article>
+          <article className="showcase-card">
+            <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=82" alt="Contemporary interior design and styling" loading="lazy" />
+            <div className="showcase-overlay"><span>03 / INTERIORS</span><h3>Interior & Style</h3><p>Modern interiors, space planning, finishing and styling ideas.</p><a href="#enquiry">Discuss interiors <b>↗</b></a></div>
+          </article>
+        </div>
       </section>
       <section id="estimator" className="section estimate-section">
         <div className="section-heading">
@@ -170,6 +219,23 @@ function App() {
           </article>
         </div>
         <p className="benefits-note">Please note: quotations, project statuses and delivery updates appear in the portal only when shared by the relevant team. FabriTrack currently focuses on making enquiries and coordination easier.</p>
+      </section>
+
+
+      <section className="customer-value-section" id="customer-value">
+        <div className="customer-value-heading">
+          <p className="eyebrow">A BETTER CUSTOMER EXPERIENCE</p>
+          <h2>Spend less time<br /><em>chasing project details.</em></h2>
+          <p>FabriTrack helps customers share requirements clearly and gives the team a structured starting point for follow-up.</p>
+        </div>
+        <div className="customer-value-grid">
+          <article><span>01</span><h3>Reduce repeat conversations</h3><p>Share work type, material, quantity, dimensions and location together in one enquiry.</p></article>
+          <article><span>02</span><h3>Make estimates easier to discuss</h3><p>Use the indicative estimator as a starting point, then confirm the final scope and price with the team.</p></article>
+          <article><span>03</span><h3>Keep follow-ups organised</h3><p>Use enquiry records and available account updates to keep important project conversations together.</p></article>
+          <article><span>04</span><h3>Know what happens next</h3><p>Move from enquiry to review and coordination with clearer project information at each discussion.</p></article>
+        </div>
+        <div className="customer-value-footer"><strong>Clear information helps everyone work better.</strong><a className="button button-dark" href="#enquiry">Start a project enquiry <span>↗</span></a></div>
+        <p className="customer-value-note">Savings depend on each project's scope and workflow. The estimator provides an indicative estimate, not a binding quotation or guaranteed savings.</p>
       </section>
 
       <section className="quality-section" id="quality">
@@ -233,6 +299,20 @@ function App() {
       </section>
       <section className="enquiry-section" id="enquiry"><div className="enquiry-copy"><p className="eyebrow eyebrow-light">LET'S DISCUSS YOUR REQUIREMENT</p><h2>Have a project<br />in mind?</h2><p>Share a few details. Your enquiry will be sent to the FabriTrack workspace for follow-up.</p><div className="contact-note"><span>↳</span><div><strong>Give us the project basics</strong><small>Work type, material, quantity and location help describe your requirement.</small></div></div></div><div className="enquiry-panel"><div className="form-heading"><h3>Request a callback</h3><span>PROJECT ENQUIRY</span></div><EnquiryForm /></div></section>
       <section className="share-section"><div><p className="eyebrow">HELP MORE PEOPLE DISCOVER US</p><h2>Know someone planning<br />a fabrication project?</h2><p>Share FabriTrack with customers, contractors and workshop owners across Madhya Pradesh.</p></div><div className="share-actions"><a className="button button-gold" href={'https://wa.me/?text=' + encodeURIComponent('Need fabrication work? Send your requirement to FabriTrack: ' + window.location.origin)} target="_blank" rel="noreferrer">Share on WhatsApp ↗</a><a className="button button-outline" href={'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.origin)} target="_blank" rel="noreferrer">Facebook ↗</a><a className="button button-outline" href={'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(window.location.origin)} target="_blank" rel="noreferrer">LinkedIn ↗</a><button className="button button-outline" onClick={copyLink}>Copy website link</button><small role="status">{copied ? 'Website link copied.' : 'Instagram profile link can be added when the official account is ready.'}</small><a className="instagram-link" href="https://www.instagram.com/" target="_blank" rel="noreferrer">Open Instagram ↗</a></div></section>
+      <section className="client-presentation-section" id="client-presentation">
+        <div className="client-presentation-copy">
+          <p className="eyebrow">CLIENT PRESENTATION</p>
+          <h2>Present FabriTrack<br /><em>with clarity.</em></h2>
+          <p>Download a professional 12-slide overview covering the product, workflow, capabilities, technology, readiness and proposed rollout.</p>
+          <small>The presentation clearly distinguishes live features from production-readiness items still to be completed.</small>
+        </div>
+        <div className="client-presentation-download">
+          <div className="presentation-file-mark">PPT</div>
+          <div><strong>FabriTrack Client Presentation</strong><span>12 slides · Editable PowerPoint · .pptx</span></div>
+          <button className="button button-gold" type="button" onClick={handlePresentationDownload} disabled={pptBusy}>{pptBusy ? 'Preparing…' : 'Download PowerPoint ↓'}</button>
+          <p role="status" aria-live="polite">{pptMessage || 'Ready to download for your client meeting.'}</p>
+        </div>
+      </section>
     </main>
     <footer className="footer"><a className="brand" href="/"><span className="brand-mark">F</span>FabriTrack</a><p>Fabrication work, organised from enquiry to delivery.</p><div><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms & conditions</a><a href="/customer.html">Customer portal</a></div><small>© {new Date().getFullYear()} FabriTrack. All rights reserved.</small></footer>
   </>;

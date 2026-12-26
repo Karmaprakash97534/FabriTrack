@@ -5,6 +5,7 @@ import in.fabritrack.repo.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.*;
 
@@ -41,7 +42,8 @@ public class ApiController {
  public Enquiry addEnquiry(@RequestBody Enquiry e) {
   if(blank(e.customerName)||blank(e.phone)||blank(e.workType)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
   if(overLimit(e.customerName,120)||overLimit(e.phone,25)||overLimit(e.workType,100)
-      ||overLimit(e.material,80)||overLimit(e.dimensions,120)||overLimit(e.location,180)||overLimit(e.notes,2000))
+      ||overLimit(e.material,80)||overLimit(e.dimensions,120)||overLimit(e.location,180)||overLimit(e.notes,2000)
+      ||overLimit(e.marketingSource,40)||overLimit(e.marketingCampaign,120))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"One or more enquiry fields exceed the allowed length");
   if(e.quantity!=null && (e.quantity<1 || e.quantity>10000))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be between 1 and 10000");
@@ -49,6 +51,8 @@ public class ApiController {
   e.id=null;
   e.customerId=null;
   e.status="NEW";
+  e.marketingSource=normalizeMarketingSource(e.marketingSource);
+  e.marketingCampaign=blank(e.marketingCampaign)?null:e.marketingCampaign.trim();
   e.createdAt=java.time.LocalDateTime.now();
   if(e.quantity==null) e.quantity=1;
   return enquiries.save(e);
@@ -182,7 +186,7 @@ public class ApiController {
   q.customerName=customer.fullName;
   q.unitRate=q.unitRate.setScale(2,java.math.RoundingMode.HALF_UP);
   q.totalAmount=q.unitRate.multiply(BigDecimal.valueOf(q.quantity)).setScale(2,java.math.RoundingMode.HALF_UP);
-  q.status=normalizeQuotationStatus(q.status==null?"DRAFT":q.status);
+  q.status=normalizeAdminQuotationStatus(q.status==null?"DRAFT":q.status);
   q.createdAt=java.time.LocalDateTime.now();
   return quotations.save(q);
  }
@@ -191,10 +195,15 @@ public class ApiController {
  public Enquiry updateEnquiry(@PathVariable Long id,@RequestBody Enquiry input) {
   Enquiry e=enquiries.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Enquiry not found"));
   if(blank(input.customerName)||blank(input.phone)||blank(input.workType)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer name, phone and work type are required");
+  if(overLimit(input.customerName,120)||overLimit(input.phone,25)||overLimit(input.workType,100)
+      ||overLimit(input.material,80)||overLimit(input.dimensions,120)||overLimit(input.location,180)||overLimit(input.notes,2000))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"One or more enquiry fields exceed the allowed length");
+  if(input.quantity!=null && (input.quantity<1 || input.quantity>10000))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quantity must be between 1 and 10000");
   e.customerName=input.customerName; e.phone=input.phone; e.workType=input.workType; e.material=input.material;
-  e.dimensions=input.dimensions; e.quantity=(input.quantity==null||input.quantity<1)?1:input.quantity;
+  e.dimensions=input.dimensions; e.quantity=input.quantity==null?1:input.quantity;
   e.location=input.location; e.installationRequired=input.installationRequired; e.notes=input.notes;
-  if(input.status!=null) e.status=input.status;
+  if(input.status!=null) e.status=normalizeEnquiryStatus(input.status);
   return enquiries.save(e);
  }
  @DeleteMapping("/enquiries/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -237,8 +246,11 @@ public class ApiController {
   projects.deleteById(id);
  }
  @PutMapping("/quotations/{id}")
+ @Transactional
  public Quotation updateQuotation(@PathVariable Long id,@RequestBody Quotation input) {
-  Quotation q=quotations.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
+  Quotation q=quotations.findByIdForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
+  if("APPROVED".equalsIgnoreCase(q.status)||"REJECTED".equalsIgnoreCase(q.status))
+   throw new ResponseStatusException(HttpStatus.CONFLICT,"A customer-decided quotation is locked and cannot be edited");
   validateQuotation(input);
   Customer customer=customers.findById(input.customerId)
    .orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
@@ -250,7 +262,7 @@ public class ApiController {
   q.customerId=customer.id; q.customerName=customer.fullName;
   q.workDescription=input.workDescription.trim(); q.material=blank(input.material)?null:input.material.trim();
   q.quantity=input.quantity; q.unitRate=revisedRate; q.totalAmount=revisedTotal;
-  if(input.status!=null) q.status=normalizeQuotationStatus(input.status);
+  if(input.status!=null) q.status=normalizeAdminQuotationStatus(input.status);
   return quotations.save(q);
  }
 
@@ -264,10 +276,21 @@ public class ApiController {
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quotation text exceeds the allowed length");
  }
 
- private String normalizeQuotationStatus(String status) {
+ private String normalizeMarketingSource(String source) {
+  if(blank(source)) return "DIRECT";
+  String normalized=source.trim().toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9_-]","");
+  return Set.of("DIRECT","GOOGLE","SOCIAL","WHATSAPP","REFERRAL","EMAIL","OTHER").contains(normalized)?normalized:"OTHER";
+ }
+ private String normalizeEnquiryStatus(String status) {
   String normalized=status.trim().toUpperCase(Locale.ROOT);
-  if(!Set.of("DRAFT","SENT","APPROVED","REJECTED").contains(normalized))
-   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quotation status must be DRAFT, SENT, APPROVED or REJECTED");
+  if(!Set.of("NEW","CONTACTED","QUOTED","CONVERTED","CLOSED","COMPLETED").contains(normalized))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid enquiry status");
+  return normalized;
+ }
+ private String normalizeAdminQuotationStatus(String status) {
+  String normalized=status.trim().toUpperCase(Locale.ROOT);
+  if(!Set.of("DRAFT","SENT").contains(normalized))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Admin can set only DRAFT or SENT; customer approval or rejection must come from the customer portal");
   return normalized;
  }
  @DeleteMapping("/quotations/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -307,6 +330,7 @@ public class ApiController {
   }).toList();
  }
  @PostMapping("/payments") @ResponseStatus(HttpStatus.CREATED)
+ @Transactional
  public Payment recordPayment(@RequestBody Payment input) {
   if(input.quotationId==null || input.amount==null || input.amount.compareTo(BigDecimal.ZERO)<=0)
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a quotation and enter a payment amount greater than zero");
@@ -315,7 +339,7 @@ public class ApiController {
   if(blank(input.method) || !Set.of("CASH","BANK_TRANSFER","UPI","CHEQUE","CARD","OTHER").contains(input.method.trim().toUpperCase(Locale.ROOT)))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a valid payment method");
   if(overLimit(input.reference,100)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Payment reference is too long");
-  Quotation quotation=quotations.findById(input.quotationId)
+  Quotation quotation=quotations.findByIdForUpdate(input.quotationId)
    .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
   BigDecimal paid=payments.findByQuotationId(quotation.id).stream().map(x->x.amount)
    .reduce(BigDecimal.ZERO,BigDecimal::add);

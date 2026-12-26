@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, "feature/manufacturing-erp-foundation"]
 
 permissions:
   contents: read
@@ -43,3 +43,30 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: npm run build
+
+  ai-service-tests:
+    name: AI service tests (Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: ai-service/requirements.txt
+      - name: Install AI service dependencies
+        working-directory: ai-service
+        run: python -m pip install -r requirements.txt
+      - name: Run AI service API contract tests
+        working-directory: ai-service
+        run: python -m pytest -q --junitxml=ai-service-test-results.xml
+      - name: Upload AI test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabritrack-ai-test-results
+          path: ai-service/ai-service-test-results.xml
+          if-no-files-found: ignore
+          retention-days: 14
