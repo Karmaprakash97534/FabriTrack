@@ -146,7 +146,8 @@ public class CustomerPortalController {
         token.usedAt = LocalDateTime.now();
         passwordResetTokens.save(token);
         passwordResetTokens.deleteByCustomerId(customer.id);
-        request.getSession(false);
+        jakarta.servlet.http.HttpSession existingSession = request.getSession(false);
+        if (existingSession != null) existingSession.invalidate();
         return Map.of("message", "Password reset successfully. Please sign in with your new password.");
     }
 
