@@ -1,0 +1,126 @@
+name: FabriTrack Staging Playwright QA
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Staging URL only"
+        required: true
+        default: "https://fabritrack-jabu.onrender.com"
+
+permissions:
+  contents: read
+
+jobs:
+  staging-browser-qa:
+    name: Read-only staging browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: feature/manufacturing-erp-foundation
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright
+        working-directory: frontend
+        run: |
+          npm install --no-save --no-package-lock @playwright/test
+          npx playwright install --with-deps chromium
+
+      - name: Create temporary Playwright configuration
+        working-directory: frontend
+        run: |
+          cat > playwright.config.cjs <<'EOF'
+          const { defineConfig } = require('@playwright/test');
+          module.exports = defineConfig({
+            testDir: './tests',
+            reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
+            timeout: 45000,
+            expect: { timeout: 10000 },
+            use: {
+              baseURL: process.env.STAGING_BASE_URL,
+              browserName: 'chromium',
+              headless: true,
+              navigationTimeout: 120000,
+              trace: 'retain-on-failure'
+            }
+          });
+          EOF
+          mkdir -p tests
+          cat > tests/public-enquiry.spec.cjs <<'EOF'
+          const { test, expect } = require('@playwright/test');
+
+          test('staging homepage and public enquiry form load', async ({ page }) => {
+            const writes = [];
+            page.on('request', request => {
+              if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method())) writes.push(request.url());
+            });
+
+            await page.goto('/', { waitUntil: 'domcontentloaded' });
+            await expect(page).toHaveTitle(/FabriTrack/i);
+            const form = page.locator('form#publicEnquiry');
+            await expect(form).toBeVisible();
+            await expect(form.locator('[name="customerName"]')).toBeVisible();
+            await expect(form.locator('[name="phone"]')).toBeVisible();
+            await expect(form.locator('[name="workType"]')).toBeVisible();
+            await expect(form.locator('button[type="submit"]')).toBeVisible();
+            expect(writes, 'QA must not create or modify records').toEqual([]);
+          });
+
+          test('required fields and quantity boundaries are enforced in the browser', async ({ page }) => {
+            await page.goto('/', { waitUntil: 'domcontentloaded' });
+            const form = page.locator('#publicEnquiry');
+            const quantity = form.locator('[name="quantity"]');
+
+            expect(await form.evaluate(element => element.checkValidity())).toBe(false);
+
+            await quantity.fill('0');
+            expect(await quantity.evaluate(element => element.checkValidity())).toBe(false);
+
+            await quantity.fill('100001');
+            expect(await quantity.evaluate(element => element.checkValidity())).toBe(false);
+
+            await quantity.fill('1');
+            expect(await quantity.evaluate(element => element.checkValidity())).toBe(true);
+          });
+
+          test('name, phone and notes field limits are present', async ({ page }) => {
+            await page.goto('/', { waitUntil: 'domcontentloaded' });
+            const form = page.locator('#publicEnquiry');
+            await expect(form.locator('[name="customerName"]')).toHaveAttribute('maxlength', '120');
+            await expect(form.locator('[name="phone"]')).toHaveAttribute('maxlength', '20');
+            await expect(form.locator('[name="phone"]')).toHaveAttribute('pattern', '[+0-9() -]{7,20}');
+            await expect(form.locator('[name="notes"]')).toHaveAttribute('maxlength', '1200');
+          });
+
+          test('CSRF endpoint returns a token without submitting an enquiry', async ({ page }) => {
+            await page.goto('/', { waitUntil: 'domcontentloaded' });
+            const result = await page.evaluate(async () => {
+              const response = await fetch('/csrf', { credentials: 'same-origin' });
+              return { status: response.status, body: await response.json() };
+            });
+            expect(result.status).toBe(200);
+            expect(result.body.token).toBeTruthy();
+          });
+          EOF
+
+      - name: Run read-only staging browser tests
+        working-directory: frontend
+        env:
+          STAGING_BASE_URL: ${{ inputs.base_url }}
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabritrack-staging-playwright-report
+          path: frontend/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
