@@ -104,7 +104,7 @@ async function renderVendorAssignments(enquiries,suppliers){
        invite.disabled=true;
        try{
         const result=await request('/enquiries/'+enquiry.id+'/assignments/vendor-invite/'+a.supplierId,{method:'POST'});
-        const link=location.origin+'/vendor.html?invite='+encodeURIComponent(result.invitationToken);
+        const link=location.origin+'/vendor.html#invite='+encodeURIComponent(result.invitationToken);
         const field=document.createElement('textarea');field.readOnly=true;field.value=link;field.setAttribute('aria-label','One-time vendor invitation link');field.style.width='100%';field.style.marginTop='8px';
         const note=document.createElement('p');note.className='muted';note.textContent='Copy this one-time link and send it privately to the verified vendor. It expires in 24 hours and is shown only now.';
         row.append(note,field);field.focus();field.select();
