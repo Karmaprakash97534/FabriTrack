@@ -29,6 +29,7 @@ public class AdminVendorAssignmentController {
  }
  @PostMapping("/vendor-invite/{supplierId}") public InviteResponse invite(@PathVariable Long enquiryId,@PathVariable Long supplierId){
   if(!enquiries.existsById(enquiryId))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Enquiry not found");
+  if(assignments.findByEnquiryIdAndSupplierIdAndStatus(enquiryId,supplierId,"ASSIGNED").isEmpty())throw new ResponseStatusException(HttpStatus.CONFLICT,"Assign this vendor to the enquiry before issuing an invitation");
   Supplier s=suppliers.findById(supplierId).filter(x->x.active&&"VERIFIED".equals(x.status)&&x.email!=null&&!x.email.isBlank()).orElseThrow(()->new ResponseStatusException(HttpStatus.CONFLICT,"Verified vendor with email is required"));
   byte[] b=new byte[32];new java.security.SecureRandom().nextBytes(b);String token=Base64.getUrlEncoder().withoutPadding().encodeToString(b);
   try{s.inviteTokenHash=HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(token.getBytes(java.nio.charset.StandardCharsets.UTF_8)));}catch(Exception ex){throw new IllegalStateException(ex);}
