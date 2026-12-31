@@ -174,7 +174,7 @@ public class ApiController {
  }
  @GetMapping("/quotations") public List<Quotation> allQuotations(){return quotations.findAll();}
  @PostMapping("/quotations") @ResponseStatus(HttpStatus.CREATED)
- public Quotation addQuotation(@RequestBody Quotation q) {
+ public Quotation addQuotation(@RequestBody(required=false) Quotation q) {
   validateQuotation(q);
   Customer customer=customers.findById(q.customerId)
    .orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
@@ -237,9 +237,9 @@ public class ApiController {
   projects.deleteById(id);
  }
  @PutMapping("/quotations/{id}")
- public Quotation updateQuotation(@PathVariable Long id,@RequestBody Quotation input) {
-  Quotation q=quotations.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
+ public Quotation updateQuotation(@PathVariable Long id,@RequestBody(required=false) Quotation input) {
   validateQuotation(input);
+  Quotation q=quotations.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
   Customer customer=customers.findById(input.customerId)
    .orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Customer ID not found"));
   BigDecimal revisedRate=input.unitRate.setScale(2,java.math.RoundingMode.HALF_UP);
@@ -255,6 +255,7 @@ public class ApiController {
  }
 
  private void validateQuotation(Quotation q) {
+  if(q==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quotation request body is required");
   if(q.customerId==null||blank(q.customerName)||blank(q.workDescription)||q.quantity==null||q.unitRate==null)
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a registered customer account, and provide customer, description, quantity and rate");
   if(q.quantity<1||q.quantity>10000||q.unitRate.compareTo(BigDecimal.ZERO)<0

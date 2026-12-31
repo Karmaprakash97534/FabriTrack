@@ -77,4 +77,30 @@ class ApiControllerQuotationWorkflowTest {
         verify(customers, never()).findById(any());
         verify(quotations, never()).save(any(Quotation.class));
     }
+
+    @Test
+    void rejectsNullCreateBodyBeforeCustomerLookup() {
+        QuotationRepository quotations = mock(QuotationRepository.class);
+        CustomerRepository customers = mock(CustomerRepository.class);
+
+        var error = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+            () -> controller(quotations, customers).addQuotation(null));
+
+        assertEquals(400, error.getStatusCode().value());
+        verify(customers, never()).findById(any());
+        verify(quotations, never()).save(any(Quotation.class));
+    }
+
+    @Test
+    void rejectsNullUpdateBodyBeforeQuotationLookup() {
+        QuotationRepository quotations = mock(QuotationRepository.class);
+        CustomerRepository customers = mock(CustomerRepository.class);
+
+        var error = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+            () -> controller(quotations, customers).updateQuotation(44L, null));
+
+        assertEquals(400, error.getStatusCode().value());
+        verify(quotations, never()).findById(any());
+        verify(customers, never()).findById(any());
+    }
 }
