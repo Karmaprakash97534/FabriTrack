@@ -32,7 +32,7 @@ public class VendorAuthController {
  @PostMapping("/login")
  public Map<String,Object> login(@RequestBody Map<String,String> body,HttpSession session,HttpServletRequest request){
   String email=clean(body==null?null:body.get("email"));String password=body==null?null:body.get("password");
-  Supplier s=suppliers.findAll().stream().filter(x->x.email!=null&&x.email.equalsIgnoreCase(email)).findFirst().orElse(null);
+  Supplier s=suppliers.findByEmailIgnoreCase(email).orElse(null);
   if(s==null||!s.active||!"VERIFIED".equals(s.status)||s.accountPasswordHash==null||password==null||password.getBytes(StandardCharsets.UTF_8).length>72||!encoder.matches(password,s.accountPasswordHash))
    throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Invalid email or password");
   request.changeSessionId();session.setAttribute(SESSION_VENDOR_ID,s.id);return view(s);
