@@ -123,6 +123,8 @@ class CustomerEnquiryDocumentControllerTest {
 
         assertEquals(400, error.getStatusCode().value());
         assertFalse(document.verified);
+        verify(s3, never()).copyObject(any(software.amazon.awssdk.services.s3.model.CopyObjectRequest.class));
+        verify(s3, never()).deleteObject(any(software.amazon.awssdk.services.s3.model.DeleteObjectRequest.class));
         verify(documents, never()).save(document);
     }
 
