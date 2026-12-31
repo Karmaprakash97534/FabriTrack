@@ -108,6 +108,7 @@ public class SecurityConfig {
                     "/customer.js", "/error", "/csrf", "/robots.txt", "/sitemap.xml").permitAll()
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/api/customer/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/workshops").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
                 .requestMatchers("/admin.html", "/app.js").hasRole("ADMIN")
                 .requestMatchers("/api/**").hasRole("ADMIN")
