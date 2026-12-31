@@ -72,6 +72,62 @@ function renderPartnerSuppliers(suppliers){
   return '<div class="item"><span><b>'+esc(supplier.companyName)+'</b><br>'+esc(supplier.contactName)+' · '+esc(supplier.phone)+'<br>'+esc(supplier.address)+'<br><b>Specialities:</b> '+esc(supplier.specialities||'Not provided')+'<br><b>Workshop details:</b> '+esc(supplier.workshopDetails||'Not provided')+'<br><b>Status:</b> '+esc(status)+(supplier.active?' · Active':' · Inactive')+'</span><div class="item-actions">'+actions+'</div></div>';
  }).join('')||'<p class="muted">No workshop registrations yet.</p>';
 }
+async function renderVendorAssignments(enquiries,suppliers){
+ const root=document.getElementById('vendorAssignmentPanel');if(!root)return;root.replaceChildren();
+ const heading=document.createElement('h3');heading.textContent='Verified vendor assignment';root.append(heading);
+ const eligible=suppliers.filter(s=>s.active&&String(s.status).toUpperCase()==='VERIFIED');
+ if(!enquiries.length){root.append(Object.assign(document.createElement('p'),{textContent:'Create an enquiry before assigning a vendor.'}));return;}
+ for(const enquiry of enquiries){
+  const card=document.createElement('div');card.className='item';
+  const title=document.createElement('b');title.textContent='Enquiry #'+enquiry.id+' · '+(enquiry.customerName||'Customer');
+  const select=document.createElement('select');select.setAttribute('aria-label','Verified vendor for enquiry '+enquiry.id);select.add(new Option('Select verified vendor',''));
+  eligible.forEach(s=>select.add(new Option(s.companyName+' · '+(s.email||'No email'),String(s.id))));
+  const assign=document.createElement('button');assign.type='button';assign.className='small-btn';assign.textContent='Assign vendor';
+  const list=document.createElement('div');list.className='vendor-assignment-list';
+  const status=document.createElement('p');status.className='muted';
+  const refreshAssignments=async()=>{
+   list.replaceChildren();
+   try{
+    const rows=await request('/enquiries/'+enquiry.id+'/assignments');
+    if(!rows.length){status.textContent='No vendors assigned.';return;}
+    status.textContent='';
+    rows.forEach(a=>{
+     const row=document.createElement('div');row.className='item';row.style.marginTop='8px';
+     const info=document.createElement('span');info.textContent=a.companyName+' · '+a.status;
+     row.append(info);
+     if(a.status==='ASSIGNED'){
+      const actions=document.createElement('div');actions.className='item-actions';
+      const invite=document.createElement('button');invite.type='button';invite.className='small-btn';invite.textContent='Create account invite';
+      invite.addEventListener('click',async()=>{
+       invite.disabled=true;
+       try{
+        const result=await request('/enquiries/'+enquiry.id+'/assignments/vendor-invite/'+a.supplierId,{method:'POST'});
+        const link=location.origin+'/vendor.html?invite='+encodeURIComponent(result.invitationToken);
+        const field=document.createElement('textarea');field.readOnly=true;field.value=link;field.setAttribute('aria-label','One-time vendor invitation link');field.style.width='100%';field.style.marginTop='8px';
+        const note=document.createElement('p');note.className='muted';note.textContent='Copy this one-time link and send it privately to the verified vendor. It expires in 24 hours and is shown only now.';
+        row.append(note,field);field.focus();field.select();
+       }catch(error){alert('Invite failed: '+error.message);}
+       finally{invite.disabled=false;}
+      });
+      const revoke=document.createElement('button');revoke.type='button';revoke.className='small-btn danger';revoke.textContent='Revoke';revoke.addEventListener('click',async()=>{
+       if(!confirm('Revoke this vendor’s access to the enquiry?'))return;
+       try{await request('/enquiries/'+enquiry.id+'/assignments/'+a.assignmentId,{method:'DELETE'});await refreshAssignments();}catch(error){alert(error.message);}
+      });
+      actions.append(invite,revoke);row.append(actions);
+     }
+     list.append(row);
+    });
+   }catch(error){status.textContent='Could not load assignments: '+error.message;}
+  };
+  assign.addEventListener('click',async()=>{
+   const supplierId=Number(select.value);if(!Number.isSafeInteger(supplierId)||supplierId<1){alert('Select a verified vendor first.');return;}
+   assign.disabled=true;try{await request('/enquiries/'+enquiry.id+'/assignments',{method:'POST',body:JSON.stringify({supplierId})});await refreshAssignments();}catch(error){alert('Assignment failed: '+error.message);}finally{assign.disabled=false;}
+  });
+  const controls=document.createElement('div');controls.className='item-actions';controls.append(select,assign);
+  card.append(title,controls,status,list);root.append(card);await refreshAssignments();
+ }
+ if(!eligible.length){const note=document.createElement('p');note.className='muted';note.textContent='No verified active vendors are available. Verify a partner first.';root.append(note);}
+}
 async function loadAdminEnquiryDrawings(enquiries){
  const root=document.getElementById('enquiryDrawingPanel');if(!root)return;
  root.replaceChildren();
@@ -107,6 +163,7 @@ renderAnalytics(e,p,q);
 renderList('enquiryList',e,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.workType)+' · '+esc(x.phone)+' · '+esc(x.status||'New'),'No enquiries yet.');
 loadAdminEnquiryDrawings(e);
 renderPartnerSuppliers(suppliers);
+renderVendorAssignments(e,suppliers);
 const supplierSelect=document.getElementById('vendorQuoteSupplier');
 if(supplierSelect){const selected=supplierSelect.value;supplierSelect.replaceChildren(new Option('Select verified supplier',''));suppliers.filter(s=>s.active&&String(s.status).toUpperCase()==='VERIFIED').forEach(s=>supplierSelect.add(new Option(s.companyName+' · '+(s.specialities||''),String(s.id))));supplierSelect.value=selected;}
 const enquirySelect=document.getElementById('vendorQuoteEnquiry');
