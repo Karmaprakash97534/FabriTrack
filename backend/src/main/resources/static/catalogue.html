@@ -58,14 +58,15 @@ const root=document.getElementById("department-galleries");
 departments.forEach((d,di)=>{
  const section=document.createElement("section");section.className="department-section";
  const heading=document.createElement("div");heading.className="department-title";
- heading.innerHTML="<h2>"+d.title+"</h2><span>20 PRODUCT PHOTOS</span>";section.appendChild(heading);
- const count=document.createElement("p");count.className="photo-count";count.textContent="Visual references · Select any product to request a project quotation.";section.appendChild(count);
+ heading.innerHTML="<h2>"+d.title+"</h2><span>20 PRODUCT IDEAS</span>";section.appendChild(heading);
+ const banner=document.createElement("img");banner.src="/images/catalogue-"+["furniture","gates-fencing","railings","industrial-sheds","windows-doors","warehouse-racks","aluminium","industrial-structures"][di]+".svg";banner.alt="FabriTrack branded "+d.title+" department artwork";banner.loading="lazy";banner.style.cssText="display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:0 0 14px";section.appendChild(banner);
+ const count=document.createElement("p");count.className="photo-count";count.textContent="Branded department artwork · Select any product to request a project quotation.";section.appendChild(count);
  const grid=document.createElement("div");grid.className="photo-grid";
  d.items.forEach((name,i)=>{
   const card=document.createElement("article");card.className="photo-card";
   const img=document.createElement("img");img.loading="lazy";img.alt=name+" fabrication product reference";
   img.src="https://loremflickr.com/720/480/"+d.key+"?lock="+(di*20+i+101);
-  img.onerror=function(){this.onerror=null;this.src="/images/"+(di===0?"custom-fabrication.svg":di===1||di===2?"gates-railings.svg":di===3||di===5?"industrial-sheds.svg":"custom-fabrication.svg");};
+  img.onerror=function(){this.onerror=null;this.src="/images/catalogue-"+["furniture","gates-fencing","railings","industrial-sheds","windows-doors","warehouse-racks","aluminium","industrial-structures"][di]+".svg";};
   const body=document.createElement("div");const title=document.createElement("h3");title.textContent=name;
   const desc=document.createElement("p");desc.textContent="Custom size · Material · Finish";
   const link=document.createElement("a");link.href="/#enquiry";link.textContent="REQUEST QUOTE →";
