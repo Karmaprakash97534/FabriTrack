@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": 1,
+  "assetCount": 160,
+  "departments": [
+    {
+      "department": "Furniture",
+      "folder": "furniture",
+      "items": [
+        {
+          "name": "Office Table",
+          "file": "office-table.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/office-table.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Office Table. Department: Furniture."
+        },
+        {
+          "name": "Executive Desk",
+          "file": "executive-desk.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/executive-desk.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Executive Desk. Department: Furniture."
+        },
+        {
+          "name": "Conference Table",
+          "file": "conference-table.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/conference-table.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Conference Table. Department: Furniture."
+        },
+        {
+          "name": "Workstation",
+          "file": "workstation.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/workstation.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Workstation. Department: Furniture."
+        },
+        {
+          "name": "Reception Counter",
+          "file": "reception-counter.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/reception-counter.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Reception Counter. Department: Furniture."
+        },
+        {
+          "name": "Storage Cabinet",
+          "file": "storage-cabinet.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/storage-cabinet.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Storage Cabinet. Department: Furniture."
+        },
+        {
+          "name": "Steel Cupboard",
+          "file": "steel-cupboard.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/steel-cupboard.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Steel Cupboard. Department: Furniture."
+        },
+        {
+          "name": "Filing Cabinet",
+          "file": "filing-cabinet.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/filing-cabinet.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Filing Cabinet. Department: Furniture."
+        },
+        {
+          "name": "Bunk Bed",
+          "file": "bunk-bed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/bunk-bed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Bunk Bed. Department: Furniture."
+        },
+        {
+          "name": "Single Steel Bed",
+          "file": "single-steel-bed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/single-steel-bed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Single Steel Bed. Department: Furniture."
+        },
+        {
+          "name": "Double Bed Frame",
+          "file": "double-bed-frame.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/double-bed-frame.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Double Bed Frame. Department: Furniture."
+        },
+        {
+          "name": "Dining Table",
+          "file": "dining-table.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/dining-table.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Dining Table. Department: Furniture."
+        },
+        {
+          "name": "Dining Chair",
+          "file": "dining-chair.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/dining-chair.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Dining Chair. Department: Furniture."
+        },
+        {
+          "name": "Cafeteria Table",
+          "file": "cafeteria-table.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/cafeteria-table.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Cafeteria Table. Department: Furniture."
+        },
+        {
+          "name": "Computer Table",
+          "file": "computer-table.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/computer-table.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Computer Table. Department: Furniture."
+        },
+        {
+          "name": "Study Table",
+          "file": "study-table.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/study-table.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Study Table. Department: Furniture."
+        },
+        {
+          "name": "Retail Display Rack",
+          "file": "retail-display-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/retail-display-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Retail Display Rack. Department: Furniture."
+        },
+        {
+          "name": "Work Bench",
+          "file": "work-bench.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/work-bench.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Work Bench. Department: Furniture."
+        },
+        {
+          "name": "Tool Cabinet",
+          "file": "tool-cabinet.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/tool-cabinet.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Tool Cabinet. Department: Furniture."
+        },
+        {
+          "name": "Custom Furniture",
+          "file": "custom-furniture.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/furniture/custom-furniture.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Custom Furniture. Department: Furniture."
+        }
+      ]
+    },
+    {
+      "department": "Gates & Fencing",
+      "folder": "gates-fencing",
+      "items": [
+        {
+          "name": "Main Entrance Gate",
+          "file": "main-entrance-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/main-entrance-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Main Entrance Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Sliding Gate",
+          "file": "sliding-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/sliding-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Sliding Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Swing Gate",
+          "file": "swing-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/swing-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Swing Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Modern MS Gate",
+          "file": "modern-ms-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/modern-ms-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Modern MS Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "SS Gate",
+          "file": "ss-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/ss-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: SS Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Laser-Cut Gate",
+          "file": "laser-cut-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/laser-cut-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Laser-Cut Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Compound Fence",
+          "file": "compound-fence.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/compound-fence.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Compound Fence. Department: Gates & Fencing."
+        },
+        {
+          "name": "Security Fence",
+          "file": "security-fence.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/security-fence.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Security Fence. Department: Gates & Fencing."
+        },
+        {
+          "name": "Industrial Gate",
+          "file": "industrial-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/industrial-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Industrial Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Pedestrian Gate",
+          "file": "pedestrian-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/pedestrian-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Pedestrian Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Garden Gate",
+          "file": "garden-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/garden-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Garden Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Collapsible Gate",
+          "file": "collapsible-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/collapsible-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Collapsible Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Perforated Fence",
+          "file": "perforated-fence.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/perforated-fence.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Perforated Fence. Department: Gates & Fencing."
+        },
+        {
+          "name": "Mesh Fence Panel",
+          "file": "mesh-fence-panel.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/mesh-fence-panel.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Mesh Fence Panel. Department: Gates & Fencing."
+        },
+        {
+          "name": "Railing Gate",
+          "file": "railing-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/railing-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Railing Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "School Gate",
+          "file": "school-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/school-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: School Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Factory Gate",
+          "file": "factory-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/factory-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Factory Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Balcony Safety Gate",
+          "file": "balcony-safety-gate.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/balcony-safety-gate.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Balcony Safety Gate. Department: Gates & Fencing."
+        },
+        {
+          "name": "Custom Gate Design",
+          "file": "custom-gate-design.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/custom-gate-design.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Custom Gate Design. Department: Gates & Fencing."
+        },
+        {
+          "name": "Gate Frame",
+          "file": "gate-frame.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/gates-fencing/gate-frame.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Gate Frame. Department: Gates & Fencing."
+        }
+      ]
+    },
+    {
+      "department": "Railings",
+      "folder": "railings",
+      "items": [
+        {
+          "name": "SS Stair Railing",
+          "file": "ss-stair-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/ss-stair-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: SS Stair Railing. Department: Railings."
+        },
+        {
+          "name": "MS Stair Railing",
+          "file": "ms-stair-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/ms-stair-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: MS Stair Railing. Department: Railings."
+        },
+        {
+          "name": "Glass Railing",
+          "file": "glass-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/glass-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Glass Railing. Department: Railings."
+        },
+        {
+          "name": "Balcony Railing",
+          "file": "balcony-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/balcony-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Balcony Railing. Department: Railings."
+        },
+        {
+          "name": "Terrace Railing",
+          "file": "terrace-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/terrace-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Terrace Railing. Department: Railings."
+        },
+        {
+          "name": "Bridge Railing",
+          "file": "bridge-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/bridge-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Bridge Railing. Department: Railings."
+        },
+        {
+          "name": "Industrial Handrail",
+          "file": "industrial-handrail.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/industrial-handrail.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Industrial Handrail. Department: Railings."
+        },
+        {
+          "name": "Wall-Mounted Handrail",
+          "file": "wall-mounted-handrail.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/wall-mounted-handrail.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Wall-Mounted Handrail. Department: Railings."
+        },
+        {
+          "name": "Cable Railing",
+          "file": "cable-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/cable-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Cable Railing. Department: Railings."
+        },
+        {
+          "name": "Pipe Railing",
+          "file": "pipe-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/pipe-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Pipe Railing. Department: Railings."
+        },
+        {
+          "name": "Vertical Bar Railing",
+          "file": "vertical-bar-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/vertical-bar-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Vertical Bar Railing. Department: Railings."
+        },
+        {
+          "name": "Horizontal Railing",
+          "file": "horizontal-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/horizontal-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Horizontal Railing. Department: Railings."
+        },
+        {
+          "name": "Outdoor Railing",
+          "file": "outdoor-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/outdoor-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Outdoor Railing. Department: Railings."
+        },
+        {
+          "name": "Indoor Railing",
+          "file": "indoor-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/indoor-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Indoor Railing. Department: Railings."
+        },
+        {
+          "name": "Ramp Handrail",
+          "file": "ramp-handrail.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/ramp-handrail.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Ramp Handrail. Department: Railings."
+        },
+        {
+          "name": "Platform Guardrail",
+          "file": "platform-guardrail.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/platform-guardrail.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Platform Guardrail. Department: Railings."
+        },
+        {
+          "name": "SS Balcony Rail",
+          "file": "ss-balcony-rail.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/ss-balcony-rail.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: SS Balcony Rail. Department: Railings."
+        },
+        {
+          "name": "Decorative Railing",
+          "file": "decorative-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/decorative-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Decorative Railing. Department: Railings."
+        },
+        {
+          "name": "Safety Barrier",
+          "file": "safety-barrier.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/safety-barrier.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Safety Barrier. Department: Railings."
+        },
+        {
+          "name": "Custom Railing",
+          "file": "custom-railing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/railings/custom-railing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Custom Railing. Department: Railings."
+        }
+      ]
+    },
+    {
+      "department": "Industrial Sheds",
+      "folder": "industrial-sheds",
+      "items": [
+        {
+          "name": "Industrial Shed",
+          "file": "industrial-shed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/industrial-shed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Industrial Shed. Department: Industrial Sheds."
+        },
+        {
+          "name": "PEB Warehouse",
+          "file": "peb-warehouse.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/peb-warehouse.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: PEB Warehouse. Department: Industrial Sheds."
+        },
+        {
+          "name": "Factory Shed",
+          "file": "factory-shed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/factory-shed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Factory Shed. Department: Industrial Sheds."
+        },
+        {
+          "name": "Workshop Shed",
+          "file": "workshop-shed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/workshop-shed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Workshop Shed. Department: Industrial Sheds."
+        },
+        {
+          "name": "Godown Shed",
+          "file": "godown-shed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/godown-shed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Godown Shed. Department: Industrial Sheds."
+        },
+        {
+          "name": "Steel Roof Structure",
+          "file": "steel-roof-structure.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/steel-roof-structure.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Steel Roof Structure. Department: Industrial Sheds."
+        },
+        {
+          "name": "Open-Sided Shed",
+          "file": "open-sided-shed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/open-sided-shed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Open-Sided Shed. Department: Industrial Sheds."
+        },
+        {
+          "name": "Aircraft Hangar",
+          "file": "aircraft-hangar.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/aircraft-hangar.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aircraft Hangar. Department: Industrial Sheds."
+        },
+        {
+          "name": "Storage Shed",
+          "file": "storage-shed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/storage-shed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Storage Shed. Department: Industrial Sheds."
+        },
+        {
+          "name": "Production Hall",
+          "file": "production-hall.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/production-hall.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Production Hall. Department: Industrial Sheds."
+        },
+        {
+          "name": "Commercial Shed",
+          "file": "commercial-shed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/commercial-shed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Commercial Shed. Department: Industrial Sheds."
+        },
+        {
+          "name": "Machine Shed",
+          "file": "machine-shed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/machine-shed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Machine Shed. Department: Industrial Sheds."
+        },
+        {
+          "name": "Loading Bay Canopy",
+          "file": "loading-bay-canopy.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/loading-bay-canopy.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Loading Bay Canopy. Department: Industrial Sheds."
+        },
+        {
+          "name": "Covered Work Area",
+          "file": "covered-work-area.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/covered-work-area.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Covered Work Area. Department: Industrial Sheds."
+        },
+        {
+          "name": "Agricultural Shed",
+          "file": "agricultural-shed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/agricultural-shed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Agricultural Shed. Department: Industrial Sheds."
+        },
+        {
+          "name": "Mezzanine Structure",
+          "file": "mezzanine-structure.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/mezzanine-structure.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Mezzanine Structure. Department: Industrial Sheds."
+        },
+        {
+          "name": "Steel Truss",
+          "file": "steel-truss.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/steel-truss.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Steel Truss. Department: Industrial Sheds."
+        },
+        {
+          "name": "Industrial Canopy",
+          "file": "industrial-canopy.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/industrial-canopy.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Industrial Canopy. Department: Industrial Sheds."
+        },
+        {
+          "name": "Warehouse Extension",
+          "file": "warehouse-extension.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/warehouse-extension.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Warehouse Extension. Department: Industrial Sheds."
+        },
+        {
+          "name": "Custom Shed",
+          "file": "custom-shed.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-sheds/custom-shed.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Custom Shed. Department: Industrial Sheds."
+        }
+      ]
+    },
+    {
+      "department": "Windows & Doors",
+      "folder": "windows-doors",
+      "items": [
+        {
+          "name": "Aluminium Sliding Window",
+          "file": "aluminium-sliding-window.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/aluminium-sliding-window.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Sliding Window. Department: Windows & Doors."
+        },
+        {
+          "name": "Casement Window",
+          "file": "casement-window.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/casement-window.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Casement Window. Department: Windows & Doors."
+        },
+        {
+          "name": "Fixed Window",
+          "file": "fixed-window.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/fixed-window.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Fixed Window. Department: Windows & Doors."
+        },
+        {
+          "name": "UPVC Window",
+          "file": "upvc-window.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/upvc-window.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: UPVC Window. Department: Windows & Doors."
+        },
+        {
+          "name": "Louvre Window",
+          "file": "louvre-window.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/louvre-window.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Louvre Window. Department: Windows & Doors."
+        },
+        {
+          "name": "Shopfront Glazing",
+          "file": "shopfront-glazing.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/shopfront-glazing.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Shopfront Glazing. Department: Windows & Doors."
+        },
+        {
+          "name": "Aluminium Partition",
+          "file": "aluminium-partition.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/aluminium-partition.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Partition. Department: Windows & Doors."
+        },
+        {
+          "name": "Sliding Door",
+          "file": "sliding-door.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/sliding-door.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Sliding Door. Department: Windows & Doors."
+        },
+        {
+          "name": "Aluminium Main Door",
+          "file": "aluminium-main-door.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/aluminium-main-door.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Main Door. Department: Windows & Doors."
+        },
+        {
+          "name": "Glass Door Frame",
+          "file": "glass-door-frame.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/glass-door-frame.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Glass Door Frame. Department: Windows & Doors."
+        },
+        {
+          "name": "Office Partition",
+          "file": "office-partition.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/office-partition.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Office Partition. Department: Windows & Doors."
+        },
+        {
+          "name": "Bathroom Window",
+          "file": "bathroom-window.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/bathroom-window.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Bathroom Window. Department: Windows & Doors."
+        },
+        {
+          "name": "French Window",
+          "file": "french-window.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/french-window.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: French Window. Department: Windows & Doors."
+        },
+        {
+          "name": "Tilt-and-Turn Window",
+          "file": "tilt-and-turn-window.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/tilt-and-turn-window.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Tilt-and-Turn Window. Department: Windows & Doors."
+        },
+        {
+          "name": "Industrial Door",
+          "file": "industrial-door.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/industrial-door.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Industrial Door. Department: Windows & Doors."
+        },
+        {
+          "name": "Fire-Rated Door Frame",
+          "file": "fire-rated-door-frame.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/fire-rated-door-frame.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Fire-Rated Door Frame. Department: Windows & Doors."
+        },
+        {
+          "name": "Rolling Shutter",
+          "file": "rolling-shutter.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/rolling-shutter.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Rolling Shutter. Department: Windows & Doors."
+        },
+        {
+          "name": "Folding Door",
+          "file": "folding-door.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/folding-door.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Folding Door. Department: Windows & Doors."
+        },
+        {
+          "name": "Ventilation Louver",
+          "file": "ventilation-louver.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/ventilation-louver.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Ventilation Louver. Department: Windows & Doors."
+        },
+        {
+          "name": "Custom Door Frame",
+          "file": "custom-door-frame.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/windows-doors/custom-door-frame.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Custom Door Frame. Department: Windows & Doors."
+        }
+      ]
+    },
+    {
+      "department": "Warehouse Racks",
+      "folder": "warehouse-racks",
+      "items": [
+        {
+          "name": "Heavy-Duty Rack",
+          "file": "heavy-duty-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/heavy-duty-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Heavy-Duty Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Pallet Rack",
+          "file": "pallet-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/pallet-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Pallet Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Long-Span Rack",
+          "file": "long-span-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/long-span-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Long-Span Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Shelving Unit",
+          "file": "shelving-unit.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/shelving-unit.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Shelving Unit. Department: Warehouse Racks."
+        },
+        {
+          "name": "Mezzanine Rack",
+          "file": "mezzanine-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/mezzanine-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Mezzanine Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Drive-In Rack",
+          "file": "drive-in-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/drive-in-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Drive-In Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Cantilever Rack",
+          "file": "cantilever-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/cantilever-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Cantilever Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Mobile Storage Rack",
+          "file": "mobile-storage-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/mobile-storage-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Mobile Storage Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Boltless Rack",
+          "file": "boltless-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/boltless-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Boltless Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Multi-Tier Rack",
+          "file": "multi-tier-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/multi-tier-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Multi-Tier Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Industrial Shelf",
+          "file": "industrial-shelf.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/industrial-shelf.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Industrial Shelf. Department: Warehouse Racks."
+        },
+        {
+          "name": "Bin Storage Rack",
+          "file": "bin-storage-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/bin-storage-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Bin Storage Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Retail Storage Rack",
+          "file": "retail-storage-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/retail-storage-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Retail Storage Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Tool Storage Rack",
+          "file": "tool-storage-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/tool-storage-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Tool Storage Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Mild Steel Rack",
+          "file": "mild-steel-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/mild-steel-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Mild Steel Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "SS Storage Rack",
+          "file": "ss-storage-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/ss-storage-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: SS Storage Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Tyre Storage Rack",
+          "file": "tyre-storage-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/tyre-storage-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Tyre Storage Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Archive Rack",
+          "file": "archive-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/archive-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Archive Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Picking Rack",
+          "file": "picking-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/picking-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Picking Rack. Department: Warehouse Racks."
+        },
+        {
+          "name": "Custom Warehouse Rack",
+          "file": "custom-warehouse-rack.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/warehouse-racks/custom-warehouse-rack.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Custom Warehouse Rack. Department: Warehouse Racks."
+        }
+      ]
+    },
+    {
+      "department": "Aluminium Fabrication",
+      "folder": "aluminium-fabrication",
+      "items": [
+        {
+          "name": "Aluminium Pergola",
+          "file": "aluminium-pergola.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-pergola.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Pergola. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Canopy",
+          "file": "aluminium-canopy.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-canopy.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Canopy. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Staircase",
+          "file": "aluminium-staircase.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-staircase.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Staircase. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Handrail",
+          "file": "aluminium-handrail.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-handrail.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Handrail. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Partition",
+          "file": "aluminium-partition.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-partition.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Partition. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Shopfront",
+          "file": "aluminium-shopfront.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-shopfront.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Shopfront. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Louvers",
+          "file": "aluminium-louvers.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-louvers.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Louvers. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Cladding",
+          "file": "aluminium-cladding.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-cladding.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Cladding. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Display Stand",
+          "file": "aluminium-display-stand.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-display-stand.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Display Stand. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Cabinet",
+          "file": "aluminium-cabinet.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-cabinet.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Cabinet. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Workstation",
+          "file": "aluminium-workstation.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-workstation.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Workstation. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Trolley",
+          "file": "aluminium-trolley.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-trolley.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Trolley. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Ladder",
+          "file": "aluminium-ladder.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-ladder.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Ladder. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Platform",
+          "file": "aluminium-platform.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-platform.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Platform. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Grille",
+          "file": "aluminium-grille.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-grille.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Grille. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Sliding System",
+          "file": "aluminium-sliding-system.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-sliding-system.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Sliding System. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Frame",
+          "file": "aluminium-frame.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-frame.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Frame. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Awning",
+          "file": "aluminium-awning.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-awning.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Awning. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Aluminium Enclosure",
+          "file": "aluminium-enclosure.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/aluminium-enclosure.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Aluminium Enclosure. Department: Aluminium Fabrication."
+        },
+        {
+          "name": "Custom Aluminium Work",
+          "file": "custom-aluminium-work.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/aluminium-fabrication/custom-aluminium-work.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Custom Aluminium Work. Department: Aluminium Fabrication."
+        }
+      ]
+    },
+    {
+      "department": "Industrial Structures",
+      "folder": "industrial-structures",
+      "items": [
+        {
+          "name": "Steel Truss",
+          "file": "steel-truss.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/steel-truss.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Steel Truss. Department: Industrial Structures."
+        },
+        {
+          "name": "Pipe Rack Structure",
+          "file": "pipe-rack-structure.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/pipe-rack-structure.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Pipe Rack Structure. Department: Industrial Structures."
+        },
+        {
+          "name": "Mezzanine Floor",
+          "file": "mezzanine-floor.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/mezzanine-floor.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Mezzanine Floor. Department: Industrial Structures."
+        },
+        {
+          "name": "Machine Platform",
+          "file": "machine-platform.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/machine-platform.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Machine Platform. Department: Industrial Structures."
+        },
+        {
+          "name": "Industrial Walkway",
+          "file": "industrial-walkway.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/industrial-walkway.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Industrial Walkway. Department: Industrial Structures."
+        },
+        {
+          "name": "Access Platform",
+          "file": "access-platform.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/access-platform.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Access Platform. Department: Industrial Structures."
+        },
+        {
+          "name": "Steel Staircase",
+          "file": "steel-staircase.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/steel-staircase.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Steel Staircase. Department: Industrial Structures."
+        },
+        {
+          "name": "Maintenance Platform",
+          "file": "maintenance-platform.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/maintenance-platform.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Maintenance Platform. Department: Industrial Structures."
+        },
+        {
+          "name": "Equipment Support Frame",
+          "file": "equipment-support-frame.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/equipment-support-frame.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Equipment Support Frame. Department: Industrial Structures."
+        },
+        {
+          "name": "Conveyor Support",
+          "file": "conveyor-support.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/conveyor-support.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Conveyor Support. Department: Industrial Structures."
+        },
+        {
+          "name": "Pipe Support",
+          "file": "pipe-support.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/pipe-support.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Pipe Support. Department: Industrial Structures."
+        },
+        {
+          "name": "Steel Gantry",
+          "file": "steel-gantry.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/steel-gantry.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Steel Gantry. Department: Industrial Structures."
+        },
+        {
+          "name": "Loading Platform",
+          "file": "loading-platform.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/loading-platform.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Loading Platform. Department: Industrial Structures."
+        },
+        {
+          "name": "Industrial Guardrail",
+          "file": "industrial-guardrail.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/industrial-guardrail.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Industrial Guardrail. Department: Industrial Structures."
+        },
+        {
+          "name": "Cable Tray Support",
+          "file": "cable-tray-support.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/cable-tray-support.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Cable Tray Support. Department: Industrial Structures."
+        },
+        {
+          "name": "Structural Column",
+          "file": "structural-column.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/structural-column.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Structural Column. Department: Industrial Structures."
+        },
+        {
+          "name": "Roof Support Frame",
+          "file": "roof-support-frame.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/roof-support-frame.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Roof Support Frame. Department: Industrial Structures."
+        },
+        {
+          "name": "Equipment Skid",
+          "file": "equipment-skid.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/equipment-skid.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Equipment Skid. Department: Industrial Structures."
+        },
+        {
+          "name": "Service Platform",
+          "file": "service-platform.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/service-platform.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Service Platform. Department: Industrial Structures."
+        },
+        {
+          "name": "Custom Steel Structure",
+          "file": "custom-steel-structure.webp",
+          "path": "backend/src/main/resources/static/images/catalogue/industrial-structures/custom-steel-structure.webp",
+          "image_prompt": "Create a photorealistic premium B2B industrial product catalogue photograph of the named fabrication product. Show the product clearly as the main subject, professionally fabricated, realistic Indian commercial/industrial context, clean composition, natural realistic lighting, crisp material texture, accurate proportions and practical construction details. Premium navy-and-warm-gold visual identity may appear subtly in the environment only; do not add any text, labels, logos, watermark, people, collage, UI, or fabricated certification. Landscape 3:2 composition, suitable for a product card. Product: Custom Steel Structure. Department: Industrial Structures."
+        }
+      ]
+    }
+  ],
+  "productionNotes": [
+    "Generate each item as a separate image; do not use one collage for multiple products.",
+    "Review each image for product accuracy before marking it verified.",
+    "Use WebP format and the exact paths listed.",
+    "Do not imply an image depicts a completed FabriTrack customer project unless that is documented."
+  ]
+}
