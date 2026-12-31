@@ -146,7 +146,7 @@ class CustomerQuotationDecisionTest {
     }
 
     @Test
-    void customerCannotDownloadDraftQuotationPdf() {
+    void customerCannotDownloadDraftQuotationPdf() throws Exception {
         Quotation quotation = new Quotation();
         quotation.id = 22L;
         quotation.customerId = 7L;
