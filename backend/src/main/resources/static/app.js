@@ -72,9 +72,40 @@ function renderPartnerSuppliers(suppliers){
   return '<div class="item"><span><b>'+esc(supplier.companyName)+'</b><br>'+esc(supplier.contactName)+' · '+esc(supplier.phone)+'<br>'+esc(supplier.address)+'<br><b>Specialities:</b> '+esc(supplier.specialities||'Not provided')+'<br><b>Workshop details:</b> '+esc(supplier.workshopDetails||'Not provided')+'<br><b>Status:</b> '+esc(status)+(supplier.active?' · Active':' · Inactive')+'</span><div class="item-actions">'+actions+'</div></div>';
  }).join('')||'<p class="muted">No workshop registrations yet.</p>';
 }
+async function loadAdminEnquiryDrawings(enquiries){
+ const root=document.getElementById('enquiryDrawingPanel');if(!root)return;
+ root.replaceChildren();
+ const heading=document.createElement('h3');heading.textContent='Private technical drawings';root.append(heading);
+ if(!enquiries.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No customer enquiries yet.';root.append(empty);return;}
+ const results=await Promise.all(enquiries.map(async enquiry=>{
+  try{return {enquiry,documents:await request('/enquiries/'+enquiry.id+'/documents')};}
+  catch(error){return {enquiry,error};}
+ }));
+ let count=0;
+ results.forEach(({enquiry,documents,error})=>{
+  if(error){const p=document.createElement('p');p.className='muted';p.textContent='Enquiry #'+enquiry.id+': '+error.message;root.append(p);return;}
+  if(!documents.length)return;
+  const group=document.createElement('div');group.className='item';
+  const details=document.createElement('span');const title=document.createElement('b');title.textContent='Enquiry #'+enquiry.id+' · '+(enquiry.customerName||'Customer');details.append(title);
+  documents.forEach(document=>{
+   count++;const line=document.createElement('p');line.textContent=document.fileName+' · '+document.contentType+' · '+Math.ceil(document.sizeBytes/1024)+' KB';const button=document.createElement('button');button.type='button';button.className='small-btn';button.textContent='Secure download';button.dataset.action='download-enquiry-drawing';button.dataset.enquiryId=String(enquiry.id);button.dataset.documentId=String(document.documentId);line.append(' ',button);details.append(line);
+  });
+  group.append(details);root.append(group);
+ });
+ if(!count){const p=document.createElement('p');p.className='muted';p.textContent='No verified enquiry drawings have been uploaded.';root.append(p);}
+}
+async function downloadEnquiryDrawing(button){
+ const enquiryId=Number(button.dataset.enquiryId),documentId=Number(button.dataset.documentId);
+ if(!Number.isSafeInteger(enquiryId)||!Number.isSafeInteger(documentId))return;
+ button.disabled=true;
+ try{const result=await request('/enquiries/'+enquiryId+'/documents/'+documentId+'/download-url',{method:'POST'});window.location.assign(result.downloadUrl);}
+ catch(error){alert('Drawing download failed: '+error.message);}
+ finally{button.disabled=false;}
+}
 async function refresh(){try{const d=await request('/dashboard');sEnq.textContent=d.enquiries;sWorkers.textContent=d.workers;sProjects.textContent=d.projects;sQuotes.textContent=d.quotations;const [e,w,p,q,suppliers]=await Promise.all([request('/enquiries'),request('/workers'),request('/projects'),request('/quotations'),request('/suppliers')]);
 renderAnalytics(e,p,q);
 renderList('enquiryList',e,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.workType)+' · '+esc(x.phone)+' · '+esc(x.status||'New'),'No enquiries yet.');
+loadAdminEnquiryDrawings(e);
 renderPartnerSuppliers(suppliers);
 const supplierSelect=document.getElementById('vendorQuoteSupplier');
 if(supplierSelect){const selected=supplierSelect.value;supplierSelect.replaceChildren(new Option('Select verified supplier',''));suppliers.filter(s=>s.active&&String(s.status).toUpperCase()==='VERIFIED').forEach(s=>supplierSelect.add(new Option(s.companyName+' · '+(s.specialities||''),String(s.id))));supplierSelect.value=selected;}
@@ -89,6 +120,7 @@ renderList('quoteList',q,'quotations',x=>esc(x.customerName)+'<br>'+esc(x.workDe
 document.addEventListener('click',async event=>{
  const button=event.target.closest('button[data-action]');
  if(!button)return;
+ if(button.dataset.action==='download-enquiry-drawing'){await downloadEnquiryDrawing(button);return;}
  const id=Number(button.dataset.id);
  if(button.dataset.action==='verify-supplier'){
   const status=button.dataset.status;
