@@ -39,6 +39,8 @@ jobs:
           const root = 'backend/src/main/resources/static';
           const pagePath = path.join(root, 'hyderabad-fabrication-enquiries.html');
           const html = fs.readFileSync(pagePath, 'utf8');
+          const homepage = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+          const landingJs = fs.readFileSync(path.join(root, 'landing.js'), 'utf8');
           const errors = [];
           const check = (condition, message) => { if (!condition) errors.push(message); };
 
@@ -54,6 +56,14 @@ jobs:
           check(/commercial furniture/i.test(html), 'Commercial furniture content is missing');
           check(/Request a project quote/i.test(html), 'Buyer quote CTA is missing');
           check(/Join as a fabrication partner/i.test(html), 'Vendor CTA is missing');
+          for (const category of ['Custom Steel Fabrication', 'Aluminium Windows &amp; Doors', 'Commercial Furniture']) {
+            check(homepage.includes(category), 'Homepage enquiry form is missing category: ' + category);
+          }
+          check(/requestedWorkType/.test(landingJs) && /workTypeField\.value\s*=\s*requestedWorkType/.test(landingJs), 'Landing page category must prefill the enquiry form');
+          check(/requestedLocation/.test(landingJs) && /form\.elements\.location\.value\s*=/.test(landingJs), 'Landing page location must prefill the enquiry form');
+          check(/workType=Custom%20Steel%20Fabrication/.test(html), 'Steel category CTA must preselect steel fabrication');
+          check(/workType=Aluminium%20Windows%20%26%20Doors/.test(html), 'Aluminium category CTA must preselect aluminium windows');
+          check(/workType=Commercial%20Furniture/.test(html), 'Furniture category CTA must preselect commercial furniture');
 
           const jsonLdMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
           check(jsonLdMatches.length > 0, 'FAQ JSON-LD is missing');
