@@ -104,6 +104,19 @@ public class CustomerEnquiryDocumentController {
             .key(document.objectKey).range("bytes=0-7").build()).asByteArray();
         if (!validSignature(bytes, document.contentType))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Drawing content does not match its declared file type");
+        // The presigned PUT URL can remain usable until its five-minute expiry.
+        // Promote the verified bytes to a fresh key so a later replay of that URL
+        // cannot overwrite the object that customers/admins will download.
+        String verifiedKey = "verified/customers/" + customerId + "/enquiries/" + enquiryId
+            + "/" + UUID.randomUUID() + "." + ALLOWED_TYPES.get(document.contentType);
+        s3.copyObject(CopyObjectRequest.builder()
+            .sourceBucket(bucket).sourceKey(document.objectKey)
+            .destinationBucket(bucket).destinationKey(verifiedKey)
+            .metadataDirective(MetadataDirective.REPLACE)
+            .contentType(document.contentType)
+            .build());
+        s3.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(document.objectKey).build());
+        document.objectKey = verifiedKey;
         document.verified = true;
         document.verifiedAt = LocalDateTime.now();
         documents.save(document);
