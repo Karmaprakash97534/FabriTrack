@@ -15,3 +15,10 @@
 .inventory-table th{color:#64748b;background:#f8faff;font-weight:700}.stock-low{color:#b45309;background:#fff7ed;padding:5px 8px;border-radius:20px}.stock-ok{color:#16825c;background:#e7f7ef;padding:5px 8px;border-radius:20px}
 @media(max-width:1000px){.inventory-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.inventory-columns{grid-template-columns:1fr}.inventory-kpis{gap:8px}.inventory-kpis article{padding:12px}.inventory-kpis strong{font-size:21px}}
+
+
+/* Private enquiry drawing review */
+#enquiryDrawingPanel .item{align-items:flex-start}
+#enquiryDrawingPanel .item p{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;color:#53627a}
+#enquiryDrawingPanel h3{font-size:14px;color:#253b5d;margin:8px 0}
+#enquiryDrawingPanel .small-btn{min-height:32px}
