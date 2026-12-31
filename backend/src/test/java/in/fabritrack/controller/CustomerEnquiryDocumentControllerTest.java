@@ -102,6 +102,9 @@ class CustomerEnquiryDocumentControllerTest {
         assertTrue(document.verified);
         assertNotNull(document.verifiedAt);
         assertEquals(12L, result.get("documentId"));
+        assertTrue(document.objectKey.startsWith("verified/customers/41/enquiries/9/"));
+        verify(s3).copyObject(any(software.amazon.awssdk.services.s3.model.CopyObjectRequest.class));
+        verify(s3).deleteObject(any(software.amazon.awssdk.services.s3.model.DeleteObjectRequest.class));
         verify(documents).save(document);
     }
 
