@@ -17,4 +17,13 @@ class DemoPageControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(forwardedUrl("/index.html"));
     }
+
+    @Test
+    void catalogueRouteForwardsToSpaEntryPoint() throws Exception {
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new DemoPageController()).build();
+
+        mockMvc.perform(get("/catalogue"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/index.html"));
+    }
 }
