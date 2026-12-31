@@ -307,7 +307,8 @@ public class ApiController {
   }).toList();
  }
  @PostMapping("/payments") @ResponseStatus(HttpStatus.CREATED)
- public Payment recordPayment(@RequestBody Payment input) {
+ public Payment recordPayment(@RequestBody(required=false) Payment input) {
+  if(input==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Payment request body is required");
   if(input.quotationId==null || input.amount==null || input.amount.compareTo(BigDecimal.ZERO)<=0)
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a quotation and enter a payment amount greater than zero");
   if(input.amount.scale()>2 || input.amount.precision()>12)
