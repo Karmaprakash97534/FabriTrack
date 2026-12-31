@@ -1,7 +1,2 @@
 User-agent: *
-Allow: /
-Disallow: /admin.html
-Disallow: /login.html
-Disallow: /api/
-
-Sitemap: https://fabritrack-jabu.onrender.com/sitemap.xml
+Disallow: /
