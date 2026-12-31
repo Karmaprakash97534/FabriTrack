@@ -37,3 +37,6 @@ jobs:
         run: |
           grep -F '.requestMatchers(HttpMethod.POST, "/api/enquiries", "/api/suppliers").permitAll()' backend/src/main/java/in/fabritrack/config/SecurityConfig.java
           grep -F '.requestMatchers("/api/**").hasRole("ADMIN")' backend/src/main/java/in/fabritrack/config/SecurityConfig.java
+          grep -F 'fetch('/api/suppliers'' backend/src/main/resources/static/landing.js
+          grep -F 'request('/suppliers/'+id+'/verification'' backend/src/main/resources/static/app.js
+          grep -F 'data-action="verify-supplier"' backend/src/main/resources/static/app.js
