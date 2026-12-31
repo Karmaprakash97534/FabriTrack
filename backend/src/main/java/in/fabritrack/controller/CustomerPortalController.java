@@ -208,10 +208,12 @@ public class CustomerPortalController {
     }
 
     @PostMapping("/quotations/{id}/decision")
+    @Transactional
     public Quotation decideOnQuotation(@PathVariable Long id, @RequestBody Map<String,String> body,
             HttpSession session) {
         Customer customer = currentCustomer(session);
-        Quotation quotation = quotations.findById(id).orElseThrow(
+        // Serialize competing customer decisions so only one SENT -> APPROVED/REJECTED transition can win.
+        Quotation quotation = quotations.findByIdForUpdate(id).orElseThrow(
             () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found"));
         if (!Objects.equals(quotation.customerId, customer.id))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found");
