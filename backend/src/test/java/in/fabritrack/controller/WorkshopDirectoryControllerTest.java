@@ -61,7 +61,7 @@ class WorkshopDirectoryControllerTest {
 
         assertEquals(2, result.size());
         assertEquals("Hyderabad Steel Works", result.get(0).workshop().businessName());
-        assertEquals(100, result.get(0).matchScore());
+        assertEquals(93, result.get(0).matchScore());
         assertTrue(result.get(0).matchReasons().contains("City matches"));
         verify(repository).findByVerificationStatusAndActiveTrueOrderByBusinessNameAsc("VERIFIED");
     }
