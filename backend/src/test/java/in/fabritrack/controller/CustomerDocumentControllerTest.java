@@ -146,6 +146,16 @@ class CustomerDocumentControllerTest {
         verify(documents, never()).findByProjectIdAndCustomerIdAndVerifiedTrueOrderByCreatedAtDesc(9L, 41L);
     }
 
+    @Test
+    void uploadUrlRejectsNullRequestBodyWithoutSavingDocument() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.createUploadUrl(9L, null, session));
+
+        assertEquals(400, error.getStatusCode().value());
+        verify(documents, never()).save(any(ProjectDocument.class));
+        verifyNoInteractions(presigner, s3);
+    }
+
     private ProjectDocument pendingDocument() {
         ProjectDocument doc = new ProjectDocument();
         doc.id = 7L;
