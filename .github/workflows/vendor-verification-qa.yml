@@ -31,6 +31,10 @@ jobs:
           java-version: "17"
           cache: maven
           cache-dependency-path: backend/pom.xml
+      - name: Check JavaScript syntax
+        run: |
+          node --check backend/src/main/resources/static/landing.js
+          node --check backend/src/main/resources/static/app.js
       - name: Run backend verification tests
         run: mvn --batch-mode --no-transfer-progress -f backend/pom.xml clean verify
       - name: Verify public registration and admin-only verification route rules
