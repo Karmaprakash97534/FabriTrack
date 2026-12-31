@@ -16,7 +16,7 @@ The invitation link must be sent privately to the intended vendor. Email deliver
 - Vendors can list only enquiries with an active ASSIGNED row for their supplier ID.
 - Drawing list/download routes re-check the assignment on every request and return only verified documents.
 - Revoking an assignment immediately prevents subsequent vendor API access to that enquiry.
-- Customer names, phone numbers and email addresses are not included in the vendor enquiry response.
+- Vendor enquiry summaries expose only the technical fields needed to assess the work; customer names, phone numbers, email addresses, and free-text notes are excluded.
 - Admin assignment and invitation routes remain protected by the existing /api/** administrator rule.
 - Customer and vendor APIs use the existing CSRF cookie/header flow.
 
