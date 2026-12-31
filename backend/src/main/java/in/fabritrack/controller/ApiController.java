@@ -279,16 +279,22 @@ public class ApiController {
 
  @PostMapping("/projects/{id}/updates")
  @ResponseStatus(HttpStatus.CREATED)
- public ProjectUpdate addProjectUpdate(@PathVariable Long id, @RequestBody Map<String,String> body) {
-  Project project=projects.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
-  String message=body.getOrDefault("message","").trim();
-  String status=body.getOrDefault("status","").trim();
-  String delivery=body.getOrDefault("deliveryStatus","").trim();
-  String photoUrl=body.getOrDefault("photoUrl","").trim();
+ public ProjectUpdate addProjectUpdate(@PathVariable Long id, @RequestBody(required=false) Map<String,String> body) {
+  if(body==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Project update request body is required");
+  String message=body.get("message")==null?"":body.get("message").trim();
+  String status=body.get("status")==null?"":body.get("status").trim().toUpperCase(Locale.ROOT);
+  String delivery=body.get("deliveryStatus")==null?"":body.get("deliveryStatus").trim().toUpperCase(Locale.ROOT);
+  String photoUrl=body.get("photoUrl")==null?"":body.get("photoUrl").trim();
   if(message.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Update message is required");
   if(message.length()>1200) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Update message is too long");
+  if(!status.isBlank() && !Set.of("PLANNING","IN_PROGRESS","ON_HOLD","COMPLETED").contains(status))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid project status");
+  if(!delivery.isBlank() && !Set.of("NOT_SCHEDULED","IN_PRODUCTION","READY_FOR_DISPATCH","DISPATCHED","OUT_FOR_DELIVERY","DELIVERED").contains(delivery))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid delivery status");
   if(!photoUrl.isBlank() && !(photoUrl.startsWith("https://") || photoUrl.startsWith("http://")))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Photo link must start with http:// or https://");
+  if(photoUrl.length()>500) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Photo link is too long");
+  Project project=projects.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));
   if(!status.isBlank()) project.status=status;
   if(!delivery.isBlank()) project.deliveryStatus=delivery;
   projects.save(project);
