@@ -35,6 +35,9 @@ public class WorkshopDirectoryController {
         String state, String description, String website
     ) {}
 
+    public record MatchRequest(@Size(max = 120) String category, @Size(max = 100) String city, @Size(max = 1000) String requirements) {}
+    public record WorkshopMatch(PublicWorkshop workshop, int matchScore, List<String> matchReasons) {}
+
     @GetMapping("/api/public/workshops")
     public List<PublicWorkshop> publicWorkshops(
             @RequestParam(required = false) String category,
@@ -49,6 +52,49 @@ public class WorkshopDirectoryController {
                 w.city, w.state, w.description, w.website))
             .toList();
     }
+
+    /**
+     * Transparent deterministic relevance ranking. Candidate records are sourced only
+     * from the verified + active repository query; score is not an AI confidence value.
+     */
+    @PostMapping("/api/public/workshops/match")
+    public List<WorkshopMatch> matchWorkshops(@Valid @RequestBody MatchRequest request) {
+        if (request == null || blank(request.category()) && blank(request.city()) && blank(request.requirements())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provide category, city or requirements");
+        }
+        return workshops.findByVerificationStatusAndActiveTrueOrderByBusinessNameAsc("VERIFIED").stream()
+            .map(w -> {
+                int score = 0;
+                List<String> reasons = new java.util.ArrayList<>();
+                if (!blank(request.category()) && w.tradeCategories.toLowerCase(Locale.ROOT)
+                        .contains(request.category().trim().toLowerCase(Locale.ROOT))) {
+                    score += 50; reasons.add("Trade category matches");
+                }
+                if (!blank(request.city()) && w.city.equalsIgnoreCase(request.city().trim())) {
+                    score += 35; reasons.add("City matches");
+                }
+                java.util.Set<String> requested = tokens(request.requirements());
+                java.util.Set<String> available = tokens(w.tradeCategories + " " + (w.description == null ? "" : w.description));
+                long overlap = requested.stream().filter(available::contains).count();
+                if (overlap > 0) {
+                    score += (int) Math.min(15, Math.round(15.0 * overlap / requested.size()));
+                    reasons.add("Requirement keywords match");
+                }
+                PublicWorkshop dto = new PublicWorkshop(w.id, w.businessName, w.tradeCategories, w.city, w.state, w.description, w.website);
+                return new WorkshopMatch(dto, Math.min(100, score), List.copyOf(reasons));
+            })
+            .filter(match -> match.matchScore() > 0)
+            .sorted(java.util.Comparator.comparingInt(WorkshopMatch::matchScore).reversed()
+                .thenComparing(match -> match.workshop().businessName(), String.CASE_INSENSITIVE_ORDER))
+            .limit(5).toList();
+    }
+
+    private static java.util.Set<String> tokens(String value) {
+        if (blank(value)) return java.util.Set.of();
+        return java.util.Arrays.stream(value.toLowerCase(Locale.ROOT).split("[^a-z0-9]+"))
+            .filter(token -> token.length() > 2).collect(java.util.stream.Collectors.toSet());
+    }
+    private static boolean blank(String value) { return value == null || value.isBlank(); }
 
     @PostMapping("/api/workshops")
     @ResponseStatus(HttpStatus.CREATED)

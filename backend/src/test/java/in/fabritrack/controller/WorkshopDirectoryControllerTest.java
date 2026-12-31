@@ -44,6 +44,37 @@ class WorkshopDirectoryControllerTest {
     }
 
     @Test
+    void matchingRanksCategoryAndCityAndUsesOnlyVerifiedActiveRepositoryQuery() {
+        WorkshopProfile best = new WorkshopProfile();
+        best.id = 1L; best.businessName = "Hyderabad Steel Works";
+        best.tradeCategories = "Steel fabrication"; best.city = "Hyderabad";
+        best.state = "Telangana"; best.description = "Custom railing welding";
+        WorkshopProfile other = new WorkshopProfile();
+        other.id = 2L; other.businessName = "Pune Metal Shop";
+        other.tradeCategories = "Metal fabrication"; other.city = "Pune";
+        other.state = "Maharashtra"; other.description = "General metal work";
+        when(repository.findByVerificationStatusAndActiveTrueOrderByBusinessNameAsc("VERIFIED"))
+            .thenReturn(List.of(other, best));
+
+        List<WorkshopDirectoryController.WorkshopMatch> result = controller.matchWorkshops(
+            new WorkshopDirectoryController.MatchRequest("Steel fabrication", "Hyderabad", "metal fabrication"));
+
+        assertEquals(2, result.size());
+        assertEquals("Hyderabad Steel Works", result.get(0).workshop().businessName());
+        assertEquals(93, result.get(0).matchScore());
+        assertTrue(result.get(0).matchReasons().contains("City matches"));
+        verify(repository).findByVerificationStatusAndActiveTrueOrderByBusinessNameAsc("VERIFIED");
+    }
+
+    @Test
+    void matchingRejectsEmptyCriteriaWithoutQueryingRepository() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+            () -> controller.matchWorkshops(new WorkshopDirectoryController.MatchRequest(" ", null, null)));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verifyNoInteractions(repository);
+    }
+
+    @Test
     void newWorkshopAlwaysStartsPendingAndInactive() {
         when(repository.save(any(WorkshopProfile.class))).thenAnswer(invocation -> invocation.getArgument(0));
         WorkshopProfile result = controller.create(new WorkshopDirectoryController.WorkshopRequest(
