@@ -204,7 +204,8 @@ public class CustomerPortalController {
 
     @GetMapping("/quotations")
     public List<Quotation> myQuotations(HttpSession session) {
-        return quotations.findByCustomerIdOrderByCreatedAtDesc(currentCustomer(session).id);
+        return quotations.findByCustomerIdAndStatusInOrderByCreatedAtDesc(
+            currentCustomer(session).id, List.of("SENT", "APPROVED", "REJECTED"));
     }
 
     @PostMapping("/quotations/{id}/decision")
@@ -266,7 +267,8 @@ public class CustomerPortalController {
         Customer customer = currentCustomer(session);
         Quotation q = quotations.findById(id).orElseThrow(
             () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found"));
-        if (!Objects.equals(q.customerId, customer.id))
+        if (!Objects.equals(q.customerId, customer.id)
+                || !Set.of("SENT", "APPROVED", "REJECTED").contains(String.valueOf(q.status).toUpperCase(Locale.ROOT)))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quotation not found");
         response.setContentType("application/pdf");
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION,

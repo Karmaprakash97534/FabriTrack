@@ -7,6 +7,7 @@ on:
       - feature/vendor-quotation-comparison
       - feature/enquiry-drawing-upload
       - feature/vendor-accounts-enquiry-assignment
+      - feature/vendor-quotation-submission
     paths:
       - "backend/**"
       - ".github/workflows/vendor-verification-qa.yml"
@@ -17,6 +18,7 @@ on:
       - feature/vendor-quotation-comparison
       - feature/enquiry-drawing-upload
       - feature/vendor-accounts-enquiry-assignment
+      - feature/vendor-quotation-submission
     paths:
       - "backend/**"
       - ".github/workflows/vendor-verification-qa.yml"
@@ -72,3 +74,8 @@ jobs:
           grep -F 'findByIdAndEnquiryIdAndCustomerId' backend/src/main/java/in/fabritrack/repo/EnquiryDocumentRepository.java
           grep -F 'responseContentDisposition' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
           grep -F 'download-enquiry-drawing' backend/src/main/resources/static/app.js
+
+          grep -F 'VendorSelfServiceQuotationController' backend/src/main/java/in/fabritrack/controller/VendorSelfServiceQuotationController.java
+          grep -F 'findByEnquiryIdAndSupplierIdAndStatus' backend/src/main/java/in/fabritrack/controller/VendorSelfServiceQuotationController.java
+          grep -F 'existsByEnquiryIdAndSupplierIdAndStatusIn' backend/src/main/java/in/fabritrack/repo/QuotationRepository.java
+          grep -F "api('/api/vendor/quotations'" backend/src/main/resources/static/vendor.js
