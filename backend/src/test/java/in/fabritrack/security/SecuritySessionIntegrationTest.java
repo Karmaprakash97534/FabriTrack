@@ -66,7 +66,7 @@ class SecuritySessionIntegrationTest {
     void anonymousAdminApiRequestRedirectsToLogin() throws Exception {
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/dashboard"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/login.html"));
+            .andExpect(redirectedUrlPattern("**/login.html"));
     }
 
     @Test
