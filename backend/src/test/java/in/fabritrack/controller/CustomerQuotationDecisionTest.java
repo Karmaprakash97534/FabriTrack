@@ -136,4 +136,31 @@ class CustomerQuotationDecisionTest {
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
         verify(quotations, never()).save(any(Quotation.class));
     }
+
+    @Test
+    void customerQuotationListOnlyRequestsReviewedStatuses() {
+        controller.myQuotations(session);
+        verify(quotations).findByCustomerIdAndStatusInOrderByCreatedAtDesc(
+            7L, java.util.List.of("SENT", "APPROVED", "REJECTED"));
+        verify(quotations, never()).findByCustomerIdOrderByCreatedAtDesc(7L);
+    }
+
+    @Test
+    void customerCannotDownloadDraftQuotationPdf() {
+        Quotation quotation = new Quotation();
+        quotation.id = 22L;
+        quotation.customerId = 7L;
+        quotation.status = "DRAFT";
+        when(quotations.findById(22L)).thenReturn(Optional.of(quotation));
+        jakarta.servlet.http.HttpServletResponse response =
+            mock(jakarta.servlet.http.HttpServletResponse.class);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+            () -> controller.downloadMyQuotation(22L, session, response));
+
+        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verify(response, never()).setContentType(anyString());
+        verify(response, never()).getOutputStream();
+    }
+
 }
