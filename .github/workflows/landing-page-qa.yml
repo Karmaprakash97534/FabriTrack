@@ -1,0 +1,91 @@
+name: FabriTrack landing page QA
+
+on:
+  pull_request:
+    branches:
+      - business-copy-refresh
+    paths:
+      - "backend/src/main/resources/static/**"
+      - ".github/workflows/landing-page-qa.yml"
+  push:
+    branches:
+      - feature/hyderabad-b2b-seo-landing
+    paths:
+      - "backend/src/main/resources/static/**"
+      - ".github/workflows/landing-page-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  landing-page-qa:
+    name: Static landing page SEO and link checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate Hyderabad landing page
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const root = 'backend/src/main/resources/static';
+          const pagePath = path.join(root, 'hyderabad-fabrication-enquiries.html');
+          const html = fs.readFileSync(pagePath, 'utf8');
+          const errors = [];
+          const check = (condition, message) => { if (!condition) errors.push(message); };
+
+          check(/<!doctype html>/i.test(html), 'HTML5 doctype is missing');
+          check(/<html lang="en">/i.test(html), 'Document language is missing');
+          check(/<meta name="viewport"/i.test(html), 'Responsive viewport metadata is missing');
+          check(/<title>[^<]{10,70}<\/title>/i.test(html), 'A useful page title (10–70 chars) is required');
+          check(/<meta name="description" content="[^"]{50,170}"/i.test(html), 'Meta description must be 50–170 characters');
+          check(/name="robots" content="noindex,nofollow"/i.test(html), 'Staging page must remain noindex,nofollow');
+          check(!/<link rel="canonical"/i.test(html), 'Do not publish a canonical URL before production hostname verification');
+          check(/steel fabrication/i.test(html), 'Steel fabrication content is missing');
+          check(/aluminium windows/i.test(html), 'Aluminium windows content is missing');
+          check(/commercial furniture/i.test(html), 'Commercial furniture content is missing');
+          check(/Request a project quote/i.test(html), 'Buyer quote CTA is missing');
+          check(/Join as a fabrication partner/i.test(html), 'Vendor CTA is missing');
+
+          const jsonLdMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+          check(jsonLdMatches.length > 0, 'FAQ JSON-LD is missing');
+          for (const match of jsonLdMatches) {
+            try {
+              const data = JSON.parse(match[1]);
+              check(data['@type'] === 'FAQPage', 'Expected FAQPage JSON-LD');
+              check(Array.isArray(data.mainEntity) && data.mainEntity.length >= 3, 'FAQPage must contain at least three questions');
+              for (const item of data.mainEntity ?? []) {
+                check(item['@type'] === 'Question' && item.acceptedAnswer?.['@type'] === 'Answer', 'FAQ item has invalid Question/Answer structure');
+              }
+            } catch (error) {
+              errors.push('Invalid JSON-LD: ' + error.message);
+            }
+          }
+
+          const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/gi)].map(m => m[1]);
+          for (const ref of refs) {
+            if (!ref.startsWith('/') || ref.startsWith('//') || ref.startsWith('/#')) continue;
+            const pathname = decodeURIComponent(ref.split(/[?#]/, 1)[0]);
+            const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
+            const target = path.resolve(root, relative);
+            check(target.startsWith(path.resolve(root) + path.sep), 'Unsafe internal path: ' + ref);
+            if (target.startsWith(path.resolve(root) + path.sep)) {
+              check(fs.existsSync(target), 'Missing internal target: ' + ref);
+            }
+          }
+
+          if (errors.length) {
+            console.error('Landing page QA failed:');
+            for (const error of errors) console.error('- ' + error);
+            process.exit(1);
+          }
+          console.log('Landing page QA passed: metadata, FAQ JSON-LD, staging indexing guard, CTA and internal assets.');
+          NODE
