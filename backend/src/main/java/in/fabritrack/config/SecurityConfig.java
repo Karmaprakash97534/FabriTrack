@@ -105,9 +105,9 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/", "/index.html", "/demo", "/landing.js", "/site.css", "/style.css",
                     "/favicon.ico", "/favicon.svg", "/assets/**", "/images/**", "/privacy.html", "/terms.html", "/login.html", "/customer.html",
-                    "/customer.js", "/error", "/csrf", "/robots.txt", "/sitemap.xml").permitAll()
+                    "/customer.js", "/vendor.html", "/vendor.js", "/error", "/csrf", "/robots.txt", "/sitemap.xml").permitAll()
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
-                .requestMatchers("/api/customer/**").permitAll()
+                .requestMatchers("/api/customer/**", "/api/vendor/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/enquiries", "/api/suppliers").permitAll()
                 .requestMatchers("/admin.html", "/app.js").hasRole("ADMIN")
                 .requestMatchers("/api/**").hasRole("ADMIN")
