@@ -9,7 +9,7 @@ function esc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&
 function actions(type,item){const id=Number(item.id);const pdf=type==='quotations'?'<a class="small-btn" href="/api/quotations/'+id+'/pdf">PDF</a>':'';return '<div class="item-actions"><button type="button" class="small-btn" data-action="edit" data-type="'+type+'" data-id="'+id+'">Edit</button><button type="button" class="small-btn danger" data-action="delete" data-type="'+type+'" data-id="'+id+'">Delete</button>'+pdf+'</div>'}
 function renderList(id,items,type,summary,empty){const el=document.getElementById(id);el.innerHTML=items.slice().reverse().map(x=>'<div class="item"><span><b>'+summary(x)+'</b></span>'+actions(type,x)+'</div>').join('')||'<p class="muted">'+empty+'</p>'}
 async function loadCustomerOptions(){
- const placeholders={projectCustomer:'Not linked to portal account',quoteCustomer:'Select a registered customer account'};
+ const placeholders={projectCustomer:'Not linked to portal account',quoteCustomer:'Select a registered customer account',vendorQuoteCustomer:'Select customer account'};
  try{
   const customers=await request('/customers');
   for(const id of Object.keys(placeholders)){
@@ -18,6 +18,8 @@ async function loadCustomerOptions(){
    customers.forEach(customer=>select.add(new Option(customer.fullName+' · '+customer.email,String(customer.id))));
   }
   if(!customers.length)say('quoteMsg','No registered customer accounts yet. Ask the customer to create an account before preparing a quotation.',false);
+  const vendorCustomer=document.getElementById('vendorQuoteCustomer');
+  if(vendorCustomer && document.getElementById('quoteCustomer')) vendorCustomer.innerHTML=document.getElementById('quoteCustomer').innerHTML;
  }catch(e){
   console.warn('Customer list unavailable',e);
   const quoteSelect=document.getElementById('quoteCustomer');
@@ -74,6 +76,11 @@ async function refresh(){try{const d=await request('/dashboard');sEnq.textConten
 renderAnalytics(e,p,q);
 renderList('enquiryList',e,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.workType)+' · '+esc(x.phone)+' · '+esc(x.status||'New'),'No enquiries yet.');
 renderPartnerSuppliers(suppliers);
+const supplierSelect=document.getElementById('vendorQuoteSupplier');
+if(supplierSelect){const selected=supplierSelect.value;supplierSelect.replaceChildren(new Option('Select verified supplier',''));suppliers.filter(s=>s.active&&String(s.status).toUpperCase()==='VERIFIED').forEach(s=>supplierSelect.add(new Option(s.companyName+' · '+(s.specialities||''),String(s.id))));supplierSelect.value=selected;}
+const enquirySelect=document.getElementById('vendorQuoteEnquiry');
+const customerSelect=document.getElementById('vendorQuoteCustomer');
+if(enquirySelect){const selected=enquirySelect.value;const customerId=customerSelect?.value;enquirySelect.replaceChildren(new Option('Select customer enquiry',''));e.filter(x=>x.customerId&&(!customerId||String(x.customerId)===customerId)).forEach(x=>enquirySelect.add(new Option('#'+x.id+' · '+x.workType+' · '+x.customerName,String(x.id))));enquirySelect.value=selected;}
 renderList('workerList',w,'workers',x=>esc(x.fullName)+'<br>'+esc(x.trade)+' · '+(x.experienceYears||0)+' yrs · '+esc(x.phone),'No workers added yet.');
 renderList('projectList',p,'projects',x=>esc(x.projectName)+'<br>'+esc(x.customerName)+' · '+esc(x.location||'Location pending')+' · '+esc(x.status),'No projects created yet.');
 const updateProject=document.getElementById('updateProject');if(updateProject){const selected=updateProject.value;updateProject.replaceChildren(new Option('Select project',''));p.forEach(x=>updateProject.add(new Option(x.projectName+' (#'+x.id+')',String(x.id))));updateProject.value=selected;;}refreshProjectDependencies(p);
@@ -98,6 +105,18 @@ document.addEventListener('click',async event=>{
  const type=button.dataset.type;
  if(button.dataset.action==='edit')editRecord(type,id);
  if(button.dataset.action==='delete')deleteRecord(type,id);
+});
+document.getElementById('vendorQuoteCustomer')?.addEventListener('change',()=>refresh());
+document.getElementById('vendorQuoteForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form).entries());
+ for(const key of ['supplierId','customerId','enquiryId','quantity','unitRate','leadTimeDays'])data[key]=Number(data[key]);
+ data.unitRate=Number(data.unitRate);
+ if(!data.validUntil)data.validUntil=null;
+ try{
+  const saved=await request('/vendor-quotations',{method:'POST',body:JSON.stringify(data)});
+  form.reset();say('vendorQuoteMsg','Vendor offer #'+saved.id+' saved as DRAFT. Review and mark SENT only after confirming terms with the supplier.');
+  await refresh();
+ }catch(error){say('vendorQuoteMsg',error.message,false);}
 });
 document.getElementById('projectUpdateForm')?.addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form).entries());const id=Number(data.projectId);delete data.projectId;try{await request('/projects/'+id+'/updates',{method:'POST',body:JSON.stringify(data)});form.reset();say('projectUpdateMsg','Project update published to the customer portal.');await refresh()}catch(err){say('projectUpdateMsg',err.message,false)}});
 Object.keys(configs).forEach(attachForm);

@@ -287,11 +287,16 @@ public class CustomerPortalController {
             PdfPTable table = new PdfPTable(2);
             table.setWidthPercentage(100);
             addPdfRow(table, "Customer", q.customerName, bold, normal);
+            addPdfRow(table, "Vendor", q.supplierName, bold, normal);
+            addPdfRow(table, "Enquiry reference", q.enquiryId == null ? "N/A" : String.valueOf(q.enquiryId), bold, normal);
             addPdfRow(table, "Work description", q.workDescription, bold, normal);
             addPdfRow(table, "Material", q.material, bold, normal);
             addPdfRow(table, "Quantity", String.valueOf(q.quantity), bold, normal);
             addPdfRow(table, "Unit rate", "INR " + q.unitRate, bold, normal);
             addPdfRow(table, "Total amount", "INR " + q.totalAmount, bold, normal);
+            addPdfRow(table, "Lead time (days)", q.leadTimeDays == null ? "Not specified" : String.valueOf(q.leadTimeDays), bold, normal);
+            addPdfRow(table, "Valid until", q.validUntil == null ? "Not specified" : q.validUntil.toString(), bold, normal);
+            addPdfRow(table, "Terms", q.terms, bold, normal);
             addPdfRow(table, "Status", q.status, bold, normal);
             document.add(table);
             document.add(new Paragraph("Final scope, taxes, delivery and payment terms are subject to written confirmation.", normal));

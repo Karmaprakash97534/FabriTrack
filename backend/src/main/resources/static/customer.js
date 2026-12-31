@@ -66,6 +66,10 @@ async function loadQuotations(){
   const items=await api('/api/customer/quotations');
   box.replaceChildren();
   if(!items.length){box.textContent='No quotations linked to your account yet.';return;}
+  items.sort((a,b)=>{
+   const enquiryOrder=Number(a.enquiryId||0)-Number(b.enquiryId||0);
+   return enquiryOrder||Number(a.totalAmount||0)-Number(b.totalAmount||0);
+  });
   items.forEach(item=>{
    const article=document.createElement('article');
    const title=document.createElement('strong');
@@ -74,7 +78,10 @@ async function loadQuotations(){
    status.className='customer-status';
    status.textContent=item.status||'DRAFT';
    const details=document.createElement('p');
-   details.textContent='Qty '+item.quantity+' · Rate ₹'+item.unitRate+' · Total ₹'+item.totalAmount;
+   const vendor=item.supplierName?'Vendor: '+item.supplierName+' · ':'';
+   const lead=item.leadTimeDays===null||item.leadTimeDays===undefined?'Lead time not specified':'Lead time: '+item.leadTimeDays+' days';
+   const validity=item.validUntil?' · Valid until: '+item.validUntil:'';
+   details.textContent=vendor+'Qty '+item.quantity+' · Rate ₹'+item.unitRate+' · Total ₹'+item.totalAmount+' · '+lead+validity+(item.enquiryId?' · Enquiry #'+item.enquiryId:'');
    const pdf=document.createElement('a');
    pdf.href='/api/customer/quotations/'+encodeURIComponent(item.id)+'/pdf';
    pdf.textContent='Download PDF';
