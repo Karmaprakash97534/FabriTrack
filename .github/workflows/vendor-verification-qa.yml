@@ -61,6 +61,7 @@ jobs:
           grep -F 'findByInviteTokenHash' backend/src/main/java/in/fabritrack/repo/SupplierRepository.java
           grep -F 'findByEnquiryIdAndSupplierIdAndStatus' backend/src/main/java/in/fabritrack/repo/EnquiryAssignmentRepository.java
           grep -F 'requireAssigned(enquiryId,v.id)' backend/src/main/java/in/fabritrack/controller/VendorEnquiryController.java
+          ! grep -F 'm.put("notes",e.notes)' backend/src/main/java/in/fabritrack/controller/VendorEnquiryController.java
           grep -F 'vendor.html' backend/src/main/java/in/fabritrack/config/SecurityConfig.java
           grep -F 'renderVendorAssignments(e,suppliers)' backend/src/main/resources/static/app.js
           grep -F 'MAX_FILE_BYTES = 10 * 1024 * 1024' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java

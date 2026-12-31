@@ -13,7 +13,7 @@ public class VendorEnquiryController {
  public VendorEnquiryController(SupplierRepository s,EnquiryAssignmentRepository a,EnquiryRepository e,EnquiryDocumentRepository d,ObjectProvider<CustomerEnquiryDocumentController> signer){this.suppliers=s;this.assignments=a;this.enquiries=e;this.documents=d;this.signer=signer;}
  @GetMapping("/enquiries") public List<Map<String,Object>> assignedEnquiries(HttpSession session){
   Supplier vendor=VendorAuthController.currentVendor(session,suppliers);
-  return assignments.findBySupplierIdAndStatusOrderByAssignedAtDesc(vendor.id,"ASSIGNED").stream().map(a->enquiries.findById(a.enquiryId).map(e->{Map<String,Object> m=new LinkedHashMap<>();m.put("enquiryId",e.id);m.put("workType",e.workType);m.put("material",e.material);m.put("dimensions",e.dimensions);m.put("quantity",e.quantity);m.put("location",e.location);m.put("notes",e.notes);m.put("assignedAt",a.assignedAt);return m;}).orElse(null)).filter(Objects::nonNull).toList();
+  return assignments.findBySupplierIdAndStatusOrderByAssignedAtDesc(vendor.id,"ASSIGNED").stream().map(a->enquiries.findById(a.enquiryId).map(e->{Map<String,Object> m=new LinkedHashMap<>();m.put("enquiryId",e.id);m.put("workType",e.workType);m.put("material",e.material);m.put("dimensions",e.dimensions);m.put("quantity",e.quantity);m.put("location",e.location);m.put("assignedAt",a.assignedAt);return m;}).orElse(null)).filter(Objects::nonNull).toList();
  }
  @GetMapping("/enquiries/{enquiryId}/documents") public List<Map<String,Object>> assignedDrawings(@PathVariable Long enquiryId,HttpSession session){
   Supplier v=VendorAuthController.currentVendor(session,suppliers);requireAssigned(enquiryId,v.id);
