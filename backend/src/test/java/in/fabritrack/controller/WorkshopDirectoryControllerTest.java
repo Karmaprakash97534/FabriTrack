@@ -57,7 +57,7 @@ class WorkshopDirectoryControllerTest {
             .thenReturn(List.of(other, best));
 
         List<WorkshopDirectoryController.WorkshopMatch> result = controller.matchWorkshops(
-            new WorkshopDirectoryController.MatchRequest("Steel fabrication", "Hyderabad", "custom railing welding"));
+            new WorkshopDirectoryController.MatchRequest("Steel fabrication", "Hyderabad", "metal fabrication"));
 
         assertEquals(2, result.size());
         assertEquals("Hyderabad Steel Works", result.get(0).workshop().businessName());
