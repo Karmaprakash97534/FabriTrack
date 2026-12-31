@@ -156,9 +156,12 @@ public class CustomerEnquiryDocumentController {
             "sizeBytes",d.expectedSizeBytes,"verified",d.verified,"createdAt",d.createdAt.toString());
     }
     private String safeFileName(String value) {
-        String cleaned=value.replaceAll("[\\\\/\\\\r\\\\n\\\\\\\"]","_").trim();
-        if(cleaned.isBlank()) cleaned="drawing";
-        return cleaned.substring(0,Math.min(cleaned.length(),180));
+        String cleaned = (value == null ? "drawing" : value)
+            .replaceAll("[^A-Za-z0-9._ -]", "_")
+            .replaceAll("^\\.+", "")
+            .trim();
+        if (cleaned.isBlank()) cleaned = "drawing";
+        return cleaned.substring(0, Math.min(cleaned.length(), 180));
     }
     private void requireOwnEnquiry(Long enquiryId, Long customerId) {
         Enquiry enquiry=enquiries.findById(enquiryId).orElseThrow(
