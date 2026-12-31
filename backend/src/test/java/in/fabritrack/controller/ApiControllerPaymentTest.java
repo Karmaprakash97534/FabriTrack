@@ -16,7 +16,7 @@ class ApiControllerPaymentTest {
   PaymentRepository payments=mock(PaymentRepository.class);
   Quotation quote=new Quotation(); quote.id=4L; quote.customerName="Customer"; quote.totalAmount=new BigDecimal("1000.00");
   Payment prior=new Payment(); prior.amount=new BigDecimal("700.00");
-  when(quotations.findById(4L)).thenReturn(Optional.of(quote));
+  when(quotations.findByIdForUpdate(4L)).thenReturn(Optional.of(quote));
   when(payments.findByQuotationId(4L)).thenReturn(java.util.List.of(prior));
   ApiController controller=new ApiController(mock(EnquiryRepository.class),mock(WorkerRepository.class),
    mock(ProjectRepository.class),quotations,mock(CustomerRepository.class),mock(ProjectUpdateRepository.class),payments);
@@ -24,12 +24,13 @@ class ApiControllerPaymentTest {
   var error=assertThrows(org.springframework.web.server.ResponseStatusException.class,()->controller.recordPayment(input));
   assertEquals(409,error.getStatusCode().value());
   verify(payments,never()).save(any(Payment.class));
+  verify(quotations).findByIdForUpdate(4L);
  }
  @Test void recordsPaymentWithinOutstandingBalance() {
   QuotationRepository quotations=mock(QuotationRepository.class);
   PaymentRepository payments=mock(PaymentRepository.class);
   Quotation quote=new Quotation(); quote.id=5L; quote.customerName="Customer"; quote.totalAmount=new BigDecimal("1000.00");
-  when(quotations.findById(5L)).thenReturn(Optional.of(quote));
+  when(quotations.findByIdForUpdate(5L)).thenReturn(Optional.of(quote));
   when(payments.findByQuotationId(5L)).thenReturn(java.util.List.of());
   when(payments.save(any(Payment.class))).thenAnswer(invocation->invocation.getArgument(0));
   ApiController controller=new ApiController(mock(EnquiryRepository.class),mock(WorkerRepository.class),
@@ -38,6 +39,7 @@ class ApiControllerPaymentTest {
   Payment saved=controller.recordPayment(input);
   assertEquals(new BigDecimal("250.00"),saved.amount);
   assertEquals("Customer",saved.customerName);
+  verify(quotations).findByIdForUpdate(5L);
   verify(payments).save(any(Payment.class));
  }
 }
