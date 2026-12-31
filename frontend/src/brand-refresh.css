@@ -111,3 +111,31 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Animated business benefits — English customer-facing section */
+.business-benefits-section{padding:94px max(7vw,26px);background:linear-gradient(180deg,#f7f9fc 0%,#fff 100%)}
+.business-benefits-heading{max-width:760px;margin:0 auto 42px;text-align:center}
+.business-benefits-heading h2{font:800 clamp(32px,4vw,48px)/1.12 Manrope,sans-serif;letter-spacing:-1.8px;color:#15243b;margin:0 0 16px}
+.business-benefits-heading h2 em{font-style:normal;color:#bd8127}
+.business-benefits-heading>p:last-child{max-width:680px;margin:0 auto;color:#718096;font-size:14px;line-height:1.9}
+.business-benefits-grid{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.business-benefit-card{position:relative;overflow:hidden;min-height:270px;padding:24px 19px;background:#fff;border:1px solid #e5eaf0;border-radius:10px;box-shadow:0 12px 32px rgba(18,35,59,.045);animation:ft-benefit-rise .7s both;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.business-benefit-card:nth-child(2){animation-delay:.08s}.business-benefit-card:nth-child(3){animation-delay:.16s}.business-benefit-card:nth-child(4){animation-delay:.24s}.business-benefit-card:nth-child(5){animation-delay:.32s}
+.business-benefit-card:after{content:"";position:absolute;left:0;right:100%;bottom:0;height:3px;background:linear-gradient(90deg,#e9a83e,#3f8f83);transition:right .35s ease}
+.business-benefit-card:hover{transform:translateY(-7px);border-color:#d8e0e9;box-shadow:0 20px 42px rgba(18,35,59,.11)}
+.business-benefit-card:hover:after{right:0}
+.business-benefit-number{position:absolute;top:19px;right:19px;color:#aab4c1;font:800 10px Manrope;letter-spacing:1px}
+.business-benefit-icon{width:46px;height:46px;display:grid;place-items:center;margin:7px 0 23px;border-radius:12px;background:#fff2dc;color:#a87525;font-size:24px;font-weight:800}
+.business-benefit-card:nth-child(2) .business-benefit-icon{background:#edf3fa;color:#345b83}
+.business-benefit-card:nth-child(3) .business-benefit-icon{background:#eaf6f0;color:#32805f}
+.business-benefit-card:nth-child(4) .business-benefit-icon{background:#f3eefb;color:#7654a1}
+.business-benefit-card:nth-child(5) .business-benefit-icon{background:#eaf4f5;color:#397d83}
+.business-benefit-card h3{font:800 16px/1.4 Manrope,sans-serif;color:#172943;margin:0 0 11px}
+.business-benefit-card p{font-size:11px;line-height:1.8;color:#718096;margin:0}
+.business-benefits-footnote{max-width:900px;margin:25px auto 0;text-align:center;color:#8792a1;font-size:10px;line-height:1.7}
+@keyframes ft-benefit-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1050px){.business-benefits-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.business-benefits-section{padding:65px 20px}.business-benefits-grid{grid-template-columns:1fr 1fr;gap:10px}.business-benefit-card{min-height:245px;padding:20px 15px}.business-benefit-card h3{font-size:14px}}
+@media(max-width:420px){.business-benefits-grid{grid-template-columns:1fr}.business-benefit-card{min-height:unset}}
+@media(prefers-reduced-motion:reduce){.business-benefit-card{animation:none}.business-benefit-card,.business-benefit-card:after{transition:none}}

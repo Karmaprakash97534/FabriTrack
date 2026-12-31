@@ -107,7 +107,7 @@ function App() {
       <a className="brand" href="/" aria-label="FabriTrack home"><span className="brand-mark">F</span>FabriTrack</a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle navigation">☰</button>
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
-        <a href="#services" onClick={() => setMenuOpen(false)}>Services</a><a href="#estimator" onClick={() => setMenuOpen(false)}>Smart estimate</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="/demo">Live demo</a><a href="#partners" onClick={() => setMenuOpen(false)}>For workshops</a><a href="/customer.html">Customer login</a><a className="button button-dark nav-cta" href="#enquiry" onClick={() => setMenuOpen(false)}>Get a quote <span>↗</span></a>
+        <a href="#services" onClick={() => setMenuOpen(false)}>Services</a><a href="#business-benefits" onClick={() => setMenuOpen(false)}>Benefits</a><a href="#estimator" onClick={() => setMenuOpen(false)}>Smart estimate</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="/demo">Live demo</a><a href="#partners" onClick={() => setMenuOpen(false)}>For workshops</a><a href="/customer.html">Customer login</a><a className="button button-dark nav-cta" href="#enquiry" onClick={() => setMenuOpen(false)}>Get a quote <span>↗</span></a>
       </nav>
     </header>
     <main>
@@ -170,6 +170,42 @@ function App() {
           </article>
         </div>
         <p className="benefits-note">Please note: quotations, project statuses and delivery updates appear in the portal only when shared by the relevant team. FabriTrack currently focuses on making enquiries and coordination easier.</p>
+      </section>
+
+      <section className="business-benefits-section" id="business-benefits">
+        <div className="business-benefits-heading">
+          <p className="eyebrow">BUSINESS BENEFITS</p>
+          <h2>Run your fabrication business<br /><em>with greater clarity.</em></h2>
+          <p>Bring everyday business information into one organised workspace. FabriTrack helps your team keep customer enquiries, quotations and project coordination easier to follow.</p>
+        </div>
+        <div className="business-benefits-grid">
+          <article className="business-benefit-card">
+            <span className="business-benefit-number">01</span><span className="business-benefit-icon">◎</span>
+            <h3>One Place for Customer Records</h3>
+            <p>Keep customer details and enquiry history organised so your team can follow up with the right information.</p>
+          </article>
+          <article className="business-benefit-card">
+            <span className="business-benefit-number">02</span><span className="business-benefit-icon">▤</span>
+            <h3>Clearer Quotations</h3>
+            <p>Prepare and review estimates, manage quotation decisions and keep PDF quotation records available.</p>
+          </article>
+          <article className="business-benefit-card">
+            <span className="business-benefit-number">03</span><span className="business-benefit-icon">⌁</span>
+            <h3>Project Progress Visibility</h3>
+            <p>Keep project information and shared progress updates together to make coordination easier.</p>
+          </article>
+          <article className="business-benefit-card">
+            <span className="business-benefit-number">04</span><span className="business-benefit-icon">₹</span>
+            <h3>Payment Follow-up</h3>
+            <p>Review recorded payments and outstanding amounts against customer quotations.</p>
+          </article>
+          <article className="business-benefit-card">
+            <span className="business-benefit-number">05</span><span className="business-benefit-icon">▥</span>
+            <h3>Better Business Overview</h3>
+            <p>Use dashboard information and reports to understand enquiries, projects and day-to-day work.</p>
+          </article>
+        </div>
+        <p className="business-benefits-footnote">Available information depends on the records entered and updates shared by your team. FabriTrack does not claim automatic production, inventory or accounting integrations.</p>
       </section>
 
       <section className="quality-section" id="quality">
