@@ -8,7 +8,7 @@ class EnquiryAssistantServiceTest {
     private final EnquiryAssistantService assistant = new EnquiryAssistantService();
 
     @Test
-    void extractsBasicFabricationDetailsAndFlagsMissingInformation() {
+    void extractsBasicFabricationDetailsAndRecognizesProvidedDimensions() {
         EnquiryAssistantService.Draft draft = assistant.createDraft(
             "Need 25 units stainless steel railing in Hyderabad, 1200 mm height, by 20 days");
 
@@ -16,7 +16,7 @@ class EnquiryAssistantServiceTest {
         assertEquals("Stainless steel", draft.material());
         assertEquals("Hyderabad", draft.location());
         assertEquals("25", draft.quantity());
-        assertTrue(draft.missingDetails().contains("Dimensions / drawing"));
+        assertFalse(draft.missingDetails().contains("Dimensions / drawing"));
         assertEquals("RULE_BASED_FALLBACK", draft.provider());
     }
 
@@ -25,7 +25,7 @@ class EnquiryAssistantServiceTest {
         EnquiryAssistantService.Draft draft = assistant.createDraft("Need fabrication work");
 
         assertTrue(draft.missingDetails().containsAll(
-            List.of("Material / grade", "Delivery or installation location", "Quantity")));
+            List.of("Material / grade", "Delivery or installation location", "Quantity", "Dimensions / drawing")));
         assertFalse(draft.suggestedQuestions().isEmpty());
     }
 
