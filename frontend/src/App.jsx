@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import EstimateCalculator from './EstimateCalculator';
 import ProductDemo from './ProductDemo';
+import Catalogue from './Catalogue';
 
 const API = '/api/enquiries';
 const services = [
@@ -102,12 +103,13 @@ function App() {
     catch { setCopied(false); window.prompt('Copy the FabriTrack website link:', window.location.origin); }
   }
   if (window.location.pathname.replace(/\/+$/, '') === '/demo') return <ProductDemo />;
+  if (window.location.pathname.replace(/\/+$/, '') === '/catalogue') return <Catalogue />;
   return <>
     <header className="header">
       <a className="brand" href="/" aria-label="FabriTrack home"><span className="brand-mark">F</span>FabriTrack</a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle navigation">☰</button>
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
-        <a href="#services" onClick={() => setMenuOpen(false)}>Services</a><a href="#estimator" onClick={() => setMenuOpen(false)}>Smart estimate</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="/demo">Live demo</a><a href="#partners" onClick={() => setMenuOpen(false)}>For workshops</a><a href="/customer.html">Customer login</a><a className="button button-dark nav-cta" href="#enquiry" onClick={() => setMenuOpen(false)}>Get a quote <span>↗</span></a>
+        <a href="#services" onClick={() => setMenuOpen(false)}>Services</a><a href="#estimator" onClick={() => setMenuOpen(false)}>Smart estimate</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="/catalogue">Catalogue</a><a href="/demo">Live demo</a><a href="#partners" onClick={() => setMenuOpen(false)}>For workshops</a><a href="/customer.html">Customer login</a><a className="button button-dark nav-cta" href="#enquiry" onClick={() => setMenuOpen(false)}>Get a quote <span>↗</span></a>
       </nav>
     </header>
     <main>
