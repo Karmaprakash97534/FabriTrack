@@ -17,10 +17,11 @@ The bucket must have Block Public Access enabled. Do not add public-read ACLs or
 
 Grant the application role only the required bucket/object actions, scoped to the bucket and object prefix:
 
-- `s3:PutObject` for `customers/*/enquiries/*`
-- `s3:GetObject` for `customers/*/enquiries/*`
+- `s3:PutObject` for `customers/*/enquiries/*` and `verified/customers/*/enquiries/*`
+- `s3:GetObject` for `customers/*/enquiries/*` and `verified/customers/*/enquiries/*`
+- `s3:DeleteObject` for `customers/*/enquiries/*` (used to remove the temporary upload after verification)
 
-The role does not need `s3:ListBucket` for this workflow. Add delete permission only if a separately reviewed cleanup job is introduced.
+The role does not need `s3:ListBucket` for this workflow.
 
 ## Bucket CORS
 
@@ -45,7 +46,8 @@ Do not use wildcard origins for the production bucket.
 - PDF, PNG and JPEG only; maximum 10 MiB per file.
 - The application creates random object keys and a pending metadata record.
 - The browser uploads using a five-minute presigned PUT URL and the exact signed Content-Type.
-- The completion endpoint checks S3 object size, Content-Type and file signature before marking the drawing verified.
+- The completion endpoint checks S3 object size, Content-Type and file signature before promoting it to a new server-generated `verified/` object key.
+- The original presigned upload URL can remain valid until its five-minute expiry. Promotion plus deletion of the temporary object ensures a replayed upload URL cannot overwrite the verified object.
 - Customers can list/download only verified documents belonging to their own customer account and enquiry.
 - Admins can list/download verified drawings for an enquiry through admin-protected API routes.
 - Vendor access is intentionally not enabled until a secure vendor identity and enquiry assignment model exists.
