@@ -1,6 +1,18 @@
 const form=document.getElementById('publicEnquiry');
 const message=document.getElementById('formMessage');
 document.getElementById('year').textContent=new Date().getFullYear();
+const enquiryParams=new URLSearchParams(window.location.search);
+const requestedWorkType=enquiryParams.get('workType');
+const requestedLocation=enquiryParams.get('location');
+if(form && requestedWorkType){
+ const workTypeField=form.elements.workType;
+ if(workTypeField && Array.from(workTypeField.options).some(option=>option.value===requestedWorkType)){
+  workTypeField.value=requestedWorkType;
+ }
+}
+if(form && requestedLocation && form.elements.location && !form.elements.location.value){
+ form.elements.location.value=requestedLocation.slice(0,180);
+}
 let csrfToken='';
 async function getCsrf(){const response=await fetch('/csrf',{credentials:'same-origin'});if(!response.ok)throw new Error('Could not start a secure form session. Refresh and try again.');const data=await response.json();csrfToken=data.token||'';if(!csrfToken)throw new Error('Security token unavailable. Refresh and try again.')}
 form.addEventListener('submit',async event=>{
