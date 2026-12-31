@@ -97,6 +97,8 @@ async function renderVendorAssignments(enquiries,suppliers){
      row.append(info);
      if(a.status==='ASSIGNED'){
       const actions=document.createElement('div');actions.className='item-actions';
+      const supplierRecord=suppliers.find(s=>Number(s.id)===Number(a.supplierId));
+      if(!supplierRecord?.accountActivatedAt){
       const invite=document.createElement('button');invite.type='button';invite.className='small-btn';invite.textContent='Create account invite';
       invite.addEventListener('click',async()=>{
        invite.disabled=true;
@@ -109,11 +111,15 @@ async function renderVendorAssignments(enquiries,suppliers){
        }catch(error){alert('Invite failed: '+error.message);}
        finally{invite.disabled=false;}
       });
+      actions.append(invite);
+      }else{
+       const active=document.createElement('span');active.className='muted';active.textContent='Vendor account active';actions.append(active);
+      }
       const revoke=document.createElement('button');revoke.type='button';revoke.className='small-btn danger';revoke.textContent='Revoke';revoke.addEventListener('click',async()=>{
        if(!confirm('Revoke this vendor’s access to the enquiry?'))return;
        try{await request('/enquiries/'+enquiry.id+'/assignments/'+a.assignmentId,{method:'DELETE'});await refreshAssignments();}catch(error){alert(error.message);}
       });
-      actions.append(invite,revoke);row.append(actions);
+      actions.append(revoke);row.append(actions);
      }
      list.append(row);
     });
