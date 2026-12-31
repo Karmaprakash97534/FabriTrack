@@ -28,3 +28,16 @@ The invitation link must be sent privately to the intended vendor. Email deliver
 - Test assignment isolation, revocation, session expiry, CSRF, and private S3 download behaviour in staging.
 - Vendor drawing endpoints require the existing private S3 feature to be enabled; assigned enquiry listing and account access do not.
 - The current vendor workspace is a minimal secure workflow; it does not yet support vendor quotation submission or self-service company-profile editing.
+
+
+## Vendor self-service quotation submission
+
+- A signed-in vendor can submit a quotation only for an enquiry currently assigned to that vendor.
+- The supplier identity comes from the server-side vendor session; the request cannot choose a supplier or customer ID.
+- Customer identity is derived from the assigned enquiry. Enquiries without a registered customer account are not eligible for customer-visible quotations.
+- Quantity, rate, lead time and validity are validated server-side. The total is calculated by the server.
+- New submissions are saved as DRAFT and are not visible to the customer until an administrator reviews and changes the quotation status to SENT.
+- The response contains only the submission reference and commercial summary, not customer contact details.
+- Duplicate active submissions for the same vendor/enquiry are rejected. This is an application-level guard; production concurrency hardening should add a database uniqueness strategy or transactional locking.
+- Vendor UI includes a quotation form on each assigned enquiry. After successful submission, the form is disabled to prevent accidental resubmission.
+- Before release, test the full customer visibility transition in staging and confirm that admin review/edit flows continue to work.
