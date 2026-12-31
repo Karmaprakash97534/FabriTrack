@@ -1,0 +1,1180 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Catalogue image asset plan. Paths are reserved targets; this manifest does not assert that image files exist or are verified.",
+  "imageFormat": "webp",
+  "imageRoot": "/images/catalogue",
+  "verificationPolicy": {
+    "verified": false,
+    "notes": "Replace planned status only after the actual product-specific image file is committed and visually checked. External/illustrative images must not be represented as FabriTrack completed projects."
+  },
+  "departments": [
+    {
+      "name": "Furniture",
+      "slug": "furniture",
+      "items": [
+        {
+          "name": "Office Table",
+          "slug": "office-table",
+          "src": "/images/catalogue/furniture/office-table.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Executive Desk",
+          "slug": "executive-desk",
+          "src": "/images/catalogue/furniture/executive-desk.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Conference Table",
+          "slug": "conference-table",
+          "src": "/images/catalogue/furniture/conference-table.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Workstation",
+          "slug": "workstation",
+          "src": "/images/catalogue/furniture/workstation.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Reception Counter",
+          "slug": "reception-counter",
+          "src": "/images/catalogue/furniture/reception-counter.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Storage Cabinet",
+          "slug": "storage-cabinet",
+          "src": "/images/catalogue/furniture/storage-cabinet.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Steel Cupboard",
+          "slug": "steel-cupboard",
+          "src": "/images/catalogue/furniture/steel-cupboard.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Filing Cabinet",
+          "slug": "filing-cabinet",
+          "src": "/images/catalogue/furniture/filing-cabinet.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Bunk Bed",
+          "slug": "bunk-bed",
+          "src": "/images/catalogue/furniture/bunk-bed.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Single Steel Bed",
+          "slug": "single-steel-bed",
+          "src": "/images/catalogue/furniture/single-steel-bed.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Double Bed Frame",
+          "slug": "double-bed-frame",
+          "src": "/images/catalogue/furniture/double-bed-frame.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Dining Table",
+          "slug": "dining-table",
+          "src": "/images/catalogue/furniture/dining-table.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Dining Chair",
+          "slug": "dining-chair",
+          "src": "/images/catalogue/furniture/dining-chair.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Cafeteria Table",
+          "slug": "cafeteria-table",
+          "src": "/images/catalogue/furniture/cafeteria-table.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Computer Table",
+          "slug": "computer-table",
+          "src": "/images/catalogue/furniture/computer-table.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Study Table",
+          "slug": "study-table",
+          "src": "/images/catalogue/furniture/study-table.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Retail Display Rack",
+          "slug": "retail-display-rack",
+          "src": "/images/catalogue/furniture/retail-display-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Work Bench",
+          "slug": "work-bench",
+          "src": "/images/catalogue/furniture/work-bench.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Tool Cabinet",
+          "slug": "tool-cabinet",
+          "src": "/images/catalogue/furniture/tool-cabinet.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Custom Furniture",
+          "slug": "custom-furniture",
+          "src": "/images/catalogue/furniture/custom-furniture.webp",
+          "status": "planned",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "name": "Gates & Fencing",
+      "slug": "gates-fencing",
+      "items": [
+        {
+          "name": "Main Entrance Gate",
+          "slug": "main-entrance-gate",
+          "src": "/images/catalogue/gates-fencing/main-entrance-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Sliding Gate",
+          "slug": "sliding-gate",
+          "src": "/images/catalogue/gates-fencing/sliding-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Swing Gate",
+          "slug": "swing-gate",
+          "src": "/images/catalogue/gates-fencing/swing-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Modern MS Gate",
+          "slug": "modern-ms-gate",
+          "src": "/images/catalogue/gates-fencing/modern-ms-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "SS Gate",
+          "slug": "ss-gate",
+          "src": "/images/catalogue/gates-fencing/ss-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Laser-Cut Gate",
+          "slug": "laser-cut-gate",
+          "src": "/images/catalogue/gates-fencing/laser-cut-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Compound Fence",
+          "slug": "compound-fence",
+          "src": "/images/catalogue/gates-fencing/compound-fence.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Security Fence",
+          "slug": "security-fence",
+          "src": "/images/catalogue/gates-fencing/security-fence.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Industrial Gate",
+          "slug": "industrial-gate",
+          "src": "/images/catalogue/gates-fencing/industrial-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Pedestrian Gate",
+          "slug": "pedestrian-gate",
+          "src": "/images/catalogue/gates-fencing/pedestrian-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Garden Gate",
+          "slug": "garden-gate",
+          "src": "/images/catalogue/gates-fencing/garden-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Collapsible Gate",
+          "slug": "collapsible-gate",
+          "src": "/images/catalogue/gates-fencing/collapsible-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Perforated Fence",
+          "slug": "perforated-fence",
+          "src": "/images/catalogue/gates-fencing/perforated-fence.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Mesh Fence Panel",
+          "slug": "mesh-fence-panel",
+          "src": "/images/catalogue/gates-fencing/mesh-fence-panel.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Railing Gate",
+          "slug": "railing-gate",
+          "src": "/images/catalogue/gates-fencing/railing-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "School Gate",
+          "slug": "school-gate",
+          "src": "/images/catalogue/gates-fencing/school-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Factory Gate",
+          "slug": "factory-gate",
+          "src": "/images/catalogue/gates-fencing/factory-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Balcony Safety Gate",
+          "slug": "balcony-safety-gate",
+          "src": "/images/catalogue/gates-fencing/balcony-safety-gate.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Custom Gate Design",
+          "slug": "custom-gate-design",
+          "src": "/images/catalogue/gates-fencing/custom-gate-design.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Gate Frame",
+          "slug": "gate-frame",
+          "src": "/images/catalogue/gates-fencing/gate-frame.webp",
+          "status": "planned",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "name": "Railings",
+      "slug": "railings",
+      "items": [
+        {
+          "name": "SS Stair Railing",
+          "slug": "ss-stair-railing",
+          "src": "/images/catalogue/railings/ss-stair-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "MS Stair Railing",
+          "slug": "ms-stair-railing",
+          "src": "/images/catalogue/railings/ms-stair-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Glass Railing",
+          "slug": "glass-railing",
+          "src": "/images/catalogue/railings/glass-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Balcony Railing",
+          "slug": "balcony-railing",
+          "src": "/images/catalogue/railings/balcony-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Terrace Railing",
+          "slug": "terrace-railing",
+          "src": "/images/catalogue/railings/terrace-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Bridge Railing",
+          "slug": "bridge-railing",
+          "src": "/images/catalogue/railings/bridge-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Industrial Handrail",
+          "slug": "industrial-handrail",
+          "src": "/images/catalogue/railings/industrial-handrail.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Wall-Mounted Handrail",
+          "slug": "wall-mounted-handrail",
+          "src": "/images/catalogue/railings/wall-mounted-handrail.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Cable Railing",
+          "slug": "cable-railing",
+          "src": "/images/catalogue/railings/cable-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Pipe Railing",
+          "slug": "pipe-railing",
+          "src": "/images/catalogue/railings/pipe-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Vertical Bar Railing",
+          "slug": "vertical-bar-railing",
+          "src": "/images/catalogue/railings/vertical-bar-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Horizontal Railing",
+          "slug": "horizontal-railing",
+          "src": "/images/catalogue/railings/horizontal-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Outdoor Railing",
+          "slug": "outdoor-railing",
+          "src": "/images/catalogue/railings/outdoor-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Indoor Railing",
+          "slug": "indoor-railing",
+          "src": "/images/catalogue/railings/indoor-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Ramp Handrail",
+          "slug": "ramp-handrail",
+          "src": "/images/catalogue/railings/ramp-handrail.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Platform Guardrail",
+          "slug": "platform-guardrail",
+          "src": "/images/catalogue/railings/platform-guardrail.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "SS Balcony Rail",
+          "slug": "ss-balcony-rail",
+          "src": "/images/catalogue/railings/ss-balcony-rail.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Decorative Railing",
+          "slug": "decorative-railing",
+          "src": "/images/catalogue/railings/decorative-railing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Safety Barrier",
+          "slug": "safety-barrier",
+          "src": "/images/catalogue/railings/safety-barrier.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Custom Railing",
+          "slug": "custom-railing",
+          "src": "/images/catalogue/railings/custom-railing.webp",
+          "status": "planned",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "name": "Industrial Sheds",
+      "slug": "industrial-sheds",
+      "items": [
+        {
+          "name": "Industrial Shed",
+          "slug": "industrial-shed",
+          "src": "/images/catalogue/industrial-sheds/industrial-shed.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "PEB Warehouse",
+          "slug": "peb-warehouse",
+          "src": "/images/catalogue/industrial-sheds/peb-warehouse.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Factory Shed",
+          "slug": "factory-shed",
+          "src": "/images/catalogue/industrial-sheds/factory-shed.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Workshop Shed",
+          "slug": "workshop-shed",
+          "src": "/images/catalogue/industrial-sheds/workshop-shed.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Godown Shed",
+          "slug": "godown-shed",
+          "src": "/images/catalogue/industrial-sheds/godown-shed.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Steel Roof Structure",
+          "slug": "steel-roof-structure",
+          "src": "/images/catalogue/industrial-sheds/steel-roof-structure.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Open-Sided Shed",
+          "slug": "open-sided-shed",
+          "src": "/images/catalogue/industrial-sheds/open-sided-shed.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aircraft Hangar",
+          "slug": "aircraft-hangar",
+          "src": "/images/catalogue/industrial-sheds/aircraft-hangar.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Storage Shed",
+          "slug": "storage-shed",
+          "src": "/images/catalogue/industrial-sheds/storage-shed.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Production Hall",
+          "slug": "production-hall",
+          "src": "/images/catalogue/industrial-sheds/production-hall.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Commercial Shed",
+          "slug": "commercial-shed",
+          "src": "/images/catalogue/industrial-sheds/commercial-shed.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Machine Shed",
+          "slug": "machine-shed",
+          "src": "/images/catalogue/industrial-sheds/machine-shed.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Loading Bay Canopy",
+          "slug": "loading-bay-canopy",
+          "src": "/images/catalogue/industrial-sheds/loading-bay-canopy.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Covered Work Area",
+          "slug": "covered-work-area",
+          "src": "/images/catalogue/industrial-sheds/covered-work-area.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Agricultural Shed",
+          "slug": "agricultural-shed",
+          "src": "/images/catalogue/industrial-sheds/agricultural-shed.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Mezzanine Structure",
+          "slug": "mezzanine-structure",
+          "src": "/images/catalogue/industrial-sheds/mezzanine-structure.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Steel Truss",
+          "slug": "steel-truss",
+          "src": "/images/catalogue/industrial-sheds/steel-truss.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Industrial Canopy",
+          "slug": "industrial-canopy",
+          "src": "/images/catalogue/industrial-sheds/industrial-canopy.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Warehouse Extension",
+          "slug": "warehouse-extension",
+          "src": "/images/catalogue/industrial-sheds/warehouse-extension.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Custom Shed",
+          "slug": "custom-shed",
+          "src": "/images/catalogue/industrial-sheds/custom-shed.webp",
+          "status": "planned",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "name": "Windows & Doors",
+      "slug": "windows-doors",
+      "items": [
+        {
+          "name": "Aluminium Sliding Window",
+          "slug": "aluminium-sliding-window",
+          "src": "/images/catalogue/windows-doors/aluminium-sliding-window.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Casement Window",
+          "slug": "casement-window",
+          "src": "/images/catalogue/windows-doors/casement-window.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Fixed Window",
+          "slug": "fixed-window",
+          "src": "/images/catalogue/windows-doors/fixed-window.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "UPVC Window",
+          "slug": "upvc-window",
+          "src": "/images/catalogue/windows-doors/upvc-window.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Louvre Window",
+          "slug": "louvre-window",
+          "src": "/images/catalogue/windows-doors/louvre-window.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Shopfront Glazing",
+          "slug": "shopfront-glazing",
+          "src": "/images/catalogue/windows-doors/shopfront-glazing.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Partition",
+          "slug": "aluminium-partition",
+          "src": "/images/catalogue/windows-doors/aluminium-partition.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Sliding Door",
+          "slug": "sliding-door",
+          "src": "/images/catalogue/windows-doors/sliding-door.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Main Door",
+          "slug": "aluminium-main-door",
+          "src": "/images/catalogue/windows-doors/aluminium-main-door.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Glass Door Frame",
+          "slug": "glass-door-frame",
+          "src": "/images/catalogue/windows-doors/glass-door-frame.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Office Partition",
+          "slug": "office-partition",
+          "src": "/images/catalogue/windows-doors/office-partition.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Bathroom Window",
+          "slug": "bathroom-window",
+          "src": "/images/catalogue/windows-doors/bathroom-window.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "French Window",
+          "slug": "french-window",
+          "src": "/images/catalogue/windows-doors/french-window.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Tilt-and-Turn Window",
+          "slug": "tilt-and-turn-window",
+          "src": "/images/catalogue/windows-doors/tilt-and-turn-window.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Industrial Door",
+          "slug": "industrial-door",
+          "src": "/images/catalogue/windows-doors/industrial-door.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Fire-Rated Door Frame",
+          "slug": "fire-rated-door-frame",
+          "src": "/images/catalogue/windows-doors/fire-rated-door-frame.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Rolling Shutter",
+          "slug": "rolling-shutter",
+          "src": "/images/catalogue/windows-doors/rolling-shutter.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Folding Door",
+          "slug": "folding-door",
+          "src": "/images/catalogue/windows-doors/folding-door.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Ventilation Louver",
+          "slug": "ventilation-louver",
+          "src": "/images/catalogue/windows-doors/ventilation-louver.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Custom Door Frame",
+          "slug": "custom-door-frame",
+          "src": "/images/catalogue/windows-doors/custom-door-frame.webp",
+          "status": "planned",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "name": "Warehouse Racks",
+      "slug": "warehouse-racks",
+      "items": [
+        {
+          "name": "Heavy-Duty Rack",
+          "slug": "heavy-duty-rack",
+          "src": "/images/catalogue/warehouse-racks/heavy-duty-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Pallet Rack",
+          "slug": "pallet-rack",
+          "src": "/images/catalogue/warehouse-racks/pallet-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Long-Span Rack",
+          "slug": "long-span-rack",
+          "src": "/images/catalogue/warehouse-racks/long-span-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Shelving Unit",
+          "slug": "shelving-unit",
+          "src": "/images/catalogue/warehouse-racks/shelving-unit.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Mezzanine Rack",
+          "slug": "mezzanine-rack",
+          "src": "/images/catalogue/warehouse-racks/mezzanine-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Drive-In Rack",
+          "slug": "drive-in-rack",
+          "src": "/images/catalogue/warehouse-racks/drive-in-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Cantilever Rack",
+          "slug": "cantilever-rack",
+          "src": "/images/catalogue/warehouse-racks/cantilever-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Mobile Storage Rack",
+          "slug": "mobile-storage-rack",
+          "src": "/images/catalogue/warehouse-racks/mobile-storage-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Boltless Rack",
+          "slug": "boltless-rack",
+          "src": "/images/catalogue/warehouse-racks/boltless-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Multi-Tier Rack",
+          "slug": "multi-tier-rack",
+          "src": "/images/catalogue/warehouse-racks/multi-tier-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Industrial Shelf",
+          "slug": "industrial-shelf",
+          "src": "/images/catalogue/warehouse-racks/industrial-shelf.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Bin Storage Rack",
+          "slug": "bin-storage-rack",
+          "src": "/images/catalogue/warehouse-racks/bin-storage-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Retail Storage Rack",
+          "slug": "retail-storage-rack",
+          "src": "/images/catalogue/warehouse-racks/retail-storage-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Tool Storage Rack",
+          "slug": "tool-storage-rack",
+          "src": "/images/catalogue/warehouse-racks/tool-storage-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Mild Steel Rack",
+          "slug": "mild-steel-rack",
+          "src": "/images/catalogue/warehouse-racks/mild-steel-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "SS Storage Rack",
+          "slug": "ss-storage-rack",
+          "src": "/images/catalogue/warehouse-racks/ss-storage-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Tyre Storage Rack",
+          "slug": "tyre-storage-rack",
+          "src": "/images/catalogue/warehouse-racks/tyre-storage-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Archive Rack",
+          "slug": "archive-rack",
+          "src": "/images/catalogue/warehouse-racks/archive-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Picking Rack",
+          "slug": "picking-rack",
+          "src": "/images/catalogue/warehouse-racks/picking-rack.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Custom Warehouse Rack",
+          "slug": "custom-warehouse-rack",
+          "src": "/images/catalogue/warehouse-racks/custom-warehouse-rack.webp",
+          "status": "planned",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "name": "Aluminium Fabrication",
+      "slug": "aluminium-fabrication",
+      "items": [
+        {
+          "name": "Aluminium Pergola",
+          "slug": "aluminium-pergola",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-pergola.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Canopy",
+          "slug": "aluminium-canopy",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-canopy.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Staircase",
+          "slug": "aluminium-staircase",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-staircase.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Handrail",
+          "slug": "aluminium-handrail",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-handrail.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Partition",
+          "slug": "aluminium-partition",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-partition.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Shopfront",
+          "slug": "aluminium-shopfront",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-shopfront.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Louvers",
+          "slug": "aluminium-louvers",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-louvers.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Cladding",
+          "slug": "aluminium-cladding",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-cladding.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Display Stand",
+          "slug": "aluminium-display-stand",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-display-stand.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Cabinet",
+          "slug": "aluminium-cabinet",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-cabinet.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Workstation",
+          "slug": "aluminium-workstation",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-workstation.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Trolley",
+          "slug": "aluminium-trolley",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-trolley.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Ladder",
+          "slug": "aluminium-ladder",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-ladder.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Platform",
+          "slug": "aluminium-platform",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-platform.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Grille",
+          "slug": "aluminium-grille",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-grille.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Sliding System",
+          "slug": "aluminium-sliding-system",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-sliding-system.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Frame",
+          "slug": "aluminium-frame",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-frame.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Awning",
+          "slug": "aluminium-awning",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-awning.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Aluminium Enclosure",
+          "slug": "aluminium-enclosure",
+          "src": "/images/catalogue/aluminium-fabrication/aluminium-enclosure.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Custom Aluminium Work",
+          "slug": "custom-aluminium-work",
+          "src": "/images/catalogue/aluminium-fabrication/custom-aluminium-work.webp",
+          "status": "planned",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "name": "Industrial Structures",
+      "slug": "industrial-structures",
+      "items": [
+        {
+          "name": "Steel Truss",
+          "slug": "steel-truss",
+          "src": "/images/catalogue/industrial-structures/steel-truss.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Pipe Rack Structure",
+          "slug": "pipe-rack-structure",
+          "src": "/images/catalogue/industrial-structures/pipe-rack-structure.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Mezzanine Floor",
+          "slug": "mezzanine-floor",
+          "src": "/images/catalogue/industrial-structures/mezzanine-floor.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Machine Platform",
+          "slug": "machine-platform",
+          "src": "/images/catalogue/industrial-structures/machine-platform.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Industrial Walkway",
+          "slug": "industrial-walkway",
+          "src": "/images/catalogue/industrial-structures/industrial-walkway.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Access Platform",
+          "slug": "access-platform",
+          "src": "/images/catalogue/industrial-structures/access-platform.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Steel Staircase",
+          "slug": "steel-staircase",
+          "src": "/images/catalogue/industrial-structures/steel-staircase.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Maintenance Platform",
+          "slug": "maintenance-platform",
+          "src": "/images/catalogue/industrial-structures/maintenance-platform.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Equipment Support Frame",
+          "slug": "equipment-support-frame",
+          "src": "/images/catalogue/industrial-structures/equipment-support-frame.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Conveyor Support",
+          "slug": "conveyor-support",
+          "src": "/images/catalogue/industrial-structures/conveyor-support.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Pipe Support",
+          "slug": "pipe-support",
+          "src": "/images/catalogue/industrial-structures/pipe-support.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Steel Gantry",
+          "slug": "steel-gantry",
+          "src": "/images/catalogue/industrial-structures/steel-gantry.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Loading Platform",
+          "slug": "loading-platform",
+          "src": "/images/catalogue/industrial-structures/loading-platform.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Industrial Guardrail",
+          "slug": "industrial-guardrail",
+          "src": "/images/catalogue/industrial-structures/industrial-guardrail.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Cable Tray Support",
+          "slug": "cable-tray-support",
+          "src": "/images/catalogue/industrial-structures/cable-tray-support.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Structural Column",
+          "slug": "structural-column",
+          "src": "/images/catalogue/industrial-structures/structural-column.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Roof Support Frame",
+          "slug": "roof-support-frame",
+          "src": "/images/catalogue/industrial-structures/roof-support-frame.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Equipment Skid",
+          "slug": "equipment-skid",
+          "src": "/images/catalogue/industrial-structures/equipment-skid.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Service Platform",
+          "slug": "service-platform",
+          "src": "/images/catalogue/industrial-structures/service-platform.webp",
+          "status": "planned",
+          "verified": false
+        },
+        {
+          "name": "Custom Steel Structure",
+          "slug": "custom-steel-structure",
+          "src": "/images/catalogue/industrial-structures/custom-steel-structure.webp",
+          "status": "planned",
+          "verified": false
+        }
+      ]
+    }
+  ]
+}
