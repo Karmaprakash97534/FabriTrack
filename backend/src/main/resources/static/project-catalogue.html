@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Explore 160 fabrication product ideas across eight FabriTrack departments: furniture, gates, railings, sheds, aluminium and industrial structures.">
 <meta name="robots" content="noindex,nofollow">
-<link rel="canonical" href="https://fabritrack-c0kv.onrender.com/project-catalogue.html">
 <meta property="og:title" content="Project Catalogue – 160 Fabrication Ideas | FabriTrack">
 <meta property="og:description" content="Steel, stainless steel and aluminium products, custom furniture and commercial fabrication solutions.">
 <meta property="og:type" content="website">
@@ -39,7 +38,7 @@
 <section class="gallery-intro" id="categories">
 <div class="eyebrow">01 / COMPLETE PRODUCT SHOWCASE</div>
 <h2>Explore 160 fabrication product ideas</h2>
-<p>Eight departments with 20 visual product examples each. Images are illustrative references; final design, material, dimensions and feasibility are confirmed for each enquiry.</p>
+<p>Eight departments with 20 visual product examples each. Images are illustrative references from an external image source, not verified FabriTrack project photographs. Final design, material, dimensions and feasibility are confirmed for each enquiry.</p>
 </section>
 <div id="department-galleries"></div>
 <script>
@@ -64,7 +63,7 @@ departments.forEach((d,di)=>{
  const grid=document.createElement("div");grid.className="photo-grid";
  d.items.forEach((name,i)=>{
   const card=document.createElement("article");card.className="photo-card";
-  const img=document.createElement("img");img.loading="lazy";img.alt=name+" fabrication product reference";
+  const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.alt=name+" illustrative fabrication product reference";
   img.src="https://loremflickr.com/720/480/"+d.key+"?lock="+(di*20+i+101);
   img.onerror=function(){this.onerror=null;this.src="/images/catalogue-"+["furniture","gates-fencing","railings","industrial-sheds","windows-doors","warehouse-racks","aluminium","industrial-structures"][di]+".svg";};
   const body=document.createElement("div");const title=document.createElement("h3");title.textContent=name;
