@@ -17,8 +17,9 @@ public class AdminVendorAssignmentController {
  @PostMapping @ResponseStatus(HttpStatus.CREATED) public EnquiryAssignment assign(@PathVariable Long enquiryId,@Valid @RequestBody AssignmentRequest body){
   if(!enquiries.existsById(enquiryId))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Enquiry not found");
   Supplier s=suppliers.findById(body.supplierId()).filter(x->x.active&&"VERIFIED".equals(x.status)).orElseThrow(()->new ResponseStatusException(HttpStatus.CONFLICT,"Only verified active vendors can be assigned"));
-  if(assignments.findByEnquiryIdAndSupplierIdAndStatus(enquiryId,s.id,"ASSIGNED").isPresent())throw new ResponseStatusException(HttpStatus.CONFLICT,"Vendor is already assigned");
-  EnquiryAssignment a=new EnquiryAssignment();a.enquiryId=enquiryId;a.supplierId=s.id;return assignments.save(a);
+  EnquiryAssignment a=assignments.findByEnquiryIdAndSupplierId(enquiryId,s.id).orElseGet(EnquiryAssignment::new);
+  if("ASSIGNED".equals(a.status)&&a.id!=null)throw new ResponseStatusException(HttpStatus.CONFLICT,"Vendor is already assigned");
+  a.enquiryId=enquiryId;a.supplierId=s.id;a.status="ASSIGNED";a.assignedAt=LocalDateTime.now();a.revokedAt=null;return assignments.save(a);
  }
  @GetMapping public List<Map<String,Object>> list(@PathVariable Long enquiryId){
   if(!enquiries.existsById(enquiryId))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Enquiry not found");
