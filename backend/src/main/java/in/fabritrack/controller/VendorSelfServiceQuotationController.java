@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -57,10 +58,11 @@ public class VendorSelfServiceQuotationController {
     ) {}
 
     @PostMapping
+    @Transactional
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> submit(@Valid @RequestBody Submission request, HttpSession session) {
         Supplier vendor = VendorAuthController.currentVendor(session, suppliers);
-        assignments.findByEnquiryIdAndSupplierIdAndStatus(
+        assignments.findAssignedForUpdate(
                 request.enquiryId(), vendor.id, "ASSIGNED")
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                 "Assigned enquiry not found"));
