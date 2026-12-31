@@ -6,7 +6,7 @@ const products = [
   { id: 'P-002', name: 'Custom Steel Gate', category: 'Gates & railings', material: 'MS / stainless steel', use: 'Industrial entrances and residential sites', image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=80' },
   { id: 'P-003', name: 'Structural Steel Frame', category: 'Steel fabrication', material: 'Structural steel', use: 'Platforms, mezzanines and support structures', image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80' },
   { id: 'P-004', name: 'SS Handrail System', category: 'Gates & railings', material: 'Stainless steel', use: 'Staircases, balconies and commercial spaces', image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80' },
-  { id: 'P-005', name: 'Industrial Storage Rack', category: 'Commercial furniture', material: 'Powder-coated steel', use: 'Factories, warehouses and stock rooms', image: 'https://images.unsplash.com/photo-158652根?auto=format&fit=crop&w=900&q=80' },
+  { id: 'P-005', name: 'Industrial Storage Rack', category: 'Commercial furniture', material: 'Powder-coated steel', use: 'Factories, warehouses and stock rooms', image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80' },
   { id: 'P-006', name: 'Custom Fabricated Tank', category: 'Custom fabrication', material: 'MS / SS', use: 'Industrial storage and process requirements', image: 'https://images.unsplash.com/photo-1567789884554-0b844b597180?auto=format&fit=crop&w=900&q=80' }
 ];
 const vendors = [
