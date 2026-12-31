@@ -7,6 +7,8 @@ import in.fabritrack.repo.QuotationRepository;
 import in.fabritrack.repo.ProjectUpdateRepository;
 import in.fabritrack.repo.CustomerFeedbackRepository;
 import in.fabritrack.repo.PaymentRepository;
+import in.fabritrack.model.Customer;
+import java.util.Optional;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -47,6 +49,36 @@ class CustomerPortalControllerValidationTest {
         request = mock(HttpServletRequest.class);
         controller = new CustomerPortalController(customers, enquiries, projects, quotations,
                 projectUpdates, feedback, payments, passwordEncoder);
+    }
+
+    @Test
+    void registrationRejectsNullRequestBody() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.register(null, session, request));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(customers, never()).save(any());
+    }
+
+    @Test
+    void loginRejectsNullRequestBody() {
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.login(null, session, request));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(customers, never()).findByEmailIgnoreCase(anyString());
+    }
+
+    @Test
+    void profileUpdateRejectsNullRequestBody() {
+        Customer customer = new Customer();
+        customer.id = 41L;
+        when(session.getAttribute("FABRITRACK_CUSTOMER_ID")).thenReturn(41L);
+        when(customers.findById(41L)).thenReturn(Optional.of(customer));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.updateProfile(null, session));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(customers, never()).save(any());
     }
 
     @Test
