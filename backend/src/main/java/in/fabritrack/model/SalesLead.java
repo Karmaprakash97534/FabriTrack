@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "sales_leads", indexes = {
     @Index(name = "idx_sales_leads_status", columnList = "status"),
-    @Index(name = "idx_sales_leads_follow_up", columnList = "nextFollowUpDate")
+    @Index(name = "idx_sales_leads_follow_up", columnList = "next_follow_up_date")
 })
 public class SalesLead {
     @Id
@@ -41,6 +41,7 @@ public class SalesLead {
     @Column(nullable = false, length = 30)
     public String status = "NEW";
 
+    @Column(name = "next_follow_up_date")
     public LocalDate nextFollowUpDate;
 
     @Column(length = 1000)
