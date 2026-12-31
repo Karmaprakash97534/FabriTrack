@@ -3,10 +3,11 @@ import in.fabritrack.model.*;
 import in.fabritrack.repo.*;
 import jakarta.servlet.http.HttpSession;
 import java.util.*;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-@RestController @RequestMapping("/api/vendor")
+@RestController @RequestMapping("/api/vendor") @ConditionalOnProperty(name="fabritrack.aws.s3.enabled",havingValue="true")
 public class VendorEnquiryController {
  private final SupplierRepository suppliers;private final EnquiryAssignmentRepository assignments;private final EnquiryRepository enquiries;private final EnquiryDocumentRepository documents;private final CustomerEnquiryDocumentController signer;
  public VendorEnquiryController(SupplierRepository s,EnquiryAssignmentRepository a,EnquiryRepository e,EnquiryDocumentRepository d,CustomerEnquiryDocumentController signer){this.suppliers=s;this.assignments=a;this.enquiries=e;this.documents=d;this.signer=signer;}
