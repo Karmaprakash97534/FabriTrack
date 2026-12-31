@@ -59,17 +59,46 @@ function renderAnalytics(enquiries,projects,quotations){
  renderBreakdown('projectAnalytics',projects,'status');
  renderBreakdown('quotationAnalytics',quotations,'status');
 }
-async function refresh(){try{const d=await request('/dashboard');sEnq.textContent=d.enquiries;sWorkers.textContent=d.workers;sProjects.textContent=d.projects;sQuotes.textContent=d.quotations;const [e,w,p,q]=await Promise.all([request('/enquiries'),request('/workers'),request('/projects'),request('/quotations')]);
+function renderPartnerSuppliers(suppliers){
+ const root=document.getElementById('partnerList');
+ if(!root)return;
+ root.innerHTML=suppliers.slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).map(supplier=>{
+  const status=String(supplier.status||'PENDING').toUpperCase();
+  const actions=status==='PENDING'
+   ? '<button type="button" class="small-btn" data-action="verify-supplier" data-id="'+Number(supplier.id)+'" data-status="VERIFIED">Verify & activate</button><button type="button" class="small-btn danger" data-action="verify-supplier" data-id="'+Number(supplier.id)+'" data-status="REJECTED">Reject</button>'
+   : '<button type="button" class="small-btn" data-action="verify-supplier" data-id="'+Number(supplier.id)+'" data-status="PENDING">Return to pending</button>';
+  return '<div class="item"><span><b>'+esc(supplier.companyName)+'</b><br>'+esc(supplier.contactName)+' · '+esc(supplier.phone)+'<br>'+esc(supplier.address)+'<br><b>Specialities:</b> '+esc(supplier.specialities||'Not provided')+'<br><b>Workshop details:</b> '+esc(supplier.workshopDetails||'Not provided')+'<br><b>Status:</b> '+esc(status)+(supplier.active?' · Active':' · Inactive')+'</span><div class="item-actions">'+actions+'</div></div>';
+ }).join('')||'<p class="muted">No workshop registrations yet.</p>';
+}
+async function refresh(){try{const d=await request('/dashboard');sEnq.textContent=d.enquiries;sWorkers.textContent=d.workers;sProjects.textContent=d.projects;sQuotes.textContent=d.quotations;const [e,w,p,q,suppliers]=await Promise.all([request('/enquiries'),request('/workers'),request('/projects'),request('/quotations'),request('/suppliers')]);
 renderAnalytics(e,p,q);
 renderList('enquiryList',e,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.workType)+' · '+esc(x.phone)+' · '+esc(x.status||'New'),'No enquiries yet.');
-const partnerRequests=e.filter(x=>String(x.workType||'').toLowerCase()==='fabrication partnership'||String(x.notes||'').includes('FABRITRACK PARTNER REQUEST'));
-renderList('partnerList',partnerRequests,'enquiries',x=>esc(x.customerName)+'<br>'+esc(x.phone)+' · '+esc(x.location||'Location not provided')+'<br>'+esc(x.notes||'Partner details not provided')+'<br><b>Status: '+esc(x.status||'NEW')+'</b>','No workshop partner requests yet.');
+renderPartnerSuppliers(suppliers);
 renderList('workerList',w,'workers',x=>esc(x.fullName)+'<br>'+esc(x.trade)+' · '+(x.experienceYears||0)+' yrs · '+esc(x.phone),'No workers added yet.');
 renderList('projectList',p,'projects',x=>esc(x.projectName)+'<br>'+esc(x.customerName)+' · '+esc(x.location||'Location pending')+' · '+esc(x.status),'No projects created yet.');
 const updateProject=document.getElementById('updateProject');if(updateProject){const selected=updateProject.value;updateProject.replaceChildren(new Option('Select project',''));p.forEach(x=>updateProject.add(new Option(x.projectName+' (#'+x.id+')',String(x.id))));updateProject.value=selected;;}refreshProjectDependencies(p);
 renderList('quoteList',q,'quotations',x=>esc(x.customerName)+'<br>'+esc(x.workDescription)+' · '+x.quantity+' × ₹'+x.unitRate+'<br><b>Total: ₹'+Number(x.totalAmount).toLocaleString('en-IN')+'</b>','No quotations yet.');
 }catch(e){console.error(e);if(e.message.includes('401')||e.message.includes('403'))location.href='/login.html'}}
-document.addEventListener('click',event=>{const button=event.target.closest('button[data-action]');if(!button)return;const type=button.dataset.type,id=Number(button.dataset.id);if(button.dataset.action==='edit')editRecord(type,id);if(button.dataset.action==='delete')deleteRecord(type,id)});
+document.addEventListener('click',async event=>{
+ const button=event.target.closest('button[data-action]');
+ if(!button)return;
+ const id=Number(button.dataset.id);
+ if(button.dataset.action==='verify-supplier'){
+  const status=button.dataset.status;
+  const actionLabel=status==='VERIFIED'?'verify and activate':status==='REJECTED'?'reject':'return to pending';
+  if(!confirm('Are you sure you want to '+actionLabel+' this supplier?'))return;
+  button.disabled=true;
+  try{
+   await request('/suppliers/'+id+'/verification',{method:'PUT',body:JSON.stringify({status})});
+   say('partnerList','Supplier #'+id+' updated to '+status+'.');
+   await refresh();
+  }catch(error){button.disabled=false;alert('Supplier update failed: '+error.message)}
+  return;
+ }
+ const type=button.dataset.type;
+ if(button.dataset.action==='edit')editRecord(type,id);
+ if(button.dataset.action==='delete')deleteRecord(type,id);
+});
 document.getElementById('projectUpdateForm')?.addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form).entries());const id=Number(data.projectId);delete data.projectId;try{await request('/projects/'+id+'/updates',{method:'POST',body:JSON.stringify(data)});form.reset();say('projectUpdateMsg','Project update published to the customer portal.');await refresh()}catch(err){say('projectUpdateMsg',err.message,false)}});
 Object.keys(configs).forEach(attachForm);
 loadCsrf().then(async()=>{await loadCustomerOptions();await refresh();await refreshPayments()});
