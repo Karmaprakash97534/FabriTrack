@@ -1,4 +1,4 @@
-name: FabriTrack secure enquiry drawings QA
+name: FabriTrack vendor identity and assignment QA
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
       - feature/vendor-verification-workflow
       - feature/vendor-quotation-comparison
       - feature/enquiry-drawing-upload
+      - feature/vendor-accounts-enquiry-assignment
     paths:
       - "backend/**"
       - ".github/workflows/vendor-verification-qa.yml"
@@ -14,6 +15,8 @@ on:
       - feature/hyderabad-b2b-seo-landing
       - feature/vendor-verification-workflow
       - feature/vendor-quotation-comparison
+      - feature/enquiry-drawing-upload
+      - feature/vendor-accounts-enquiry-assignment
     paths:
       - "backend/**"
       - ".github/workflows/vendor-verification-qa.yml"
@@ -23,7 +26,7 @@ permissions:
 
 jobs:
   backend-tests:
-    name: Vendor registration and verification backend tests
+    name: Vendor identity and assignment backend tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -40,6 +43,7 @@ jobs:
           node --check backend/src/main/resources/static/landing.js
           node --check backend/src/main/resources/static/app.js
           node --check backend/src/main/resources/static/customer.js
+          node --check backend/src/main/resources/static/vendor.js
       - name: Run backend verification tests
         run: mvn --batch-mode --no-transfer-progress -f backend/pom.xml clean verify
       - name: Verify public registration and admin-only verification route rules
@@ -50,7 +54,13 @@ jobs:
           grep -F "request('/suppliers/'+id+'/verification'" backend/src/main/resources/static/app.js
           grep -F 'data-action="verify-supplier"' backend/src/main/resources/static/app.js
           grep -F "request('/vendor-quotations'" backend/src/main/resources/static/app.js
-          grep -F '.requestMatchers("/api/customer/**").permitAll()' backend/src/main/java/in/fabritrack/config/SecurityConfig.java
+          grep -F '.requestMatchers("/api/customer/**", "/api/vendor/**").permitAll()' backend/src/main/java/in/fabritrack/config/SecurityConfig.java
+          grep -F 'SESSION_VENDOR_ID' backend/src/main/java/in/fabritrack/controller/VendorAuthController.java
+          grep -F 'findByInviteTokenHash' backend/src/main/java/in/fabritrack/repo/SupplierRepository.java
+          grep -F 'findByEnquiryIdAndSupplierIdAndStatus' backend/src/main/java/in/fabritrack/repo/EnquiryAssignmentRepository.java
+          grep -F 'requireAssigned(enquiryId,v.id)' backend/src/main/java/in/fabritrack/controller/VendorEnquiryController.java
+          grep -F 'vendor.html' backend/src/main/java/in/fabritrack/config/SecurityConfig.java
+          grep -F 'renderVendorAssignments(e,suppliers)' backend/src/main/resources/static/app.js
           grep -F 'MAX_FILE_BYTES = 10 * 1024 * 1024' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
           grep -F 'validSignature' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
           grep -F 'verified/customers/' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
