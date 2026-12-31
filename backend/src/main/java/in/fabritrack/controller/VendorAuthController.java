@@ -26,7 +26,10 @@ public class VendorAuthController {
    .orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invitation is invalid or expired"));
   if(!s.active||!"VERIFIED".equals(s.status)||s.inviteUsedAt!=null||s.inviteExpiresAt==null||!s.inviteExpiresAt.isAfter(LocalDateTime.now()))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invitation is invalid or expired");
-  s.accountPasswordHash=encoder.encode(password);s.inviteUsedAt=LocalDateTime.now();s.inviteTokenHash=null;s.inviteExpiresAt=null;s.accountActivatedAt=LocalDateTime.now();suppliers.save(s);
+  LocalDateTime usedAt=LocalDateTime.now();
+  int consumed=suppliers.consumeInvite(s.id,hash,encoder.encode(password),usedAt);
+  if(consumed!=1)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invitation is invalid or expired");
   request.changeSessionId();session.setAttribute(SESSION_VENDOR_ID,s.id);return view(s);
  }
  @PostMapping("/login")
