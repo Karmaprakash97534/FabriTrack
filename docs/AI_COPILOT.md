@@ -34,3 +34,14 @@ This keeps the feature testable without an API key and avoids local model downlo
    human approval.
 4. Add drawing extraction only after private object storage, access controls, and
    retention policies are validated.
+
+
+## Verified workshop matching v1
+
+Endpoint: `POST /api/public/workshops/match`. It accepts optional `category`, `city`,
+and `requirements` fields (at least one must be supplied). The candidate list is
+loaded only through the repository query for `verificationStatus=VERIFIED` and
+`active=true`. Up to five results are ranked by category (50 points), exact city
+(35 points), and requirement keyword overlap (up to 15 points). Match reasons are
+returned to make ranking explainable. This deterministic score is not AI confidence,
+a quality guarantee, or a capacity check. The endpoint does not contact or assign vendors.
