@@ -77,6 +77,7 @@ jobs:
 
           grep -F 'VendorSelfServiceQuotationController' backend/src/main/java/in/fabritrack/controller/VendorSelfServiceQuotationController.java
           grep -F 'findAssignedForUpdate' backend/src/main/java/in/fabritrack/controller/VendorSelfServiceQuotationController.java
+          grep -F 'concurrentSubmissionsForSameAssignmentCreateOnlyOneDraft' backend/src/test/java/in/fabritrack/repo/QuotationSubmissionConcurrencyIntegrationTest.java
           grep -F '@Transactional' backend/src/main/java/in/fabritrack/controller/VendorSelfServiceQuotationController.java
           grep -F 'existsByEnquiryIdAndSupplierIdAndStatusIn' backend/src/main/java/in/fabritrack/repo/QuotationRepository.java
           grep -F "api('/api/vendor/quotations'" backend/src/main/resources/static/vendor.js
