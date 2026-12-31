@@ -40,7 +40,7 @@ class VendorSelfServiceQuotationControllerTest {
         vendor.active = true;
         vendor.accountPasswordHash = "bcrypt-hash";
         when(suppliers.findById(17L)).thenReturn(Optional.of(vendor));
-        when(assignments.findByEnquiryIdAndSupplierIdAndStatus(42L, 17L, "ASSIGNED"))
+        when(assignments.findAssignedForUpdate(42L, 17L, "ASSIGNED"))
             .thenReturn(Optional.of(new EnquiryAssignment()));
         Enquiry enquiry = new Enquiry();
         enquiry.id = 42L;
@@ -84,7 +84,7 @@ class VendorSelfServiceQuotationControllerTest {
 
     @Test
     void rejectsUnassignedVendorBeforeReadingEnquiry() {
-        when(assignments.findByEnquiryIdAndSupplierIdAndStatus(42L, 17L, "ASSIGNED"))
+        when(assignments.findAssignedForUpdate(42L, 17L, "ASSIGNED"))
             .thenReturn(Optional.empty());
         assertEquals(404, assertThrows(ResponseStatusException.class,
             () -> controller.submit(request(), session)).getStatusCode().value());
