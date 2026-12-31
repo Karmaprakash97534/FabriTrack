@@ -12,6 +12,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
+import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -82,6 +85,54 @@ class CustomerEnquiryDocumentControllerTest {
                     "fileName", "drawing.pdf"), session));
         assertEquals(400, error.getStatusCode().value());
         verifyNoInteractions(documents, presigner);
+    }
+
+    @Test
+    void completionVerifiesPdfSignatureBeforeMakingDrawingAvailable() {
+        EnquiryDocument document = pendingPdf();
+        when(documents.findByIdAndEnquiryIdAndCustomerId(12L, 9L, 41L)).thenReturn(Optional.of(document));
+        when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
+            .thenReturn(HeadObjectResponse.builder().contentLength(8L).contentType("application/pdf").build());
+        when(s3.getObjectAsBytes(any(software.amazon.awssdk.services.s3.model.GetObjectRequest.class)))
+            .thenReturn(ResponseBytes.fromByteArray(GetObjectResponse.builder().build(),
+                new byte[] {0x25,0x50,0x44,0x46,0x2D,0x31,0x2E,0x37}));
+
+        var result = controller.completeUpload(9L, 12L, session);
+
+        assertTrue(document.verified);
+        assertNotNull(document.verifiedAt);
+        assertEquals(12L, result.get("documentId"));
+        verify(documents).save(document);
+    }
+
+    @Test
+    void completionRejectsPdfWithInvalidFileSignature() {
+        EnquiryDocument document = pendingPdf();
+        when(documents.findByIdAndEnquiryIdAndCustomerId(12L, 9L, 41L)).thenReturn(Optional.of(document));
+        when(s3.headObject(any(software.amazon.awssdk.services.s3.model.HeadObjectRequest.class)))
+            .thenReturn(HeadObjectResponse.builder().contentLength(8L).contentType("application/pdf").build());
+        when(s3.getObjectAsBytes(any(software.amazon.awssdk.services.s3.model.GetObjectRequest.class)))
+            .thenReturn(ResponseBytes.fromByteArray(GetObjectResponse.builder().build(),
+                new byte[] {0x4D,0x5A,0x00,0x00,0x00,0x00,0x00,0x00}));
+
+        var error = assertThrows(ResponseStatusException.class,
+            () -> controller.completeUpload(9L, 12L, session));
+
+        assertEquals(400, error.getStatusCode().value());
+        assertFalse(document.verified);
+        verify(documents, never()).save(document);
+    }
+
+    private EnquiryDocument pendingPdf() {
+        EnquiryDocument document = new EnquiryDocument();
+        document.id = 12L;
+        document.customerId = 41L;
+        document.enquiryId = 9L;
+        document.objectKey = "customers/41/enquiries/9/random.pdf";
+        document.originalFileName = "drawing.pdf";
+        document.contentType = "application/pdf";
+        document.expectedSizeBytes = 8L;
+        return document;
     }
 
     @Test
