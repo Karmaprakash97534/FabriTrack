@@ -62,6 +62,10 @@ jobs:
           grep -F 'findByEnquiryIdAndSupplierIdAndStatus' backend/src/main/java/in/fabritrack/repo/EnquiryAssignmentRepository.java
           grep -F 'requireAssigned(enquiryId,v.id)' backend/src/main/java/in/fabritrack/controller/VendorEnquiryController.java
           grep -F 'vendor.html' backend/src/main/java/in/fabritrack/config/SecurityConfig.java
+          grep -F "new URLSearchParams(location.hash.slice(1)).get('invite')" backend/src/main/resources/static/vendor.js
+          grep -F "history.replaceState(null,'',location.pathname+location.search)" backend/src/main/resources/static/vendor.js
+          grep -F "'/vendor.html#invite='+encodeURIComponent(result.invitationToken)" backend/src/main/resources/static/app.js
+          ! grep -F "new URLSearchParams(location.search).get('invite')" backend/src/main/resources/static/vendor.js
           grep -F 'renderVendorAssignments(e,suppliers)' backend/src/main/resources/static/app.js
           grep -F 'MAX_FILE_BYTES = 10 * 1024 * 1024' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
           grep -F 'validSignature' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
