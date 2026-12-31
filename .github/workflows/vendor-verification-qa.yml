@@ -1,4 +1,4 @@
-name: FabriTrack vendor verification QA
+name: FabriTrack secure enquiry drawings QA
 
 on:
   push:
@@ -55,3 +55,6 @@ jobs:
           grep -F 'validSignature' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
           grep -F "loadAdminEnquiryDrawings(e)" backend/src/main/resources/static/app.js
           grep -F "uploadEnquiryDrawing(item.id" backend/src/main/resources/static/customer.js
+          grep -F 'findByIdAndEnquiryIdAndCustomerId' backend/src/main/java/in/fabritrack/repo/EnquiryDocumentRepository.java
+          grep -F 'responseContentDisposition' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
+          grep -F 'download-enquiry-drawing' backend/src/main/resources/static/app.js
