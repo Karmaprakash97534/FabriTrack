@@ -38,8 +38,7 @@ public class AdminEnquiryDocumentController {
     @PostMapping("/{documentId}/download-url")
     public Map<String,Object> downloadDrawing(@PathVariable Long enquiryId, @PathVariable Long documentId) {
         requireEnquiry(enquiryId);
-        EnquiryDocument document = documents.findByIdAndEnquiryIdAndCustomerId(documentId,enquiryId,
-                documents.findById(documentId).map(d -> d.customerId).orElse(-1L))
+        EnquiryDocument document = documents.findByIdAndEnquiryId(documentId, enquiryId)
             .filter(d -> d.verified)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Drawing not found"));
         return signer.signedDownload(document);
