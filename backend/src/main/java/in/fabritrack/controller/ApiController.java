@@ -307,6 +307,7 @@ public class ApiController {
   }).toList();
  }
  @PostMapping("/payments") @ResponseStatus(HttpStatus.CREATED)
+ @org.springframework.transaction.annotation.Transactional
  public Payment recordPayment(@RequestBody Payment input) {
   if(input.quotationId==null || input.amount==null || input.amount.compareTo(BigDecimal.ZERO)<=0)
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a quotation and enter a payment amount greater than zero");
@@ -315,7 +316,8 @@ public class ApiController {
   if(blank(input.method) || !Set.of("CASH","BANK_TRANSFER","UPI","CHEQUE","CARD","OTHER").contains(input.method.trim().toUpperCase(Locale.ROOT)))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a valid payment method");
   if(overLimit(input.reference,100)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Payment reference is too long");
-  Quotation quotation=quotations.findById(input.quotationId)
+  // Lock the parent quotation so concurrent payments cannot both spend the same outstanding balance.
+  Quotation quotation=quotations.findByIdForUpdate(input.quotationId)
    .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Quotation not found"));
   BigDecimal paid=payments.findByQuotationId(quotation.id).stream().map(x->x.amount)
    .reduce(BigDecimal.ZERO,BigDecimal::add);
