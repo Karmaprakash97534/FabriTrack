@@ -15,3 +15,18 @@
 .inventory-table th{color:#64748b;background:#f8faff;font-weight:700}.stock-low{color:#b45309;background:#fff7ed;padding:5px 8px;border-radius:20px}.stock-ok{color:#16825c;background:#e7f7ef;padding:5px 8px;border-radius:20px}
 @media(max-width:1000px){.inventory-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.inventory-columns{grid-template-columns:1fr}.inventory-kpis{gap:8px}.inventory-kpis article{padding:12px}.inventory-kpis strong{font-size:21px}}
+
+/* B2B sales CRM */
+.crm-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.crm-toolbar{margin-top:22px}
+.crm-search{display:grid;grid-template-columns:minmax(180px,1fr) 210px auto;gap:10px}
+.crm-lead-list{display:grid;gap:12px;margin-top:16px}
+.crm-lead-card{border:1px solid #e5eaf1;border-radius:12px;padding:17px;background:#fff;min-width:0}
+.crm-lead-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.crm-lead-top h3{font-size:16px;margin:0 0 5px;color:#1b2a41;overflow-wrap:anywhere}
+.crm-contact,.crm-details,.crm-notes,.crm-followup,.crm-overdue{font-size:12px;line-height:1.6;margin:5px 0;color:#718096;overflow-wrap:anywhere}
+.crm-stage{background:#edf3fc;color:#315d9c;padding:6px 9px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.crm-overdue{color:#b42318;font-weight:800}
+.crm-stage-actions{display:grid;grid-template-columns:minmax(130px,180px) minmax(160px,1fr) auto;gap:9px;margin-top:12px}
+.crm-stage-actions input,.crm-stage-actions select{min-width:0}
+@media(max-width:760px){.crm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-search{grid-template-columns:1fr}.crm-stage-actions{grid-template-columns:1fr}.crm-lead-top{flex-direction:column}}
