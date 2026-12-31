@@ -1,10 +1,11 @@
-name: FabriTrack vendor verification QA
+name: FabriTrack secure enquiry drawings QA
 
 on:
   push:
     branches:
       - feature/vendor-verification-workflow
       - feature/vendor-quotation-comparison
+      - feature/enquiry-drawing-upload
     paths:
       - "backend/**"
       - ".github/workflows/vendor-verification-qa.yml"
@@ -12,6 +13,7 @@ on:
     branches:
       - feature/hyderabad-b2b-seo-landing
       - feature/vendor-verification-workflow
+      - feature/vendor-quotation-comparison
     paths:
       - "backend/**"
       - ".github/workflows/vendor-verification-qa.yml"
@@ -48,3 +50,15 @@ jobs:
           grep -F "request('/suppliers/'+id+'/verification'" backend/src/main/resources/static/app.js
           grep -F 'data-action="verify-supplier"' backend/src/main/resources/static/app.js
           grep -F "request('/vendor-quotations'" backend/src/main/resources/static/app.js
+          grep -F '.requestMatchers("/api/customer/**").permitAll()' backend/src/main/java/in/fabritrack/config/SecurityConfig.java
+          grep -F 'MAX_FILE_BYTES = 10 * 1024 * 1024' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
+          grep -F 'validSignature' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
+          grep -F 'verified/customers/' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
+          grep -F 's3.copyObject' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
+          grep -F 's3.deleteObject' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
+          grep -F 'cannot overwrite the verified object' docs/private-enquiry-drawings.md || grep -F 'replayed upload URL cannot overwrite' docs/private-enquiry-drawings.md
+          grep -F "loadAdminEnquiryDrawings(e)" backend/src/main/resources/static/app.js
+          grep -F "uploadEnquiryDrawing(item.id" backend/src/main/resources/static/customer.js
+          grep -F 'findByIdAndEnquiryIdAndCustomerId' backend/src/main/java/in/fabritrack/repo/EnquiryDocumentRepository.java
+          grep -F 'responseContentDisposition' backend/src/main/java/in/fabritrack/controller/CustomerEnquiryDocumentController.java
+          grep -F 'download-enquiry-drawing' backend/src/main/resources/static/app.js
