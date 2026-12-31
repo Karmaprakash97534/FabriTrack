@@ -22,7 +22,7 @@ public class VendorAuthController {
   if(raw.length()<32||raw.length()>100||password==null||password.length()<10||password.getBytes(StandardCharsets.UTF_8).length>72)
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"A valid invitation and password of 10-72 UTF-8 bytes are required");
   String hash=sha256(raw);
-  Supplier s=suppliers.findAll().stream().filter(x->x.inviteTokenHash!=null&&MessageDigest.isEqual(x.inviteTokenHash.getBytes(StandardCharsets.US_ASCII),hash.getBytes(StandardCharsets.US_ASCII))).findFirst()
+  Supplier s=suppliers.findByInviteTokenHash(hash)
    .orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invitation is invalid or expired"));
   if(!s.active||!"VERIFIED".equals(s.status)||s.inviteUsedAt!=null||s.inviteExpiresAt==null||!s.inviteExpiresAt.isAfter(LocalDateTime.now()))
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invitation is invalid or expired");
