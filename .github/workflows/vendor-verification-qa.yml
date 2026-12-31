@@ -4,12 +4,14 @@ on:
   push:
     branches:
       - feature/vendor-verification-workflow
+      - feature/vendor-quotation-comparison
     paths:
       - "backend/**"
       - ".github/workflows/vendor-verification-qa.yml"
   pull_request:
     branches:
       - feature/hyderabad-b2b-seo-landing
+      - feature/vendor-verification-workflow
     paths:
       - "backend/**"
       - ".github/workflows/vendor-verification-qa.yml"
@@ -35,6 +37,7 @@ jobs:
         run: |
           node --check backend/src/main/resources/static/landing.js
           node --check backend/src/main/resources/static/app.js
+          node --check backend/src/main/resources/static/customer.js
       - name: Run backend verification tests
         run: mvn --batch-mode --no-transfer-progress -f backend/pom.xml clean verify
       - name: Verify public registration and admin-only verification route rules
@@ -44,3 +47,4 @@ jobs:
           grep -F "fetch('/api/suppliers'" backend/src/main/resources/static/landing.js
           grep -F "request('/suppliers/'+id+'/verification'" backend/src/main/resources/static/app.js
           grep -F 'data-action="verify-supplier"' backend/src/main/resources/static/app.js
+          grep -F "request('/vendor-quotations'" backend/src/main/resources/static/app.js
