@@ -57,11 +57,16 @@ public class QuotationPdfController {
             table.setWidthPercentage(100);
             table.setWidths(new float[]{1.2f, 2.8f});
             addRow(table, "Customer", q.customerName, bold, normal);
+            addRow(table, "Vendor", q.supplierName, bold, normal);
+            addRow(table, "Enquiry reference", q.enquiryId == null ? "N/A" : String.valueOf(q.enquiryId), bold, normal);
             addRow(table, "Work description", q.workDescription, bold, normal);
             addRow(table, "Material", q.material, bold, normal);
             addRow(table, "Quantity", String.valueOf(q.quantity), bold, normal);
             addRow(table, "Unit rate", "INR " + q.unitRate, bold, normal);
             addRow(table, "Total amount", "INR " + q.totalAmount, bold, normal);
+            addRow(table, "Lead time (days)", q.leadTimeDays == null ? "Not specified" : String.valueOf(q.leadTimeDays), bold, normal);
+            addRow(table, "Valid until", q.validUntil == null ? "Not specified" : q.validUntil.toString(), bold, normal);
+            addRow(table, "Terms", q.terms, bold, normal);
             addRow(table, "Status", q.status, bold, normal);
             document.add(table);
             document.add(new Paragraph(" "));
