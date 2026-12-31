@@ -1,0 +1,39 @@
+name: FabriTrack vendor verification QA
+
+on:
+  push:
+    branches:
+      - feature/vendor-verification-workflow
+    paths:
+      - "backend/**"
+      - ".github/workflows/vendor-verification-qa.yml"
+  pull_request:
+    branches:
+      - feature/hyderabad-b2b-seo-landing
+    paths:
+      - "backend/**"
+      - ".github/workflows/vendor-verification-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    name: Vendor registration and verification backend tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Run backend verification tests
+        run: mvn --batch-mode --no-transfer-progress -f backend/pom.xml clean verify
+      - name: Verify public registration and admin-only verification route rules
+        run: |
+          grep -F '.requestMatchers(HttpMethod.POST, "/api/enquiries", "/api/suppliers").permitAll()' backend/src/main/java/in/fabritrack/config/SecurityConfig.java
+          grep -F '.requestMatchers("/api/**").hasRole("ADMIN")' backend/src/main/java/in/fabritrack/config/SecurityConfig.java
