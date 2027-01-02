@@ -111,7 +111,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/public/workshops").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/public/workshops/match").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
-                .requestMatchers("/admin.html", "/app.js").hasRole("ADMIN")
+                .requestMatchers("/admin.html", "/app.js", "/sales-crm.js").hasRole("ADMIN")
                 .requestMatchers("/api/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
